@@ -1,6 +1,18 @@
 <?php
 
 return [
+    'flat_theme' => [
+        'title' => 'Parto',
+        'description' => 'A simple, flat layout for testing homepage modules.',
+        'sample' => 'Sample content',
+        'layout' => 'Parto test layout',
+        'positions' => [
+            'top' => 'Top',
+            'content' => 'Main content',
+            'sidebar' => 'Sidebar',
+            'bottom' => 'Bottom',
+        ],
+    ],
     'main_menu' => 'Main menu',
     'menu_display' => [
         'label' => 'Menu display',
@@ -37,7 +49,7 @@ return [
     'sample' => 'Sample content',
     'starter_layout' => 'Starter homepage',
     'extensions' => [
-    'theme' => 'Starter theme',
+    'theme' => 'Rozaneh',
     'slideshow' => 'Slideshow',
         'menu' => 'Menu',
     'articles' => 'Sample articles',

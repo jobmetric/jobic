@@ -27,7 +27,7 @@ class SiteThemes
     }
 
     /**
-     * Build the stable storage key for a Theme extension.
+     * Build the stable storage key, retaining the original keys for renamed bundled themes.
      *
      * @param Extension $extension
      *
@@ -35,7 +35,11 @@ class SiteThemes
      */
     public function key(Extension $extension): string
     {
-        return 'theme_'.strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $extension->name) ?? $extension->name);
+        return match ($extension->namespace) {
+            \App\Extensions\Theme\Rozaneh\Rozaneh::class => 'theme_jobic_starter_theme',
+            \App\Extensions\Theme\Parto\Parto::class => 'theme_jobic_flat_theme',
+            default => 'theme_'.strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $extension->name) ?? $extension->name),
+        };
     }
 
     /**
@@ -94,6 +98,25 @@ class SiteThemes
         }
 
         return app($theme->namespace)->headerNavigation($instance->fields?->getArrayCopy() ?? []);
+    }
+
+    /**
+     * Resolve the optional homepage Blade template owned by the selected theme.
+     *
+     * @param Extension|null $theme
+     *
+     * @return string|null
+     */
+    public function homepageView(?Extension $theme): ?string
+    {
+        if ($theme === null) {
+            return null;
+        }
+
+        $root = dirname((new ReflectionClass($theme->namespace))->getFileName());
+        $path = realpath($root.'/resources/views/home.blade.php');
+
+        return $path !== false && str_starts_with($path, $root.DIRECTORY_SEPARATOR) && is_file($path) ? $path : null;
     }
 
     /**

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Extensions\Theme\JobicStarterTheme;
+namespace App\Extensions\Theme\Rozaneh;
 
 use App\Contracts\ThemeHeaderNavigation;
 use App\Support\MenuLinks\WebsiteMenus;
@@ -15,7 +15,7 @@ use JobMetric\Form\Tab\TabBuilder;
 use JobMetric\Taxonomy\Models\Taxonomy;
 
 /** Register a bundled website theme extension. */
-final class JobicStarterTheme extends AbstractExtension implements ThemeHeaderNavigation
+final class Rozaneh extends AbstractExtension implements ThemeHeaderNavigation
 {
     /**
      * Configure the bundled extension.

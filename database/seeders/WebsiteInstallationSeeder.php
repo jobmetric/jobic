@@ -7,7 +7,7 @@ namespace Database\Seeders;
 use App\Extensions\Module\JobicMenu\JobicMenu;
 use App\Extensions\Module\JobicSlideshow\JobicSlideshow;
 use App\Extensions\Module\JobicStarterArticles\JobicStarterArticles;
-use App\Extensions\Theme\JobicStarterTheme\JobicStarterTheme;
+use App\Extensions\Theme\Rozaneh\Rozaneh;
 use App\Support\Layouts\SiteThemes;
 use App\Support\Extensions\Runtime;
 use Illuminate\Database\Seeder;
@@ -24,7 +24,7 @@ class WebsiteInstallationSeeder extends Seeder
     {
         $this->call(InstallationSeeder::class);
 
-        $theme = $this->install(JobicStarterTheme::class);
+        $theme = $this->install(Rozaneh::class);
         $this->install(JobicMenu::class);
         $modules = [
             'top' => $this->install(JobicSlideshow::class),

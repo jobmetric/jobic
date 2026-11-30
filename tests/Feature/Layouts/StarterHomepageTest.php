@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Layouts;
 
 use App\Extensions\Module\JobicMenu\JobicMenu;
-use App\Extensions\Theme\JobicStarterTheme\JobicStarterTheme;
+use App\Extensions\Theme\Parto\Parto;
+use App\Extensions\Theme\Rozaneh\Rozaneh;
 use App\Support\Extensions\Runtime;
 use App\Models\User;
 use App\Services\Extensions\Extensions;
@@ -15,6 +16,7 @@ use App\Support\Installation\Environment;
 use App\Support\Installation\State;
 use App\Support\Layouts\SiteThemes;
 use Database\Seeders\WebsiteInstallationSeeder;
+use Database\Seeders\FlatThemeSeeder;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -76,7 +78,7 @@ class StarterHomepageTest extends TestCase
 
             $this->seed(WebsiteInstallationSeeder::class);
 
-            $starter = Extension::whereNamespace(JobicStarterTheme::class)->sole();
+            $starter = Extension::whereNamespace(Rozaneh::class)->sole();
             $assignment = LayoutPage::query()->where('page', 'home')
                 ->where('application', app(SiteThemes::class)->key($starter))->sole();
             $this->assertSame(2, $assignment->layout->layoutPlugins()->count());
@@ -121,7 +123,7 @@ class StarterHomepageTest extends TestCase
 
             $user = User::factory()->create();
             $this->actingAs($user);
-            foreach (['en' => 'Starter theme', 'fa' => 'قالب آغازین'] as $locale => $label) {
+            foreach (['en' => 'Rozaneh', 'fa' => 'روزنه'] as $locale => $label) {
                 $user->forceFill(['ui_preferences' => ['locale' => $locale]])->save();
                 $this->get(route('admin.settings.themes.index'))->assertOk()
                     ->assertSee('data-active-theme', false)->assertSee($label)
@@ -132,7 +134,7 @@ class StarterHomepageTest extends TestCase
             $headerMenu->translations()->create(['locale' => 'en', 'field' => 'name', 'value' => 'Header navigation']);
             $headerItem = Taxonomy::create(['type' => 'menu_'.$headerMenu->id, 'status' => true]);
             $headerItem->translations()->create(['locale' => 'en', 'field' => 'name', 'value' => 'Header link']);
-            $theme = Extension::whereNamespace(JobicStarterTheme::class)->sole();
+            $theme = Extension::whereNamespace(Rozaneh::class)->sole();
             $tableInput = ['draw' => 1, 'start' => 0, 'length' => 100];
             $this->getJson(route('admin.settings.themes.data', $tableInput))->assertOk()
                 ->assertJsonPath('data.data.0.type', 'Theme')->assertDontSee(JobicMenu::class);
@@ -157,7 +159,7 @@ class StarterHomepageTest extends TestCase
             ]);
             $activate(AlternateTheme::class)->assertOk();
             $this->assertSame(app(SiteThemes::class)->key($alternate), app(SiteThemes::class)->activeKey());
-            $this->assertFalse($runtime->active(JobicStarterTheme::class));
+            $this->assertFalse($runtime->active(Rozaneh::class));
             $this->assertDatabaseHas($assignment->getTable(), [
                 'application' => $assignment->application, 'page' => 'home', 'layout_id' => $assignment->layout_id,
             ]);
@@ -165,9 +167,22 @@ class StarterHomepageTest extends TestCase
             $this->postJson(route('admin.settings.extensions.deactivate'), [
                 'namespace' => AlternateTheme::class, '_version' => app(Extensions::class)->version(AlternateTheme::class),
             ])->assertUnprocessable();
-            $activate(JobicStarterTheme::class)->assertOk();
+            $activate(Rozaneh::class)->assertOk();
             $this->assertSame($assignment->application, app(SiteThemes::class)->activeKey());
             $this->assertFalse($runtime->active(AlternateTheme::class));
+            if (! $webInstaller) {
+                $this->seed(FlatThemeSeeder::class);
+                $flat = Extension::whereNamespace(Parto::class)->sole();
+                $flatPage = LayoutPage::query()->where('application', app(SiteThemes::class)->key($flat))
+                    ->where('page', 'home')->sole();
+                $this->assertSame(2, $flatPage->layout->layoutPlugins()->count());
+                $this->assertFalse($runtime->active(Parto::class));
+                $activate(Parto::class)->assertOk();
+                $this->get(route('home'))->assertOk()->assertSee('data-flat-theme', false)
+                    ->assertSee('starter-slideshow', false)->assertSee('starter-articles', false);
+                $activate(Rozaneh::class)->assertOk();
+                $this->get(route('home'))->assertOk()->assertDontSee('data-flat-theme', false);
+            }
             $instance = $theme->plugins()->sole();
             $route = route('admin.settings.extensions.plugins.update', [$theme->id, $instance->id]);
             $settings = ['_version' => app(Extensions::class)->pluginVersion($instance), 'name' => $instance->name, 'status' => 1];

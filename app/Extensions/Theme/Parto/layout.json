@@ -1,0 +1,9 @@
+{
+    "schema": 1,
+    "positions": {
+        "top": "site.flat_theme.positions.top",
+        "content": "site.flat_theme.positions.content",
+        "sidebar": "site.flat_theme.positions.sidebar",
+        "bottom": "site.flat_theme.positions.bottom"
+    }
+}

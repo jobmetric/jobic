@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Support\Layouts\SiteThemes;
 use App\Support\Layouts\ThemeManifest;
 use App\Support\Page;
+use Illuminate\Support\Facades\View as Views;
 use Illuminate\View\View;
 
 /**
@@ -32,9 +33,12 @@ class HomeController extends Controller
 
         $theme = $themes->active();
 
-        return view('site.home', [
+        $data = [
             'positions' => $theme ? array_keys($manifest->positions($theme->namespace)) : [],
             'headerNavigation' => $themes->headerNavigation($theme),
-        ]);
+        ];
+        $homepageView = $themes->homepageView($theme);
+
+        return $homepageView === null ? view('site.home', $data) : Views::file($homepageView, $data);
     }
 }

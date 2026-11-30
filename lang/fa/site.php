@@ -1,6 +1,18 @@
 <?php
 
 return [
+    'flat_theme' => [
+        'title' => 'پرتو',
+        'description' => 'چیدمانی ساده برای آزمایش ماژول‌های صفحهٔ اصلی.',
+        'sample' => 'محتوای آزمایشی',
+        'layout' => 'چیدمان آزمایشی پرتو',
+        'positions' => [
+            'top' => 'بالای صفحه',
+            'content' => 'محتوای اصلی',
+            'sidebar' => 'ستون کناری',
+            'bottom' => 'پایین صفحه',
+        ],
+    ],
     'main_menu' => 'منوی اصلی',
     'menu_display' => [
         'label' => 'نوع نمایش منو',
@@ -38,7 +50,7 @@ return [
     'starter_layout' => 'چیدمان آغازین صفحهٔ اصلی',
     'extensions' => [
         'menu' => 'منو',
-    'theme' => 'قالب آغازین',
+    'theme' => 'روزنه',
     'slideshow' => 'اسلایدشو',
     'articles' => 'مطالب نمونه',
 ],

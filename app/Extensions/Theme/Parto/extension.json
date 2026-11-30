@@ -1,0 +1,9 @@
+{
+    "extension": "Theme",
+    "name": "Parto",
+    "title": "site.flat_theme.title",
+    "description": "site.flat_theme.description",
+    "version": "1.0.0",
+    "multiple": false,
+    "depends": []
+}

@@ -87,3 +87,9 @@ The first standard Theme activated on a site with no selection becomes the activ
 ## Theme gallery previews
 
 Theme publishers can include optional raster previews beside the theme source in `resources/previews/`. Use `icon.webp` as the fallback artwork, `cover.webp` for the gallery card, and files such as `screenshot-01.webp` and `screenshot-02.webp` for the image gallery opened from the cover. PNG and JPEG are also supported. Screenshots are displayed in filename order. Preview assets are served through the theme inventory permission.
+
+Themes can provide `resources/views/home.blade.php` to render the public homepage using the shared base layout and the positions declared in `layout.json`. Jobic passes the ordered position keys and optional header navigation to the view.
+
+The bundled themes are Rozaneh and Parto. Upgrading from their earlier names preserves installed plugin instances, layout assignments, and activation state.
+
+For development, `DatabaseSeeder` installs Parto with a sample homepage and leaves the current website theme active. To add the same fixture to an existing development installation, run `php artisan db:seed --class=FlatThemeSeeder`. The fixture leaves an existing Parto homepage assignment in place. Activate Parto from Settings → Themes to view it.
