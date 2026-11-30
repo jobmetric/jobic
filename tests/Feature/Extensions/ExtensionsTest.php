@@ -803,6 +803,7 @@ class ExtensionsTest extends ExtensionManagementTestCase
         $this->assertCount(4, $review->json('data.report.composition'));
         $this->assertDirectoryDoesNotExist($target);
         $this->postJson(route('admin.settings.extensions.upload-confirm'), ['ticket' => $review->json('data.ticket'), 'confirm' => 1])->assertOk();
+        ExtensionNamespaceRegistry::register('App\\Extensions');
         $kernel = new ExtensionKernel($this->app);
         $kernel->discover();
         $namespace = 'App\\Extensions\\Component\\JobicSystemExample\\JobicSystemExample';
@@ -827,15 +828,16 @@ class ExtensionsTest extends ExtensionManagementTestCase
             $this->postJson(route('admin.settings.extensions.plugins.store', $record->id), ['name' => $label, 'status' => 1, 'fields' => []])->assertOk();
         }
         $this->assertSame(2, DB::table('jobic_example_system_audit')->count());
+        $pluginCount = $record->plugins()->count();
         $this->command('deactivate', $observer)->assertOk();
         $this->command('uninstall', $child, ['confirm' => 1])->assertUnprocessable();
         $this->command('deactivate', $namespace)->assertUnprocessable()->assertJsonValidationErrors('namespace');
-        \JobMetric\Setting\Facades\Setting::forget('jobic_site');
+        $this->activateReplacementTheme();
         $this->command('deactivate', $namespace)->assertOk();
         $this->assertFalse(app(Runtime::class)->active($child));
-        $this->assertSame(2, $record->plugins()->count());
+        $this->assertSame($pluginCount, $record->plugins()->count());
         $this->command('uninstall', $namespace, ['confirm' => 1])->assertOk();
-        $this->assertDatabaseCount('extensions', 0);
+        $this->assertDatabaseCount('extensions', 1);
         $this->assertFalse(Schema::hasTable('jobic_example_system_audit'));
         $this->command('delete', $namespace, ['confirm' => 1])->assertOk();
         $this->assertDirectoryDoesNotExist($target);
@@ -953,7 +955,7 @@ class ExtensionsTest extends ExtensionManagementTestCase
         $this->assertFalse(Schema::hasTable('jobic_example_'.$variant.'_upgrade'));
         if ($variant === 'theme') {
             $this->command('deactivate', $namespace)->assertUnprocessable()->assertJsonValidationErrors('namespace');
-            \JobMetric\Setting\Facades\Setting::forget('jobic_site');
+            $this->activateReplacementTheme();
         }
         $this->command('deactivate', $namespace)->assertOk();
         $this->assertSame('Public preview title', $plugin->fresh()->fields['title']);
@@ -962,6 +964,21 @@ class ExtensionsTest extends ExtensionManagementTestCase
         $this->assertFalse(Schema::hasTable('jobic_example_'.$variant.'_audit'));
         $this->assertDirectoryDoesNotExist($target);
         $this->assertTrue(Schema::hasTable('users'));
+    }
+
+    private function activateReplacementTheme(): void
+    {
+        $namespace = \Tests\Fixtures\WebsiteTheme\AlternateTheme::class;
+        ExtensionRegistry::register('Theme', $namespace);
+        Extension::create([
+            'extension' => 'Theme',
+            'name' => 'AlternateTheme',
+            'namespace' => $namespace,
+            'info' => ['extension' => 'Theme', 'name' => 'AlternateTheme', 'version' => '1.0.0', 'multiple' => false],
+        ]);
+        app(Runtime::class)->set($namespace, false);
+        \JobMetric\Extension\Facades\InstalledExtensionsFile::syncFromDatabase($this->app);
+        $this->command('activate', $namespace)->assertOk();
     }
 
     private function fixture(string $label, array $dependencies = [], bool $owned = false): string
