@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Settings;
 
+use App\Facades\AdminMenu;
 use App\Models\User;
 use App\Support\Installation\Environment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,6 +15,31 @@ use Tests\TestCase;
 class SettingsTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_settings_navigation_orders_management_links_after_the_separator(): void
+    {
+        $this->withoutVite()->actingAs(User::factory()->create());
+        $this->get(route('admin.settings.edit', 'general'))->assertOk()
+            ->assertSee('cms-settings-links__separator', false);
+
+        $items = AdminMenu::items('settings');
+        $this->assertSame([
+            route('admin.settings.index'),
+            route('admin.settings.edit', 'general'),
+            route('admin.settings.edit', 'seo'),
+            route('admin.settings.health'),
+            route('admin.settings.cache.edit'),
+            route('admin.settings.mail.edit'),
+            route('admin.settings.languages.index'),
+            route('admin.settings.forms.edit', ['jobic', 'social_networks']),
+            route('admin.settings.extensions.installation'),
+            route('admin.settings.extensions.index'),
+            route('admin.settings.themes.index'),
+            route('admin.settings.layouts.index'),
+        ], array_column($items, 'url'));
+        $this->assertSame(['extension-installation'], array_column(array_filter($items, fn ($item) => $item['separator']), 'key'));
+        $this->assertSame('layout-navbar', $items[10]['icon']);
+    }
 
     public function test_settings_hub_and_all_sections_use_shared_chrome(): void
     {

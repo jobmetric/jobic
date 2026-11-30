@@ -7,21 +7,27 @@ return [
     'settings'   => [
         'general'   => [
             'icon' => 'building',
+            'order' => 10,
         ],
         'seo'       => [
             'icon' => 'search',
+            'order' => 20,
         ],
         'health'    => [
             'icon' => 'shield',
+            'order' => 30,
         ],
         'cache'     => [
             'icon' => 'server',
+            'order' => 40,
         ],
         'mail'      => [
             'icon' => 'mail',
+            'order' => 50,
         ],
         'languages' => [
             'icon' => 'globe',
+            'order' => 60,
         ],
     ],
     'layouts'    => [

@@ -146,6 +146,16 @@ Route::middleware([
     });
 
     Route::prefix('settings')->name('settings.')->group(function (): void {
+        Route::get('install-extension', [\App\Http\Controllers\Extensions\ExtensionController::class, 'create'])
+            ->middleware(EnsurePermission::class.':admin.settings.extensions.upload')->name('extensions.installation');
+        Route::prefix('themes')->name('themes.')->controller(\App\Http\Controllers\Extensions\ExtensionController::class)->group(function (): void {
+            Route::get('/', 'index')->middleware(EnsurePermission::class.':admin.settings.extensions.view')->name('index');
+            Route::get('preview/{theme}/{file}', 'themePreview')->where('theme', '[a-f0-9]{64}')
+                ->middleware(EnsurePermission::class.':admin.settings.extensions.view')->name('preview');
+            Route::get('data', 'data')->middleware(EnsurePermission::class.':admin.settings.extensions.view')->name('data');
+            Route::get('upgrade', 'create')->middleware(EnsurePermission::class.':admin.settings.extensions.upgrade')->name('upgrade-form');
+            Route::post('upgrade', 'command')->defaults('operation', 'upgrade')->middleware([EnsurePermission::class.':admin.settings.extensions.upgrade', 'throttle:20,1'])->name('upgrade');
+        });
         Route::prefix('layouts')->name('layouts.')->controller(LayoutController::class)->group(function (): void {
             Route::get('/', 'index')->middleware(EnsurePermission::class.':admin.settings.layouts.view')->name('index');
             Route::get('data', 'data')->middleware(EnsurePermission::class.':admin.settings.layouts.view')->name('data');

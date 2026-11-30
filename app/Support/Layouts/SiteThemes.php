@@ -39,14 +39,14 @@ class SiteThemes
     }
 
     /**
-     * Return all effectively active, standard Theme extensions keyed for settings.
+     * Return installed, standard Theme extensions keyed for layout editing.
      *
      * @return array<string, Extension>
      */
     public function available(): array
     {
-        return Extension::query()->where('extension', 'Theme')->get()->filter(function (Extension $extension): bool {
-            return app(Runtime::class)->active($extension->namespace) && $this->manifest->read($extension->namespace) !== null;
+        return Extension::query()->where('extension', 'Theme')->orderBy('id')->get()->filter(function (Extension $extension): bool {
+            return $this->manifest->read($extension->namespace) !== null;
         })->mapWithKeys(fn (Extension $extension): array => [$this->key($extension) => $extension])->all();
     }
 
@@ -57,21 +57,22 @@ class SiteThemes
      */
     public function activeKey(): ?string
     {
-        $value = Setting::get('jobic_site_active_theme');
+        $theme = $this->active();
 
-        return is_string($value) && $value !== '' ? $value : null;
+        return $theme === null ? null : $this->key($theme);
     }
 
     /**
-     * Return the selected Theme when it remains available.
+     * Resolve the enabled theme, preferring the saved choice for legacy installations.
      *
      * @return Extension|null
      */
     public function active(): ?Extension
     {
-        $key = $this->activeKey();
+        $enabled = array_filter($this->available(), fn (Extension $theme): bool => app(Runtime::class)->active($theme->namespace));
+        $legacyKey = Setting::get('jobic_site_active_theme');
 
-        return $key !== null ? ($this->available()[$key] ?? null) : null;
+        return $enabled[is_string($legacyKey) ? $legacyKey : ''] ?? (reset($enabled) ?: null);
     }
 
     /**
@@ -126,15 +127,4 @@ class SiteThemes
         return $views;
     }
 
-    /**
-     * Persist the selected website Theme.
-     *
-     * @param string $key
-     *
-     * @return void
-     */
-    public function select(string $key): void
-    {
-        Setting::dispatchByForm('jobic_site', ['jobic_site_active_theme' => $key]);
-    }
 }

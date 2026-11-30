@@ -38,6 +38,7 @@ use JobMetric\Extension\Kernel\ExtensionKernel;
 use JobMetric\Extension\Models\Extension;
 use JobMetric\Extension\Models\Plugin as PluginModel;
 use JobMetric\Form\Support\IOForm;
+use JobMetric\Layout\Models\LayoutPage;
 use JobMetric\PackageCore\Output\Response;
 use JobMetric\PackageCore\Services\AbstractCrudService;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -56,19 +57,26 @@ class Extensions extends AbstractCrudService
      * Page extension families with validated filters, public metadata and owned member rows.
      *
      * @param  array<string, mixed>  $input
+     * @param  bool  $themes
      *
      * @return Response
      * @throws Throwable
      */
-    public function table(array $input): Response
+    public function table(array $input, bool $themes = false): Response
     {
         $input = dto($input, TableRequest::class);
         $installed = Extension::withCount('plugins')->withMin('plugins', 'id')->get()->keyBy('namespace');
+        $websiteTheme = $themes ? app(SiteThemes::class)->active()?->namespace : null;
+        $homepageThemes = $themes ? LayoutPage::query()->where('page', 'home')
+            ->whereHas('layout', fn ($query) => $query->where('status', true))->pluck('application')->flip() : null;
         $names = array_unique(array_merge(ExtensionRegistry::values(), $installed->keys()->all()));
         $rows = [];
         foreach ($names as $namespace) {
             $record = $installed->get($namespace);
             $info = $this->metadata($namespace, $record);
+            if ((($info['extension'] ?? $record?->extension) === 'Theme') !== $themes) {
+                continue;
+            }
             $missing = ! ExtensionRegistry::has($namespace);
             $rows[] = [
                 'id' => hash('sha256', $namespace), 'namespace' => $namespace,
@@ -90,6 +98,12 @@ class Extensions extends AbstractCrudService
                         ? route('admin.settings.extensions.plugins.edit', [$record->id, $record->plugins_min_id])
                         : route('admin.settings.extensions.plugins', $record->id)) : null,
             ];
+            if ($themes) {
+                $rows[array_key_last($rows)] += [
+                    'website_active' => $namespace === $websiteTheme,
+                    'homepage' => $record && $homepageThemes->has(app(SiteThemes::class)->key($record)),
+                ];
+            }
         }
         foreach ($rows as &$row) {
             $row['blocked'] = $row['installed'] && $row['configured_active'] && $row['status'] === 'inactive';
@@ -135,7 +149,7 @@ class Extensions extends AbstractCrudService
             }
         }
         unset($row);
-        $stats = [count($rows), count(array_filter($rows, fn ($row) => $row['status'] === 'active')), $installed->count(), count(array_filter($rows, fn ($row) => $row['status'] === 'available'))];
+        $stats = [count($rows), count(array_filter($rows, fn ($row) => $row['status'] === 'active')), count(array_filter($rows, fn ($row) => $row['installed'])), count(array_filter($rows, fn ($row) => $row['status'] === 'available'))];
         $quickStats = [
             'all' => count($rows),
             'active' => count(array_filter($rows, fn ($row) => $row['status'] === 'active')),
@@ -158,7 +172,8 @@ class Extensions extends AbstractCrudService
             }
         }
         $column = [1 => 'name', 2 => 'type', 3 => 'version', 4 => 'status', 5 => 'plugins_count'][(int) ($input['order'][0]['column'] ?? 1)];
-        usort($rows, fn ($a, $b) => (($a[$column] <=> $b[$column]) ?: strcmp($a['namespace'], $b['namespace'])) * (($input['order'][0]['dir'] ?? 'asc') === 'desc' ? -1 : 1));
+        usort($rows, fn ($a, $b) => (($b['website_active'] ?? false) <=> ($a['website_active'] ?? false))
+            ?: ((($a[$column] <=> $b[$column]) ?: strcmp($a['namespace'], $b['namespace'])) * (($input['order'][0]['dir'] ?? 'asc') === 'desc' ? -1 : 1)));
         $byNamespace = array_column($rows, null, 'namespace');
         $children = [];
         $roots = [];
@@ -365,13 +380,17 @@ class Extensions extends AbstractCrudService
      * @param  string  $operation
      * @param  array<string, mixed>  $input
      * @param  int  $userId
+     * @param  bool  $themeUpload
      *
      * @return Response
      * @throws Throwable
      */
-    public function command(string $operation, array $input, int $userId): Response
+    public function command(string $operation, array $input, int $userId, bool $themeUpload = false): Response
     {
         $input = dto($input, CommandRequest::class);
+        if ($themeUpload) {
+            $input['theme_upload'] = true;
+        }
 
         return app(Runtime::class)->locked(fn (): Response => in_array($operation, ['upload', 'upgrade'], true)
             ? $this->archive($operation, $input, $userId)
@@ -474,6 +493,10 @@ class Extensions extends AbstractCrudService
     private function executeCommand(string $operation, array $input, int $userId): Response
     {
         [$namespace, $record] = $this->validateOperation($operation, $input);
+        $changes = in_array($operation, ['activate', 'deactivate'], true) ? $this->activationChanges($namespace, $operation === 'activate') : [];
+        if ($operation === 'activate') {
+            $changes = $this->exclusiveThemeChanges($changes);
+        }
         $context = ['namespace' => $namespace, 'operation' => $operation, 'user_id' => $userId];
         Hooks::action('jobic.extensions.lifecycle.saving', $context);
         try {
@@ -488,19 +511,10 @@ class Extensions extends AbstractCrudService
                 case 'activate':
                 case 'deactivate':
                     abort_unless($record !== null, 409);
-                    $changes = $this->activationChanges($namespace, $operation === 'activate');
                     if ($operation === 'activate') {
-                        $this->validateThemeActivation(array_keys($changes));
-                        $this->ensureInitialInstances(array_keys($changes), $userId);
+                        $this->ensureInitialInstances(array_keys(array_filter($changes)), $userId);
                     }
                     app(Runtime::class)->setMany($changes);
-                    if ($operation === 'activate' && app(SiteThemes::class)->activeKey() === null) {
-                        $theme = collect(array_keys($changes))->map(fn (string $item): ?Extension => Extension::whereNamespace($item)->first())
-                            ->first(fn (?Extension $item): bool => $item?->extension === 'Theme');
-                        if ($theme instanceof Extension) {
-                            app(SiteThemes::class)->select(app(SiteThemes::class)->key($theme));
-                        }
-                    }
                     break;
                 case 'uninstall':
                     $this->requireSuccess(PackageExtension::uninstall($namespace, true));
@@ -555,25 +569,20 @@ class Extensions extends AbstractCrudService
                 $this->validateOperation($operation === 'delete' && $record ? 'uninstall' : $operation, $entry + ['confirm' => 1]);
             }
             if ($operation !== 'delete') {
-                foreach ($input['entries'] as $entry) {
-                    Hooks::action('jobic.extensions.lifecycle.saving', ['namespace' => $entry['namespace'], 'operation' => $operation, 'user_id' => $userId]);
-                }
                 $changes = [];
                 foreach ($input['entries'] as $entry) {
                     $changes = array_replace($changes, $this->activationChanges($entry['namespace'], $operation === 'activate'));
                 }
                 if ($operation === 'activate') {
-                    $this->validateThemeActivation(array_keys($changes));
-                    $this->ensureInitialInstances(array_keys($changes), $userId);
+                    $changes = $this->exclusiveThemeChanges($changes);
+                }
+                foreach ($input['entries'] as $entry) {
+                    Hooks::action('jobic.extensions.lifecycle.saving', ['namespace' => $entry['namespace'], 'operation' => $operation, 'user_id' => $userId]);
+                }
+                if ($operation === 'activate') {
+                    $this->ensureInitialInstances(array_keys(array_filter($changes)), $userId);
                 }
                 app(Runtime::class)->setMany($changes);
-                if ($operation === 'activate' && app(SiteThemes::class)->activeKey() === null) {
-                    $theme = collect(array_keys($changes))->map(fn (string $item): ?Extension => Extension::whereNamespace($item)->first())
-                        ->first(fn (?Extension $item): bool => $item?->extension === 'Theme');
-                    if ($theme instanceof Extension) {
-                        app(SiteThemes::class)->select(app(SiteThemes::class)->key($theme));
-                    }
-                }
                 InstalledExtensionsFile::syncFromDatabase(app());
                 ExtensionKernel::clearDiscoverCache();
                 foreach ($input['entries'] as $entry) {
@@ -717,6 +726,44 @@ class Extensions extends AbstractCrudService
     }
 
     /**
+     * Plan a single atomic replacement when activation includes a website theme.
+     *
+     * @param array<string, bool> $changes
+     *
+     * @return array<string, bool>
+     * @throws Throwable
+     */
+    private function exclusiveThemeChanges(array $changes): array
+    {
+        $themes = Extension::where('extension', 'Theme')->pluck('namespace')->all();
+        $selected = array_intersect(array_keys($changes), $themes);
+        if ($selected === []) {
+            return $changes;
+        }
+        if (count($selected) > 1) {
+            throw ValidationException::withMessages(['namespace' => trans('layouts.activate_one_theme')]);
+        }
+        $this->validateThemeActivation($selected);
+        $disabled = [];
+        $runtime = app(Runtime::class);
+        foreach (array_diff($themes, $selected) as $namespace) {
+            if ($runtime->requested($namespace)) {
+                $this->dependants($namespace, true);
+                $disabled += $this->activationChanges($namespace, false);
+            }
+        }
+        foreach (array_keys($changes) as $namespace) {
+            $info = $this->metadata($namespace);
+            $dependencies = [...($info['depends'] ?? []), $info['_owner'] ?? ''];
+            if (isset($disabled[$namespace]) || array_intersect($dependencies, array_keys($disabled))) {
+                throw ValidationException::withMessages(['namespace' => trans('layouts.theme_dependency_conflict')]);
+            }
+        }
+
+        return $changes + $disabled;
+    }
+
+    /**
      * Reject absent, inactive or cyclic dependencies using the package's declared identities.
      *
      * @param  string  $namespace
@@ -804,7 +851,7 @@ class Extensions extends AbstractCrudService
             unset($info['inspection'], $info['staged_path']);
             $expires = now()->addSeconds((int) config('extensions.stage_ttl', 1800));
             File::put($stage.'/review.json', json_encode([
-                'owner_id' => $userId, 'operation' => $operation, 'input' => array_intersect_key($input, array_flip(['namespace', '_version'])),
+                'owner_id' => $userId, 'operation' => $operation, 'input' => array_intersect_key($input, array_flip(['namespace', '_version', 'theme_upload'])),
                 'manifest' => $info, 'relative' => $relative, 'report' => $report,
                 'digest' => hash('sha256', json_encode($report, JSON_THROW_ON_ERROR)), 'expires_at' => $expires->timestamp,
             ], JSON_THROW_ON_ERROR));
@@ -921,6 +968,9 @@ class Extensions extends AbstractCrudService
      */
     private function archiveCandidate(string $operation, array $info, array $input, string $base): array
     {
+        if (($input['theme_upload'] ?? false) && ($info['extension'] ?? null) !== 'Theme') {
+            throw ValidationException::withMessages(['archive' => trans('layouts.theme_archive_required')]);
+        }
         $this->validateThemeArchive($base);
         $namespace = trim(app()->getNamespace(), '\\').'\\Extensions\\'.$info['extension'].'\\'.$info['name'].'\\'.$info['name'];
         $root = (string) config('extensions.root');
@@ -1213,7 +1263,8 @@ class Extensions extends AbstractCrudService
 
         return ['extension' => $extension, 'record' => $record,
             'extension_active' => app(Runtime::class)->active($extension->namespace),
-            'back_url' => route('admin.settings.extensions.index', $backNamespace ? ['expanded' => hash('sha256', $backNamespace)] : []),
+            'back_url' => route($extension->extension === 'Theme' ? 'admin.settings.themes.index' : 'admin.settings.extensions.index',
+                $backNamespace ? ['expanded' => hash('sha256', $backNamespace)] : []),
             'form' => $form, 'values' => $values,
             'canCreate' => (bool) ($extension->info['multiple'] ?? false) || ! $extension->plugins()->exists(),
             'version' => $record ? $this->pluginVersion($record) : null];

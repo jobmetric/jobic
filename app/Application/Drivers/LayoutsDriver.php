@@ -41,10 +41,16 @@ class LayoutsDriver implements ApplicationDriver
             $types->register($type, 'layouts.page_types.'.$type);
         }
         Hooks::addFilter('jobic.admin.settings.sections', static function (array $sections): array {
+            if (app(AdminAccess::class)->allows(auth()->user(), 'admin.settings.extensions.view')) {
+                $sections['themes'] = [
+                    'label' => trans('layouts.themes_title'), 'description' => trans('layouts.themes_intro'),
+                    'icon' => 'layout-navbar', 'url' => route('admin.settings.themes.index'), 'order' => 100,
+                ];
+            }
             if (app(AdminAccess::class)->allows(auth()->user(), 'admin.settings.layouts.view')) {
                 $sections['layouts'] = [
                     'label' => trans('layouts.title'), 'description' => trans('layouts.intro'),
-                    'icon' => 'layout', 'url' => route('admin.settings.layouts.index'), 'order' => 65,
+                    'icon' => 'layout', 'url' => route('admin.settings.layouts.index'), 'order' => 110,
                 ];
             }
 

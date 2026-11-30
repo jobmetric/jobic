@@ -467,3 +467,8 @@ html[dir='rtl'] .cms-health-card__guide { border-radius: 9px 0 0 9px; }
 .cms-password-strength::-webkit-meter-suboptimum-value { background: #eab308; border-radius: 8px; }
 .cms-password-strength::-webkit-meter-even-less-good-value { background: #ef4444; border-radius: 8px; }
 @media (max-width: 700px) { .cms-security-form .cms-settings-form__footer { align-items: stretch; flex-direction: column; gap: 14px; } .cms-security-form .cms-settings-form__footer .vuero-button { width: 100%; } }
+.cms-settings-links__separator {
+    display: block;
+    margin-block: .5rem;
+    border-block-start: 1px solid var(--border);
+}

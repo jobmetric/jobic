@@ -2,7 +2,10 @@
 @section('title', __('extensions.title'))
 @section('content')
 <section class="crud-page" data-extension-list>
-    <header class="crud-toolbar"><div><h1>{{ __('extensions.title') }}</h1><p>{{ __('extensions.intro') }}</p></div><div data-crud-toolbar data-list-controls></div></header>
+    <header class="crud-toolbar">
+        <div><h1>{{ __('extensions.title') }}</h1><p>{{ __('extensions.intro') }}</p></div>
+        <div data-crud-toolbar data-list-controls></div>
+    </header>
     @cmsHook('jobic.admin.extensions.list.before')
     <div class="crud-stats">@foreach(['total' => 'apps', 'active' => 'check-circle', 'installed' => 'box', 'available' => 'folder-download'] as $stat => $statIcon)<article><span>{{ __('extensions.'.$stat) }}</span><strong data-extension-stat>—</strong><x-vuero.icon :name="$statIcon" size="32" /></article>@endforeach</div>
     <nav class="extension-quick-filters" data-quick-filters aria-label="{{ __('extensions.quick_filters') }}">
@@ -17,7 +20,7 @@
     <div class="crud-table-card" data-table-card>
         <div class="crud-loading" data-table-loading hidden role="status"><span class="crud-spinner"></span><strong>{{ __('extensions.loading') }}</strong></div>
         <div class="crud-table-scroll"><table id="extension-table"><thead><tr><th><input type="checkbox" data-select-all aria-label="{{ __('extensions.select_all') }}"></th>@foreach(['name','type','version','status','plugins_count','actions'] as $column)<th>{{ __('extensions.'.$column) }}</th>@endforeach</tr></thead><tbody></tbody></table></div>
-        @include('common.crud.empty', ['title' => __('extensions.empty'), 'hint' => __('extensions.empty_hint'), 'actionUrl' => route('admin.settings.extensions.create'), 'actionLabel' => __('extensions.create'), 'actionHidden' => !app(\App\Support\AdminAccess::class)->allows(auth()->user(), 'admin.settings.extensions.upload'), 'clearLabel' => __('extensions.clear_filters')])
+        @include('common.crud.empty', ['title' => __('extensions.empty'), 'hint' => __('extensions.empty_hint'), 'clearLabel' => __('extensions.clear_filters')])
         <div data-table-error hidden role="alert"><span>{{ __('extensions.failed') }}</span><button type="button" data-retry class="vuero-button">{{ __('extensions.retry') }}</button></div>
     </div>
     <div data-table-footer data-list-controls></div>

@@ -1,11 +1,16 @@
 @extends('common.admin')
-@section('title', __('extensions.'.($namespace ? 'upgrade' : 'upload')))
+@php($archiveTitle = $namespace ? __($themes ? 'layouts.upgrade_theme' : 'extensions.upgrade') : __('extensions.installation_title'))
+@section('title', $archiveTitle)
 @section('content')
-<form class="crud-page crud-language-form" data-extension-form data-upload-form method="POST" enctype="multipart/form-data" action="{{ route('admin.settings.extensions.'.($namespace ? 'upgrade' : 'upload')) }}">
+<form class="crud-page crud-language-form" data-extension-form data-upload-form @if(!$namespace) data-installation-archive @endif method="POST" enctype="multipart/form-data" action="{{ route(($themes ? 'admin.settings.themes.' : 'admin.settings.extensions.').($namespace ? 'upgrade' : 'upload')) }}">
     @csrf
     <input type="hidden" name="namespace" value="{{ $namespace }}">
     @if($version)<input type="hidden" name="_version" value="{{ $version }}">@endif
-    <header class="crud-toolbar is-sticky"><div><h1>{{ __('extensions.'.($namespace ? 'upgrade' : 'upload')) }}</h1></div><div data-crud-toolbar></div></header>
+    @if($namespace)
+        <header class="crud-toolbar is-sticky"><div><h1>{{ $archiveTitle }}</h1></div><div data-crud-toolbar></div></header>
+    @else
+        <h1 class="sr-only">{{ $archiveTitle }}</h1>
+    @endif
     <ol class="extension-upload-steps" aria-label="{{ __('extensions.upload_steps') }}">
         @foreach(['select' => 'upload', 'review' => 'file-text', 'placed' => 'check'] as $step => $icon)
         <li data-archive-step="{{ $step }}" @if($step === 'select') aria-current="step" @endif><x-vuero.icon :name="$icon" size="18" /><span>{{ __('extensions.step_'.$step) }}</span></li>
@@ -48,7 +53,7 @@
         </x-form.field>
     </fieldset>
     @if(app(\App\Support\AdminAccess::class)->allows(auth()->user(), 'admin.settings.extensions.upload'))
-        @include('extensions.examples')
+        @include('extensions.examples', ['examples' => $themes ? array_intersect_key(config('extensions.examples', []), ['theme' => true]) : config('extensions.examples', [])])
     @endif
     </div>
     <div data-settings-errors role="alert" tabindex="-1"></div>
@@ -59,6 +64,9 @@
         <div class="crud-table-card"><div class="crud-table-scroll"><table><thead><tr><th>{{ __('extensions.file_path') }}</th><th>{{ __('extensions.file_bytes') }}</th><th>{{ __('extensions.file_hash') }}</th></tr></thead><tbody data-archive-files></tbody></table></div></div>
         <details class="crud-help-section"><summary>{{ __('extensions.manifest_preview') }}</summary><pre data-archive-manifest></pre></details>
     </section>
+    @unless($namespace)
+        <footer class="extension-installation-actions" data-crud-toolbar></footer>
+    @endunless
     @cmsHook('jobic.admin.extensions.form.after', ['operation' => $namespace ? 'upgrade' : 'upload'])
 </form>
 @include('common.crud.dialog')

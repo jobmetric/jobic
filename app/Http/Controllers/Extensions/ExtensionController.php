@@ -15,12 +15,18 @@ use App\Http\Requests\Extensions\PluginRequest;
 use App\Http\Requests\Extensions\TableRequest;
 use App\Services\Extensions\Extensions;
 use App\Support\AdminAccess;
+use App\Support\Layouts\SiteThemes;
+use App\Support\Layouts\ThemePreviews;
 use App\Support\Page;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\View\View;
 use JobMetric\Domi\Facades\Domi;
 use JobMetric\Extension\Facades\ExtensionTypeRegistry;
+use JobMetric\Extension\Facades\ExtensionRegistry;
+use JobMetric\Extension\Models\Extension;
+use JobMetric\Layout\Models\LayoutPage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
@@ -45,10 +51,16 @@ class ExtensionController extends Controller
      */
     public function index(): View
     {
+        if (request()->routeIs('admin.settings.themes.index')) {
+            return $this->themes();
+        }
+
         $this->prepare();
         Domi::setPlugins(['jquery', 'datatable', 'select2']);
 
-        return view('extensions.index', ['types' => ExtensionTypeRegistry::all()]);
+        return view('extensions.index', [
+            'types' => array_diff_key(ExtensionTypeRegistry::all(), ['Theme' => true]),
+        ]);
     }
 
     /**
@@ -61,7 +73,76 @@ class ExtensionController extends Controller
      */
     public function data(TableRequest $request): JsonResponse
     {
-        return response()->json($this->extensions->table($request->validated()));
+        return response()->json($this->extensions->table($request->validated(), $request->routeIs('admin.settings.themes.data')));
+    }
+
+    /**
+     * Present the theme inventory as a paginated card grid.
+     *
+     * @return View
+     * @throws \Throwable
+     */
+    private function themes(): View
+    {
+        $this->prepare(themes: true);
+        Page::addLocalize('themeCards', trans('layouts.theme_cards'));
+        $page = max(1, min(request()->integer('page', 1), 10000));
+        $length = 10;
+        $query = request()->query('search');
+        $search = is_string($query) ? mb_substr(trim($query), 0, 100) : '';
+        $filters = [
+            'all' => [],
+            'installed' => ['installation' => 'installed'],
+            'available' => ['status' => 'available'],
+            'updates' => ['updates' => 'available'],
+        ];
+        $requested = request()->query('filter');
+        $filter = is_string($requested) && isset($filters[$requested]) ? $requested : 'all';
+        $data = $this->extensions->table([
+            'draw' => 1, 'start' => ($page - 1) * $length, 'length' => $length,
+            'search' => ['value' => $search],
+        ] + $filters[$filter], true)->data;
+        $themes = new LengthAwarePaginator($data['data'], $data['recordsFiltered'], $length, $page, [
+            'path' => route('admin.settings.themes.index'),
+        ]);
+        $themes->appends(['search' => $search, 'filter' => $filter]);
+        $siteThemes = app(SiteThemes::class);
+        $activeTheme = $siteThemes->active();
+        $hasHomepage = $activeTheme && LayoutPage::query()->where('application', $siteThemes->key($activeTheme))
+            ->where('page', 'home')->whereHas('layout', fn ($query) => $query->where('status', true))->exists();
+
+        return view('themes.index', compact('themes', 'search', 'filters', 'filter', 'activeTheme', 'hasHomepage'));
+    }
+
+    /**
+     * Serve a raster preview belonging to a registered website theme.
+     *
+     * @param  ThemePreviews  $previews
+     * @param  string  $theme
+     * @param  string  $file
+     *
+     * @return BinaryFileResponse
+     */
+    public function themePreview(ThemePreviews $previews, string $theme, string $file): BinaryFileResponse
+    {
+        foreach (ExtensionRegistry::values() as $namespace) {
+            if (hash('sha256', $namespace) !== $theme || ($this->extensions->metadata($namespace)['extension'] ?? null) !== 'Theme') {
+                continue;
+            }
+
+            $path = $previews->files($namespace)[$file] ?? null;
+            abort_unless($path, 404);
+            $mime = @getimagesize($path)['mime'] ?? null;
+            abort_unless(in_array($mime, ['image/png', 'image/jpeg', 'image/webp'], true), 404);
+
+            return response()->file($path, [
+                'Content-Type' => $mime,
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'private, no-cache',
+            ]);
+        }
+
+        abort(404);
     }
 
     /**
@@ -74,10 +155,15 @@ class ExtensionController extends Controller
      */
     public function create(CommandRequest $request): View
     {
-        $this->prepare();
+        $themes = $request->routeIs('admin.settings.themes.*');
+        if ($request->routeIs('admin.settings.themes.upgrade-form')) {
+            abort_unless(Extension::whereNamespace($request->validated('namespace'))->where('extension', 'Theme')->exists(), 404);
+        }
+        $this->prepare(themes: $themes);
         Page::addStyle(Vite::asset('resources/css/extensions-upload.css', 'vuero/build'));
 
-        return view('extensions.upload', $this->extensions->archivePage((string) ($request->validated()['namespace'] ?? ''), $request->routeIs('admin.settings.extensions.upgrade-form')));
+        return view('extensions.upload', $this->extensions->archivePage((string) ($request->validated()['namespace'] ?? ''),
+            $request->routeIs('admin.settings.extensions.upgrade-form', 'admin.settings.themes.upgrade-form')) + ['themes' => $themes]);
     }
 
     /**
@@ -91,7 +177,8 @@ class ExtensionController extends Controller
      */
     public function command(CommandRequest $request, string $operation): JsonResponse
     {
-        $result = $this->extensions->command($operation, $request->validated(), (int) $request->user()->id);
+        $result = $this->extensions->command($operation, $request->validated(), (int) $request->user()->id,
+            $request->routeIs('admin.settings.themes.upgrade'));
 
         return response()->json($result, $result->status)->header('X-CSRF-TOKEN', csrf_token());
     }
@@ -299,17 +386,25 @@ class ExtensionController extends Controller
      *
      * @param  int|null  $extensionId
      * @param  bool  $canCreate
+     * @param  bool  $themes
      *
      * @return void
      * @throws \Throwable
      */
-    private function prepare(?int $extensionId = null, bool $canCreate = false): void
+    private function prepare(?int $extensionId = null, bool $canCreate = false, bool $themes = false): void
     {
-        Page::prepare('extensions');
-        Page::addLocalize('extensions', trans('extensions'));
+        Page::prepare($themes ? 'website-themes' : 'extensions');
+        $copy = trans('extensions');
+        $copy['manage_themes'] = trans('layouts.manage_themes');
+        if ($themes) {
+            $copy['help_title'] = trans('layouts.themes_title');
+            $copy['help_intro'] = trans('layouts.themes_intro');
+        }
+        Page::addLocalize('extensions', $copy);
         Page::addLocalize('crudHelp', trans('crud.help_sections'));
-        $routes = ['index' => route('admin.settings.extensions.index'), 'data' => route('admin.settings.extensions.data'),
-            'create' => route('admin.settings.extensions.create'), 'upgradeForm' => route('admin.settings.extensions.upgrade-form')];
+        $inventory = $themes ? 'admin.settings.themes.' : 'admin.settings.extensions.';
+        $routes = ['index' => route($inventory.'index'), 'data' => route($inventory.'data'),
+            'themesIndex' => route('admin.settings.themes.index'), 'upgradeForm' => route($inventory.'upgrade-form')];
         foreach (['upload', 'install', 'activate', 'deactivate', 'upgrade', 'uninstall', 'delete'] as $operation) {
             $routes[$operation] = route('admin.settings.extensions.'.$operation);
         }

@@ -39,6 +39,14 @@ Themes that implement `App\Contracts\ThemeHeaderNavigation` receive their enable
 instance settings to render this slot. Layout positions continue to render their
 own module instances independently.
 
+Manage website themes from the dedicated Themes page under Settings. It lists
+theme extensions and links to their existing package settings. New theme and
+extension ZIPs use the separate Install extensions and themes menu entry.
+Activating a theme makes it the website theme and disables the previous theme
+in the same activation-state write. Existing layouts are preserved. The active
+theme cannot be disabled directly. Activation confirmation identifies a missing
+active homepage layout.
+
 ## Page types and Modules
 
 Post types can opt into a status allowlist with
@@ -74,4 +82,8 @@ Core and trusted extension providers register page types in `App\Support\Layouts
 
 Only Plugin instances owned by a `Module` extension may be placed. Single and multiple Module extensions use the same placement record. One instance may be reused in different positions or repeated within one position. Plugin settings stay in the Plugin record.
 
-The first standard Theme activated on a site with no selection becomes the active website Theme. Later changes are explicit in Settings → Website. The active Theme cannot be deactivated, uninstalled or deleted until another Theme is selected.
+The first standard Theme activated on a site with no selection becomes the active website Theme. Switch themes from Settings → Themes. The active Theme cannot be deactivated, uninstalled or deleted until another Theme is selected.
+
+## Theme gallery previews
+
+Theme publishers can include optional raster previews beside the theme source in `resources/previews/`. Use `icon.webp` as the fallback artwork, `cover.webp` for the gallery card, and files such as `screenshot-01.webp` and `screenshot-02.webp` for the image gallery opened from the cover. PNG and JPEG are also supported. Screenshots are displayed in filename order. Preview assets are served through the theme inventory permission.

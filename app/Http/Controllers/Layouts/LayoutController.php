@@ -231,7 +231,7 @@ class LayoutController extends Controller
             'index' => route('admin.settings.layouts.index'),
             'data' => route('admin.settings.layouts.data'),
             'create' => route('admin.settings.layouts.create'),
-            'extensions' => route('admin.settings.extensions.index'),
+            'extensions' => route('admin.settings.themes.index'),
             'bulk' => [
                 'activate' => route('admin.settings.layouts.bulk.activate'),
                 'deactivate' => route('admin.settings.layouts.bulk.deactivate'),

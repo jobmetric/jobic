@@ -30,6 +30,7 @@ export default defineConfig({
                 'resources/css/layouts.css',
                 'resources/css/extensions-upload.css',
                 'resources/js/extensions/index.js',
+                'resources/js/themes/index.js',
                 'resources/js/extensions/form.js',
                 'resources/js/languages/index.js',
                 'resources/js/languages/form.js',

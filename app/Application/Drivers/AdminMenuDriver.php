@@ -210,7 +210,8 @@ final class AdminMenuDriver implements ApplicationDriver
                         ->icon((string) ($item['icon'] ?? 'settings'))
                         ->url($itemUrl)
                         ->active(static fn (): bool => url()->current() === rtrim($itemUrl, '/') || str_starts_with(url()->current(), rtrim($itemUrl, '/').'/'))
-                        ->order((int) ($item['order'] ?? 0))
+                        ->order((int) ($item['order'] ?? 120))
+                        ->separator((bool) ($item['separator'] ?? false))
                         ->end();
                 }
 

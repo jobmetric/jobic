@@ -6,6 +6,7 @@ namespace Tests\Feature\Layouts;
 
 use App\Extensions\Module\JobicMenu\JobicMenu;
 use App\Extensions\Theme\JobicStarterTheme\JobicStarterTheme;
+use App\Support\Extensions\Runtime;
 use App\Models\User;
 use App\Services\Extensions\Extensions;
 use App\Services\Installation\Installation;
@@ -19,10 +20,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Validator;
 use JobMetric\Extension\Models\Extension;
+use JobMetric\Extension\Facades\ExtensionRegistry;
+use JobMetric\Extension\Facades\InstalledExtensionsFile;
 use JobMetric\Form\Http\Requests\FormBuilderRequest;
 use JobMetric\Layout\Models\LayoutPage;
+use JobMetric\Setting\Facades\Setting;
 use JobMetric\Taxonomy\Models\Taxonomy;
 use Tests\TestCase;
+use Tests\Fixtures\WebsiteTheme\AlternateTheme;
 
 class StarterHomepageTest extends TestCase
 {
@@ -71,7 +76,9 @@ class StarterHomepageTest extends TestCase
 
             $this->seed(WebsiteInstallationSeeder::class);
 
-            $assignment = LayoutPage::query()->where('page', 'home')->sole();
+            $starter = Extension::whereNamespace(JobicStarterTheme::class)->sole();
+            $assignment = LayoutPage::query()->where('page', 'home')
+                ->where('application', app(SiteThemes::class)->key($starter))->sole();
             $this->assertSame(2, $assignment->layout->layoutPlugins()->count());
             $this->get(route('home'))->assertOk()
                 ->assertSee('starter-slideshow', false)
@@ -116,9 +123,9 @@ class StarterHomepageTest extends TestCase
             $this->actingAs($user);
             foreach (['en' => 'Starter theme', 'fa' => 'قالب آغازین'] as $locale => $label) {
                 $user->forceFill(['ui_preferences' => ['locale' => $locale]])->save();
-                $this->get(route('admin.settings.edit', 'general'))->assertOk()
-                    ->assertSee('value="'.$assignment->application.'" selected>'.$label.'</option>', false)
-                    ->assertDontSee('>site.extensions.theme</option>', false);
+                $this->get(route('admin.settings.themes.index'))->assertOk()
+                    ->assertSee('data-active-theme', false)->assertSee($label)
+                    ->assertDontSee('id="extension-table"', false);
             }
 
             $headerMenu = Taxonomy::create(['type' => 'menu', 'status' => true]);
@@ -126,6 +133,41 @@ class StarterHomepageTest extends TestCase
             $headerItem = Taxonomy::create(['type' => 'menu_'.$headerMenu->id, 'status' => true]);
             $headerItem->translations()->create(['locale' => 'en', 'field' => 'name', 'value' => 'Header link']);
             $theme = Extension::whereNamespace(JobicStarterTheme::class)->sole();
+            $tableInput = ['draw' => 1, 'start' => 0, 'length' => 100];
+            $this->getJson(route('admin.settings.themes.data', $tableInput))->assertOk()
+                ->assertJsonPath('data.data.0.type', 'Theme')->assertDontSee(JobicMenu::class);
+            $this->getJson(route('admin.settings.extensions.data', $tableInput))->assertOk()
+                ->assertDontSee('theme_jobic_starter_theme')->assertJsonMissing(['type' => 'Theme']);
+            $alternate = Extension::create([
+                'extension' => 'Theme', 'name' => 'AlternateTheme', 'namespace' => AlternateTheme::class,
+                'info' => ['extension' => 'Theme', 'name' => 'AlternateTheme', 'version' => '1.0.0', 'multiple' => false],
+            ]);
+            ExtensionRegistry::register('Theme', AlternateTheme::class);
+            InstalledExtensionsFile::syncFromDatabase($this->app);
+            $runtime = app(Runtime::class);
+            $runtime->set(AlternateTheme::class, false);
+            $this->get(route('admin.settings.themes.index', ['search' => 'Alternate theme']))->assertOk()
+                ->assertSee('data-theme-name="Alternate theme"', false)
+                ->assertSee('class="theme-gallery__panel theme-gallery__current"', false);
+            $this->get(route('admin.settings.themes.index', ['search' => 'No matching theme']))->assertOk()
+                ->assertSee(trans('extensions.search_empty'));
+            Setting::dispatchByForm('jobic_site', ['jobic_site_active_theme' => $assignment->application]);
+            $activate = fn (string $namespace) => $this->postJson(route('admin.settings.extensions.activate'), [
+                'namespace' => $namespace, '_version' => app(Extensions::class)->version($namespace), 'confirm' => 1,
+            ]);
+            $activate(AlternateTheme::class)->assertOk();
+            $this->assertSame(app(SiteThemes::class)->key($alternate), app(SiteThemes::class)->activeKey());
+            $this->assertFalse($runtime->active(JobicStarterTheme::class));
+            $this->assertDatabaseHas($assignment->getTable(), [
+                'application' => $assignment->application, 'page' => 'home', 'layout_id' => $assignment->layout_id,
+            ]);
+            $this->get(route('admin.settings.themes.index'))->assertOk()->assertSee(trans('layouts.theme_missing_homepage'));
+            $this->postJson(route('admin.settings.extensions.deactivate'), [
+                'namespace' => AlternateTheme::class, '_version' => app(Extensions::class)->version(AlternateTheme::class),
+            ])->assertUnprocessable();
+            $activate(JobicStarterTheme::class)->assertOk();
+            $this->assertSame($assignment->application, app(SiteThemes::class)->activeKey());
+            $this->assertFalse($runtime->active(AlternateTheme::class));
             $instance = $theme->plugins()->sole();
             $route = route('admin.settings.extensions.plugins.update', [$theme->id, $instance->id]);
             $settings = ['_version' => app(Extensions::class)->pluginVersion($instance), 'name' => $instance->name, 'status' => 1];

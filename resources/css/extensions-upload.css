@@ -56,6 +56,19 @@ html[data-theme=dark] .extension-review__facts > div, html[data-theme=dark] .ext
 [data-upload-form] [hidden] { display: none !important; }
 [data-upload-form] [data-crud-toolbar] > .vuero-button { block-size: 42px; min-block-size: 42px; box-sizing: border-box; }
 .extension-upload-step { min-inline-size: 0; }
+.extension-installation-actions:has(> :not([hidden])) {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .6rem;
+    margin-block-start: 1rem;
+    padding-block: .6rem;
+    background: var(--surface);
+    border-block-start: 1px solid var(--border);
+}
 .extension-upload-steps { display: flex; align-items: center; gap: 1.5rem; margin-block: .5rem 1.75rem; padding: 0; list-style: none; color: var(--muted); }
 .extension-upload-steps li { display: flex; align-items: center; gap: .55rem; padding-block: .6rem; border-block-end: 2px solid transparent; font-size: .85rem; }
 .extension-upload-steps li[aria-current] { color: var(--primary); border-color: var(--primary); font-weight: 600; }

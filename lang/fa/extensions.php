@@ -315,6 +315,7 @@ return [
     'single_instance' => 'این افزونه فقط یک نمونه را پشتیبانی می‌کند.',
     'updated_at' => 'آخرین تغییر',
     'upload' => 'بارگذاری ZIP',
+    'installation_title' => 'نصب افزونه و قالب',
     'install' => 'نصب',
     'upgrade' => 'ارتقا',
     'uninstall' => 'حذف نصب',

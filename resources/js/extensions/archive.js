@@ -72,6 +72,7 @@ export function bindArchive(form) {
         if (event.persisted && review) { input.value = ''; reset(); }
     });
     let review = null, confirming = false, generation = 0, downloads = [], step = 'select';
+    let placedTheme = false;
     const number = value => new Intl.NumberFormat(document.documentElement.lang).format(value);
     function syncToolbar() {
         const pending = Boolean(form.dataset.saving);
@@ -80,12 +81,16 @@ export function bindArchive(form) {
             save.hidden = step !== 'review';
             if (!pending) save.textContent = step === 'review' ? copy().confirm_archive : copy().review_archive;
         }
-        form.querySelector('[data-crud-action=cancel]').hidden = step !== 'select' || !pageData().extensionAccess.view;
+        const cancel = form.querySelector('[data-crud-action=cancel]');
+        if (cancel) cancel.hidden = step !== 'select' || !pageData().extensionAccess.view;
         const back = form.querySelector('[data-archive-back]');
         back.hidden = step === 'select';
         back.disabled = pending;
         back.textContent = copy()[step === 'placed' ? 'upload_another' : 'back_to_upload'];
-        form.querySelector('[data-archive-finish]').hidden = step !== 'placed' || !pageData().extensionAccess.view;
+        const finish = form.querySelector('[data-archive-finish]');
+        finish.hidden = step !== 'placed' || !pageData().extensionAccess.view;
+        finish.href = placedTheme ? pageData().extensionRoutes.themesIndex : pageData().extensionRoutes.index;
+        finish.textContent = copy()[placedTheme ? 'manage_themes' : 'manage_extensions'];
         form.querySelectorAll('[data-archive-step]').forEach((node, index) => {
             const active = step === 'select' ? 0 : step === 'placed' ? 2 : 1;
             node.toggleAttribute('aria-current', index === active);
@@ -186,6 +191,7 @@ export function bindArchive(form) {
         },
         async placed(result, message) {
             await settle('success', copy().placement_complete);
+            placedTheme = result.report.manifest.extension === 'Theme';
             const version = form.elements.namedItem('_version');
             if (version && result.version) version.value = result.version;
             review = null; input.value = ''; generation++; render(result.report, null, message);

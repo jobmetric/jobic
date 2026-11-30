@@ -72,7 +72,7 @@ class Preferences
             $sections[$sectionKey] = [
                 'icon'        => $descriptor['icon'],
                 'group'       => 'ordinary',
-                'order'       => 100,
+                'order'       => $descriptor['application'] === 'jobic' && $descriptor['key'] === 'social_networks' ? 70 : 120,
                 'label'       => trans($descriptor['title']),
                 'description' => trans($descriptor['description']),
                 'url'         => route('admin.settings.forms.edit', [$descriptor['application'], $descriptor['key']]),
@@ -80,9 +80,16 @@ class Preferences
             ];
         }
 
-        view()->share('settingsSections', Hooks::filter('jobic.admin.settings.sections', $sections, [
+        $sections = Hooks::filter('jobic.admin.settings.sections', $sections, [
             'user_id' => (int) $request->user()->id,
-        ]));
+        ]);
+        uasort($sections, fn (array $before, array $after): int => ($before['order'] ?? 120) <=> ($after['order'] ?? 120));
+        $management = array_intersect_key($sections, array_flip(['extension-installation', 'extensions', 'themes', 'layouts']));
+        $separator = array_key_first($management);
+        if ($separator !== null && $separator !== array_key_first($sections)) {
+            $sections[$separator]['separator'] = true;
+        }
+        view()->share('settingsSections', $sections);
 
         return $next($request);
     }

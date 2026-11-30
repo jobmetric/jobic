@@ -76,7 +76,7 @@ function initialize() {
         if (result.recordsTotal === 0) {
             title.textContent = copy()[isPlugins ? 'empty_plugins' : 'empty'];
             hint.textContent = copy()[isPlugins ? 'empty_plugins_hint' : 'empty_hint'];
-            if (add) add.hidden = isPlugins ? !canCreate : !pageData().extensionAccess.upload;
+            if (add) add.hidden = !canCreate;
             if (clear) clear.hidden = true;
         } else if (hasSearch) {
             title.textContent = copy().search_empty;

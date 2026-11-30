@@ -202,6 +202,16 @@
       "_icons-206ed4f5.js"
     ]
   },
+  "_shared-0642190d.js": {
+    "css": [
+      "assets/crud-fields-769b5107.css"
+    ],
+    "file": "assets/shared-0642190d.js",
+    "imports": [
+      "_page-1cca34fb.js",
+      "_icons-206ed4f5.js"
+    ]
+  },
   "_shared-082c5e74.js": {
     "css": [
       "assets/crud-fields-769b5107.css"
@@ -227,16 +237,6 @@
       "assets/crud-fields-769b5107.css"
     ],
     "file": "assets/shared-88369da9.js",
-    "imports": [
-      "_page-1cca34fb.js",
-      "_icons-206ed4f5.js"
-    ]
-  },
-  "_shared-97ff0198.js": {
-    "css": [
-      "assets/crud-fields-769b5107.css"
-    ],
-    "file": "assets/shared-97ff0198.js",
     "imports": [
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js"
@@ -287,7 +287,7 @@
     ]
   },
   "admin-shell.css": {
-    "file": "assets/admin-shell-8567f706.css",
+    "file": "assets/admin-shell-952f4eda.css",
     "src": "admin-shell.css"
   },
   "auth-login.css": {
@@ -340,7 +340,7 @@
     "src": "resources/css/crud.css"
   },
   "resources/css/extensions-upload.css": {
-    "file": "assets/extensions-upload-00c9a13c.css",
+    "file": "assets/extensions-upload-2d2e2c77.css",
     "isEntry": true,
     "src": "resources/css/extensions-upload.css"
   },
@@ -405,9 +405,9 @@
   },
   "resources/js/admin/shell.js": {
     "css": [
-      "assets/admin-shell-8567f706.css"
+      "assets/admin-shell-952f4eda.css"
     ],
-    "file": "assets/shell-e36a8794.js",
+    "file": "assets/shell-618f97fc.js",
     "imports": [
       "_toast-bc3a4876.js",
       "_settings-63ec4cfb.js",
@@ -421,9 +421,9 @@
     "css": [
       "assets/crud-fields-769b5107.css"
     ],
-    "file": "assets/form-a7700607.js",
+    "file": "assets/form-a3c473d5.js",
     "imports": [
-      "_shared-97ff0198.js",
+      "_shared-0642190d.js",
       "_page-1cca34fb.js",
       "_settings-63ec4cfb.js",
       "_toast-bc3a4876.js",
@@ -439,9 +439,9 @@
       "assets/extensions-list-fc344404.css",
       "assets/crud-fields-769b5107.css"
     ],
-    "file": "assets/index-6dd4e66a.js",
+    "file": "assets/index-03fd6f40.js",
     "imports": [
-      "_shared-97ff0198.js",
+      "_shared-0642190d.js",
       "_page-1cca34fb.js",
       "_settings-63ec4cfb.js",
       "_toast-bc3a4876.js",
@@ -808,6 +808,26 @@
     ],
     "isEntry": true,
     "src": "resources/js/taxonomies/index.js"
+  },
+  "resources/js/themes/index.css": {
+    "file": "assets/index-89917861.css",
+    "src": "resources/js/themes/index.css"
+  },
+  "resources/js/themes/index.js": {
+    "css": [
+      "assets/index-89917861.css",
+      "assets/crud-fields-769b5107.css"
+    ],
+    "file": "assets/index-66050802.js",
+    "imports": [
+      "_shared-0642190d.js",
+      "_settings-63ec4cfb.js",
+      "_page-1cca34fb.js",
+      "_toast-bc3a4876.js",
+      "_icons-206ed4f5.js"
+    ],
+    "isEntry": true,
+    "src": "resources/js/themes/index.js"
   },
   "resources/js/users/form.js": {
     "css": [
@@ -1741,10 +1761,10 @@
   },
   "resources/js/vuero/pages/auth/login.js": {
     "css": [
-      "assets/admin-shell-8567f706.css",
+      "assets/admin-shell-952f4eda.css",
       "assets/auth-login-8fff407d.css"
     ],
-    "file": "assets/login-a3b54c27.js",
+    "file": "assets/login-38577424.js",
     "imports": [
       "_settings-63ec4cfb.js",
       "_toast-bc3a4876.js",
@@ -1757,10 +1777,10 @@
   },
   "resources/js/vuero/pages/auth/recovery.js": {
     "css": [
-      "assets/admin-shell-8567f706.css",
+      "assets/admin-shell-952f4eda.css",
       "assets/auth-login-8fff407d.css"
     ],
-    "file": "assets/recovery-a3b54c27.js",
+    "file": "assets/recovery-38577424.js",
     "imports": [
       "_settings-63ec4cfb.js",
       "_toast-bc3a4876.js",

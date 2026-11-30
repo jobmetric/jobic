@@ -8,6 +8,7 @@
                     <nav class="account-menu cms-settings-links" aria-label="{{ __('admin.settings') }}">
                         <a class="account-menu-item" href="{{ route('admin.settings.index') }}"><x-vuero.icon name="apps" size="18" /><span>{{ __('admin.all_settings') }}</span><span class="end"><x-vuero.icon name="chevron-right" size="14" /></span></a>
                         @foreach ($settingsSections as $key => $item)
+                            @if($item['separator'] ?? false)<span class="cms-settings-links__separator" role="separator"></span>@endif
                             <a href="{{ $item['url'] }}" class="account-menu-item {{ $section === $key ? 'is-active' : '' }}" @if($section === $key) aria-current="page" @endif><x-vuero.icon :name="$item['icon']" size="18" /><span>{{ $item['label'] }}</span><span class="end"><x-vuero.icon name="chevron-right" size="14" /></span></a>
                         @endforeach
                     </nav>

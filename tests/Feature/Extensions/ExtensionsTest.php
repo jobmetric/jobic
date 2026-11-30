@@ -890,6 +890,33 @@ class ExtensionsTest extends ExtensionManagementTestCase
         $this->assertSame($supported, $covered);
     }
 
+    public function test_installation_has_its_own_permission_protected_menu_entry(): void
+    {
+        $this->withoutVite()->actingAs(User::factory()->create());
+        $installation = route('admin.settings.extensions.installation');
+        $this->get($installation)->assertOk()
+            ->assertSee(trans('extensions.installation_title'))
+            ->assertSee('data-installation-archive', false)
+            ->assertSee('class="extension-installation-actions" data-crud-toolbar', false)
+            ->assertDontSee('class="crud-toolbar is-sticky"', false)
+            ->assertSee('data-sample="theme"', false)
+            ->assertSee('data-sample="single"', false);
+
+        foreach (['extensions', 'themes'] as $inventory) {
+            $this->get(route('admin.settings.'.$inventory.'.index'))->assertOk()
+                ->assertSee($installation, false)
+                ->assertDontSee('data-empty-add', false);
+        }
+
+        $user = User::factory()->create();
+        $user->assignRole(Role::create([
+            'type' => 'system', 'name' => 'Read only extensions', 'is_super' => false,
+            'allow' => ['admin.settings.extensions.view'], 'deny' => ['admin.settings.extensions.upload'],
+        ])->id);
+        $this->actingAs($user)->get($installation)->assertForbidden();
+        $this->get(route('admin.settings.extensions.index'))->assertOk()->assertDontSee($installation, false);
+    }
+
     public static function standaloneSamples(): array
     {
         return [['theme', 'Theme', 'JobicThemeExample'], ['plugin', 'Plugin', 'JobicPluginExample']];

@@ -8,7 +8,7 @@
 @unless($hasThemes)
 <section class="crud-page" data-layout-theme-required>
     <header class="crud-toolbar"><div><h1>{{ __('layouts.create') }}</h1><p>{{ __('layouts.form_intro') }}</p></div><div><a class="vuero-button" href="{{ route('admin.settings.layouts.index') }}">{{ __('layouts.cancel') }}</a></div></header>
-    <div class="crud-table-card"><div class="crud-empty layout-theme-required"><x-vuero.icon name="layout" size="48" /><strong>{{ __('layouts.theme_required_title') }}</strong><p>{{ __('layouts.theme_required_hint') }}</p>@if(app(\App\Support\AdminAccess::class)->allows(auth()->user(), 'admin.settings.extensions.view'))<a class="vuero-button is-primary" href="{{ route('admin.settings.extensions.index') }}">{{ __('layouts.manage_themes') }}</a>@endif</div></div>
+    <div class="crud-table-card"><div class="crud-empty layout-theme-required"><x-vuero.icon name="layout" size="48" /><strong>{{ __('layouts.theme_required_title') }}</strong><p>{{ __('layouts.theme_required_hint') }}</p>@if(app(\App\Support\AdminAccess::class)->allows(auth()->user(), 'admin.settings.extensions.view'))<a class="vuero-button is-primary" href="{{ route('admin.settings.themes.index') }}">{{ __('layouts.manage_themes') }}</a>@endif</div></div>
 </section>
 @else
 <form class="crud-page crud-language-form" data-layout-form method="POST" action="{{ $editing ? route('admin.settings.layouts.update', $layout) : route('admin.settings.layouts.store') }}" data-new-url="{{ route('admin.settings.layouts.create') }}">

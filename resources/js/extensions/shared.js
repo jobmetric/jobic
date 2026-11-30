@@ -46,12 +46,15 @@ export function toolbar(kind, {canCreate} = {}) {
     root.replaceChildren();
     const routes = pageData().extensionRoutes;
     if (kind === 'list') {
-        const add = document.createElement('a');
-        add.href = routes.create;
-        add.className = 'vuero-button is-primary';
-        add.dataset.crudAction = 'create';
-        add.innerHTML = `${icon('plus')}${escape(pageData().pluginContext ? copy().new_plugin : copy().create)}`;
-        if (pageData().pluginContext ? (canCreate ?? pageData().pluginContext.canCreate) : pageData().extensionAccess.upload) root.append(add);
+        const pluginContext = pageData().pluginContext;
+        if (pluginContext && (canCreate ?? pluginContext.canCreate)) {
+            const add = document.createElement('a');
+            add.href = routes.create;
+            add.className = 'vuero-button is-primary';
+            add.dataset.crudAction = 'create';
+            add.innerHTML = `${icon('plus')}${escape(copy().new_plugin)}`;
+            root.append(add);
+        }
         const actions = dropdown('actions', ['activate', 'deactivate', 'delete', 'help']);
         actions.querySelectorAll('[data-crud-action]').forEach(button => {button.hidden = button.dataset.crudAction !== 'help';});
         root.append(actions);
@@ -62,7 +65,7 @@ export function toolbar(kind, {canCreate} = {}) {
     cancel.className = 'vuero-button crud-cancel';
     cancel.dataset.crudAction = 'cancel';
     cancel.textContent = copy().cancel;
-    root.append(cancel);
+    if (!root.closest('[data-installation-archive]')) root.append(cancel);
     if (document.querySelector('[data-readonly]')) {
         const edit = document.createElement('a');
         edit.href = document.querySelector('[data-extension-form]').action + '/edit';

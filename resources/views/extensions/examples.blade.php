@@ -1,7 +1,7 @@
 <section class="extension-examples" aria-labelledby="extension-examples-title">
     <header class="extension-examples__header"><h2 id="extension-examples-title">{{ __('extensions.example_archives') }}</h2><p>{{ __('extensions.examples_hint') }}</p></header>
     <div class="extension-examples__grid">
-        @foreach(config('extensions.examples', []) as $variant => $example)
+        @foreach($examples as $variant => $example)
         <article class="extension-example" data-sample="{{ $variant }}">
             <button type="button" class="extension-example__card" data-show-example="{{ $variant }}" aria-haspopup="dialog">
                 <span class="extension-example__symbol" aria-hidden="true"><x-vuero.icon :name="match($variant) { 'single' => 'apps', 'multiple' => 'copy', 'system' => 'box', 'theme' => 'layout', default => 'code' }" size="22" /></span>

@@ -9,6 +9,7 @@ use App\Extensions\Module\JobicSlideshow\JobicSlideshow;
 use App\Extensions\Module\JobicStarterArticles\JobicStarterArticles;
 use App\Extensions\Theme\JobicStarterTheme\JobicStarterTheme;
 use App\Support\Layouts\SiteThemes;
+use App\Support\Extensions\Runtime;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use JobMetric\Extension\Facades\Extension as ExtensionService;
@@ -32,7 +33,8 @@ class WebsiteInstallationSeeder extends Seeder
         $key = $themes->key($theme);
 
         if ($themes->activeKey() === null) {
-            $themes->select($key);
+            $runtime = app(Runtime::class);
+            $runtime->locked(fn () => $runtime->set($theme->namespace, true));
         }
 
         DB::transaction(function () use ($key, $modules): void {

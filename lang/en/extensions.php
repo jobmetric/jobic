@@ -315,6 +315,7 @@ return [
     'single_instance' => 'This extension supports only one plugin instance.',
     'updated_at' => 'Updated',
     'upload' => 'Upload ZIP',
+    'installation_title' => 'Install extensions and themes',
     'install' => 'Install',
     'upgrade' => 'Upgrade',
     'uninstall' => 'Uninstall',
