@@ -1,1 +1,35 @@
-{"extension":"Module","name":"JobicStarterArticles","title":"site.extensions.articles","version":"1.0.0","multiple":false,"depends":[]}
+{
+  "extension": "Module",
+  "name": "JobicStarterArticles",
+  "title": "site.extensions.articles",
+  "version": "1.0.0",
+  "multiple": true,
+  "depends": [],
+  "form": {
+    "schema": 1,
+    "layout": "sections",
+    "sections": [
+      {
+        "id": "settings",
+        "label": "site.content_module.settings",
+        "groups": [
+          {
+            "label": "site.content_module.content",
+            "fields": [
+              {"name": "content_ids", "type": "select", "label": "site.content_module.selection", "source": "website_content", "multiple": true},
+              {"name": "show_samples", "type": "select", "label": "site.content_module.show_samples", "default": "1", "options": {"1": "extensions.active", "0": "extensions.inactive"}}
+            ]
+          },
+          {
+            "label": "site.content_module.appearance",
+            "fields": [
+              {"name": "heading", "type": "text", "label": "site.content_module.heading", "localized": true, "max_length": 120},
+              {"name": "layout", "type": "select", "label": "site.content_module.layout", "default": "grid", "options": {"grid": "site.content_module.grid", "list": "site.content_module.list"}},
+              {"name": "show_excerpt", "type": "select", "label": "site.content_module.show_excerpt", "default": "1", "options": {"1": "extensions.active", "0": "extensions.inactive"}}
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

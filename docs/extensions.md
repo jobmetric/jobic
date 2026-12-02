@@ -174,3 +174,14 @@ Activation of a multiple-instance extension creates its first record only when n
 The details dialog retains the public metadata allowlist, but groups its content into a type illustration, description and status tags, a compact fact sheet, dependency/member chips and the optional public JSON disclosure. All metadata remains escaped and private defaults are excluded.
 
 Instance-flow acceptance passed on real Apache in English and Persian: single Save/Cancel return to inventory, initial multiple-instance draft creation and duplicate prevention, refreshed details on desktop/mobile/dark. Final backend regression: 38 tests / 386 assertions, with two deployment-owned examples preserved by skips. Coverage includes valid-default bulk creation, incomplete-draft activation rejection, duplicate prevention and a pre-hook veto.
+## Declarative module settings
+
+Jobic modules extend `App\Support\Extensions\JsonModule` and declare their settings under the `form` key in `extension.json`. Set `schema` to `1`, set `layout` to `tabs` or `sections`, and list the sections in display order. Each section has a unique `id`, a translated `label`, and optional `fields` and `groups`. A group contains a translated `label` and its own `fields`. Set `sections` to an empty list for a module without settings.
+
+Each field defines its stable `name`, `type` (`select`, `text`, or `password`), and translated `label`. Fields can be `required` and can declare a `default`, except password fields. Text and password fields support `max_length`. A select uses an `options` object mapping stored values to translation keys, a supported `source`, or both. Built-in sources include `menus`, `banners`, `website_content`, and `theme_menu_views`. A select with `multiple: true` stores a list of up to 24 values from its allowed choices. The shared form submits an empty value when the user clears the selection.
+
+The Articles module (`JobicStarterArticles`) supports multiple instances. Each instance uses `website_content` to select posts and pages for its own section and displays the published title and optional excerpt for the current website language. Sample text remains available for empty selections.
+
+A text field with `localized: true` renders one input for each active language. Its label can include the `:language` placeholder, and each value is stored under the field name suffixed with the locale, for example `heading_fa`.
+
+The shared instance editor renders the definition with the CMS field and Select2 components and submits all sections through the same validated save request. Cross-tab validation opens the tab containing the first invalid field. Module classes only provide the public rendering behavior and can apply declared defaults with `settings($options)`. Existing extensions using a PHP form remain supported.

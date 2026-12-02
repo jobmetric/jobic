@@ -1150,6 +1150,10 @@
     gap: clamp(.75rem, 2vw, 1.5rem);
 }
 
+.starter-articles__grid--list {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .starter-articles__grid article {
     padding: clamp(1.25rem, 3vw, 2.5rem);
     border: 1px solid var(--border, #dbe5df);
@@ -1161,6 +1165,10 @@
     margin: 0 0 .75rem;
     font-size: 1.2rem;
     font-weight: 700;
+}
+
+.starter-articles__grid h3:last-child {
+    margin-block-end: 0;
 }
 
 .starter-articles__grid p {
