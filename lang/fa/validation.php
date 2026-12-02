@@ -199,7 +199,7 @@ return [
         'confirm' => 'تأیید',
         'fields' => 'تنظیمات',
         'menu_id' => 'منو',
-        'main_menu_id' => 'منوی اصلی',
+        'main_menu_plugin_id' => 'منوی هدر',
         'menu_link_url' => 'نشانی مقصد',
         'menu_link_driver' => 'نوع پیوند',
         'banner_id' => 'بنر',

@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', \App\Http\Controllers\Site\HomeController::class)->name('home');
+Route::post('site/language', [\App\Http\Controllers\Site\HomeController::class, 'language'])
+    ->middleware('throttle:30,1')->name('site.language');
 
 require __DIR__.'/auth.php';
 Route::get('editor-assets/{key}/{kind}', \App\Http\Controllers\Editor\EditorAssetController::class)

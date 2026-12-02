@@ -10,6 +10,8 @@ Before installation completes or before the language table exists, the catalog u
 
 Adding a language enables its identity and direction, but does not translate product text: provide matching Laravel lang files. Localized UI messages go through Page::addLocalize and Domi. Database names and flags are escaped; flags unsupported by the local CSS render a locale badge rather than an arbitrary remote image.
 
+The public homepage resolves the visitor's `site_locale` session preference through the same active registry. This preference is independent of the guest authentication language and admin preferences. Rozaneh displays a language picker in its header by default when at least two languages are active. The theme's Header settings can hide it.
+
 Product selects use Domi's jquery/select2 registration and `common/selects.js`. Dialogs attach their dropdown inside the dialog top layer. Rebuild Select2 on AJAX locale/direction changes; preserve native values and form submission semantics. Installation retains its own existing initialization.
 
 Publish official flags with `php artisan vendor:publish --tag=laravel-language-assets --force`. Selectors and the language form use the package `getFlags()` registry, not remote URLs or hand-built flags. `LocaleCatalog::flagUrl()` allows only published registry values, maps legacy `us`/`ir` to `united-states.svg`/`iran.svg`, and otherwise shows the locale badge. The shared language chooser renders accessible selectable tiles.

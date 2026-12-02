@@ -14,6 +14,7 @@ use App\Http\Requests\Languages\BulkRequest;
 use App\Http\Requests\Languages\HistoryRequest;
 use App\Http\Requests\Languages\LanguageRequest;
 use App\Http\Requests\Languages\TableRequest;
+use App\Http\Requests\Site\WebsiteLanguageRequest;
 use App\Services\History\RecordHistory;
 use App\Support\LocalizedDate;
 use App\Support\RecordVersion;
@@ -37,6 +38,28 @@ class Languages extends AbstractCrudService
     protected static string $modelClass = Language::class;
 
     protected static string $resourceClass = LanguageResource::class;
+
+    /**
+     * Save the visitor's public website language in the current session.
+     *
+     * @param array<string, mixed> $input
+     *
+     * @return Response
+     * @throws ValidationException
+     * @throws Throwable
+     */
+    public function setWebsiteLanguage(array $input): Response
+    {
+        $data = dto($input, WebsiteLanguageRequest::class);
+        $context = ['locale' => $data['locale']];
+
+        Hooks::action('jobic.site.language.saving', $context);
+        session()->put('site_locale', $data['locale']);
+        app()->setLocale($data['locale']);
+        Hooks::notify('jobic.site.language.saved', $context);
+
+        return Response::make(true, trans('site.language_saved'));
+    }
 
     /**
      * Read a bounded, sorted table page with unfiltered registry statistics.

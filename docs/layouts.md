@@ -34,10 +34,7 @@ If the theme changes and the saved key is unavailable, the standard view is used
 Theme views receive `name`, the nested `items` tree, `vertical`, `alignment`,
 and `showTitle`. Each item contains `label`, nullable `url`, `separator`, and `children`.
 
-The starter theme's instance settings can select a main menu for the public header.
-Themes that implement `App\Contracts\ThemeHeaderNavigation` receive their enabled
-instance settings to render this slot. Layout positions continue to render their
-own module instances independently.
+Rozaneh's Header menu setting selects a Menu instance. In the header, alignment applies to navigation and its links, and orientation changes the layout inside dropdowns. The display type selects the dropdown structure. Title visibility and depth use the selected menu data. Spacing, disclosure indicators, and optional desktop hover also follow the menu settings. Themes that implement `App\Contracts\ThemeHeaderNavigation` receive their enabled instance settings for this slot. Layout positions render their own module placements independently.
 
 Manage website themes from the dedicated Themes page under Settings. It lists
 theme extensions and links to their existing package settings. New theme and
@@ -91,5 +88,9 @@ Theme publishers can include optional raster previews beside the theme source in
 Themes can provide `resources/views/home.blade.php` to render the public homepage using the shared base layout and the positions declared in `layout.json`. Jobic passes the ordered position keys and optional header navigation to the view.
 
 The bundled themes are Rozaneh and Parto. Upgrading from their earlier names preserves installed plugin instances, layout assignments, and activation state.
+
+The website installer and development seed create a published Rozaneh homepage banner with two images in the Media Manager's `Jobic` folder. Existing installations can run `php artisan db:seed --class=RozanehSlideshowSeeder` to import the banner and images. The seeder fills the default Rozaneh slideshow assignment when the instance has no saved banner choice.
+
+Slideshow instances can select independent desktop and mobile banners. The published desktop banner also serves mobile when no mobile banner is selected. A published mobile banner can serve both viewports when the desktop banner has no usable slides. A banner image can override its mobile image, alternative text, destination, button label, crop focus, and autoplay duration through the gallery's image details. Instance settings control sizing, captions, starting slide, offscreen pause, and touch gestures. The device preview renders submitted settings without persisting them.
 
 For development, `DatabaseSeeder` installs Parto with a sample homepage and leaves the current website theme active. To add the same fixture to an existing development installation, run `php artisan db:seed --class=FlatThemeSeeder`. The fixture leaves an existing Parto homepage assignment in place. Activate Parto from Settings → Themes to view it.

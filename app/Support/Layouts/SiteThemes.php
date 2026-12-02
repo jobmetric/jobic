@@ -80,24 +80,34 @@ class SiteThemes
     }
 
     /**
-     * Render the active theme's header navigation from its enabled instance.
+     * Read the theme settings from its enabled instance.
      *
      * @param Extension|null $theme
      *
+     * @return array<string, mixed>|null
+     */
+    public function options(?Extension $theme): ?array
+    {
+        $instance = $theme?->plugins()->where('status', true)->oldest('id')->first();
+
+        return $instance === null ? null : ($instance->fields?->getArrayCopy() ?? []);
+    }
+
+    /**
+     * Render navigation using the active theme's enabled instance settings.
+     *
+     * @param Extension|null $theme
+     * @param array<string, mixed>|null $options
+     *
      * @return string|null
      */
-    public function headerNavigation(?Extension $theme): ?string
+    public function headerNavigation(?Extension $theme, ?array $options): ?string
     {
-        if ($theme === null || ! is_subclass_of($theme->namespace, ThemeHeaderNavigation::class)) {
+        if ($theme === null || $options === null || ! is_subclass_of($theme->namespace, ThemeHeaderNavigation::class)) {
             return null;
         }
 
-        $instance = $theme->plugins()->where('status', true)->oldest('id')->first();
-        if ($instance === null) {
-            return null;
-        }
-
-        return app($theme->namespace)->headerNavigation($instance->fields?->getArrayCopy() ?? []);
+        return app($theme->namespace)->headerNavigation($options);
     }
 
     /**

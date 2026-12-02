@@ -1,1 +1,120 @@
-{"extension":"Module","name":"JobicMenu","title":"site.extensions.menu","version":"1.1.0","multiple":true,"depends":[]}
+{
+  "extension": "Module",
+  "name": "JobicMenu",
+  "title": "site.extensions.menu",
+  "version": "1.1.0",
+  "multiple": true,
+  "depends": [],
+  "form": {
+    "schema": 1,
+    "layout": "tabs",
+    "sections": [
+      {
+        "id": "menu",
+        "label": "site.extensions.menu",
+        "groups": [
+          {
+            "label": "site.extensions.menu",
+            "fields": [
+              {
+                "name": "menu_id",
+                "type": "select",
+                "label": "site.extensions.menu",
+                "source": "menus",
+                "required": true
+              }
+            ]
+          },
+          {
+            "label": "site.menu_settings.display_group",
+            "fields": [
+              {
+                "name": "menu_view",
+                "type": "select",
+                "label": "site.menu_display.label",
+                "source": "theme_menu_views",
+                "options": {
+                  "": "site.menu_display.standard"
+                }
+              },
+              {
+                "name": "orientation",
+                "type": "select",
+                "label": "site.menu_settings.orientation",
+                "default": "horizontal",
+                "options": {
+                  "horizontal": "site.menu_settings.orientation_options.horizontal",
+                  "vertical": "site.menu_settings.orientation_options.vertical"
+                }
+              },
+              {
+                "name": "alignment",
+                "type": "select",
+                "label": "site.menu_settings.alignment",
+                "default": "start",
+                "options": {
+                  "start": "site.menu_settings.alignment_options.start",
+                  "center": "site.menu_settings.alignment_options.center",
+                  "end": "site.menu_settings.alignment_options.end"
+                }
+              },
+              {
+                "name": "show_title",
+                "type": "select",
+                "label": "site.menu_settings.show_title",
+                "default": "hide",
+                "options": {
+                  "hide": "site.menu_settings.show_title_options.hide",
+                  "show": "site.menu_settings.show_title_options.show"
+                }
+              },
+              {
+                "name": "depth",
+                "type": "select",
+                "label": "site.menu_settings.depth",
+                "default": "all",
+                "options": {
+                  "1": "site.menu_settings.depth_options.1",
+                  "2": "site.menu_settings.depth_options.2",
+                  "3": "site.menu_settings.depth_options.3",
+                  "all": "site.menu_settings.depth_options.all"
+                }
+              },
+              {
+                "name": "density",
+                "type": "select",
+                "label": "site.menu_settings.density",
+                "default": "normal",
+                "options": {
+                  "normal": "site.menu_settings.density_normal",
+                  "compact": "site.menu_settings.density_compact",
+                  "relaxed": "site.menu_settings.density_relaxed"
+                }
+              },
+              {
+                "name": "submenu_trigger",
+                "type": "select",
+                "label": "site.menu_settings.submenu_trigger",
+                "default": "click",
+                "options": {
+                  "click": "site.menu_settings.trigger_click",
+                  "hover": "site.menu_settings.trigger_hover"
+                }
+              },
+              {
+                "name": "indicators",
+                "type": "select",
+                "label": "site.menu_settings.indicators",
+                "default": "1",
+                "options": {
+                  "0": "site.menu_settings.indicators_hide",
+                  "1": "site.menu_settings.indicators_show"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
