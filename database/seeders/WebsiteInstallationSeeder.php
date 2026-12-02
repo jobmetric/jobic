@@ -57,6 +57,7 @@ class WebsiteInstallationSeeder extends Seeder
                 ]);
             }
         });
+        $this->call(RozanehSlideshowSeeder::class);
     }
 
     private function install(string $namespace): Extension
