@@ -1,0 +1,15 @@
+data-site-carousel data-loop="{{ (int) $settings['loop'] }}" data-interval="{{ $settings['interval'] }}"
+data-effect="{{ $settings['effect'] }}" data-direction="{{ $settings['direction'] }}"
+data-fade-speed="{{ $settings['fade_speed'] }}" data-pause-hover="{{ (int) $settings['pause_hover'] }}"
+data-controls-style="{{ $settings['controls_style'] }}"
+data-controls-color="{{ $settings['controls_color'] }}"
+data-controls-position="{{ $settings['controls_position'] }}"
+data-carousel-start="{{ $settings['start'] }}" data-pause-offscreen="{{ (int) $settings['pause_offscreen'] }}"
+data-carousel-swipe="{{ (int) $settings['swipe'] }}"
+data-carousel-desktop-height="{{ $settings['desktop_height'] }}" data-carousel-mobile-height="{{ $settings['mobile_height'] }}"
+data-carousel-ratio="{{ $settings['ratio'] }}" data-carousel-fit="{{ $settings['fit'] }}"
+data-carousel-caption-position="{{ $settings['caption_position'] }}"
+data-carousel-caption-color="{{ $settings['caption_color'] }}" data-carousel-caption-shade="{{ $settings['caption_shade'] }}"
+@isset($device) data-carousel-device="{{ $device }}" @endisset
+@isset($previewDevice) data-carousel-preview-device="{{ $previewDevice }}" @endisset
+aria-label="{{ __('site.extensions.slideshow') }}"

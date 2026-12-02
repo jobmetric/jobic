@@ -36,16 +36,43 @@ class BannerTest extends TestCase
             'fields' => ['banner_id' => (string) $banner->id],
         ], ['Accept' => 'application/json', 'X-Requested-With' => 'XMLHttpRequest'])->assertOk();
         $this->assertSame((string) $banner->id, (string) $plugin->fresh()->fields['banner_id']);
-        $this->get(route('admin.settings.extensions.plugins.edit', [$extension->id, $plugin->id]))
+        $editor = $this->get(route('admin.settings.extensions.plugins.edit', [$extension->id, $plugin->id]))
             ->assertOk()->assertSee('value="'.$banner->id.'" selected', false);
+        $title = __('extensions.plugin_edit_title', ['extension' => __('site.extensions.slideshow')]);
+        $editor->assertSee('<h1>'.e($title).'</h1>', false)->assertSee('<title>'.e($title), false);
+        $this->assertSame(1, substr_count($editor->getContent(), 'crud-plugin-section'));
+        $this->assertSame(5, substr_count($editor->getContent(), 'crud-plugin-field-group'));
+        $editor->assertDontSee('data-plugin-tablist', false);
+        $editor->assertSeeInOrder(['plugin-banner_id', 'plugin-carousel_autoplay', 'plugin-carousel_effect', 'plugin-carousel_controls_style'], false);
 
         $this->postJson(route('admin.settings.extensions.plugins.store', [$extension->id]), [
             'name' => 'Second slideshow',
             'status' => '1',
-            'fields' => ['banner_id' => (string) $previous->id, 'carousel_dots' => '1', 'carousel_autoplay' => '5'],
+            'fields' => [
+                'banner_id' => (string) $previous->id,
+                'carousel_dots' => '1',
+                'carousel_autoplay' => '5',
+                'carousel_timer' => 'hourglass_timer',
+                'carousel_effect' => 'soft_focus',
+                'carousel_controls_style' => 'dial',
+                'carousel_controls_position' => 'top_end',
+                'carousel_controls_color' => 'ivory',
+                'carousel_direction' => 'backward',
+                'carousel_fade_speed' => 'slow',
+                'carousel_pause_hover' => '0',
+            ],
         ])->assertOk();
         $this->assertSame(2, $extension->plugins()->count());
-        $this->assertSame('5', (string) $extension->plugins()->latest('id')->firstOrFail()->fields['carousel_autoplay']);
+        $fields = $extension->plugins()->latest('id')->firstOrFail()->fields;
+        $this->assertSame('5', (string) $fields['carousel_autoplay']);
+        $this->assertSame('hourglass_timer', $fields['carousel_timer']);
+        $this->assertSame('soft_focus', $fields['carousel_effect']);
+        $this->assertSame('dial', $fields['carousel_controls_style']);
+        $this->assertSame('top_end', $fields['carousel_controls_position']);
+        $this->assertSame('ivory', $fields['carousel_controls_color']);
+        $this->assertSame('backward', $fields['carousel_direction']);
+        $this->assertSame('slow', $fields['carousel_fade_speed']);
+        $this->assertSame('0', (string) $fields['carousel_pause_hover']);
         $this->assertSame((string) $banner->id, (string) $plugin->fresh()->fields['banner_id']);
     }
 
@@ -114,7 +141,11 @@ class BannerTest extends TestCase
             'media_item_metadata' => ['gallery' => [$id => ['title' => str_repeat('a', 256)]]],
         ])->assertUnprocessable()->assertJsonValidationErrors("media_item_metadata.gallery.$id.title");
         $result = $this->postJson($url, $payload + [
-            'media_item_metadata' => ['gallery' => [$id => ['title' => 'Published caption', 'description' => 'Slide text']]],
+            'media_item_metadata' => ['gallery' => [$id => [
+                'title' => 'Published caption', 'description' => 'Slide text', 'alt' => 'Descriptive alternative',
+                'url' => 'https://example.test/story', 'button_label' => 'Read more', 'focus' => 'top',
+                'mobile_image_id' => $secondId, 'duration' => 9,
+            ]]],
         ])->assertOk();
 
         $banner = Post::findOrFail($result->json('data.id'));
@@ -127,6 +158,10 @@ class BannerTest extends TestCase
         $this->app->setLocale('en');
         $html = app(JobicSlideshow::class)->handle(['banner_id' => $banner->id]) ?? '';
         $this->assertStringContainsString('Published caption', $html);
+        $this->assertStringContainsString('alt="Descriptive alternative"', $html);
+        $this->assertStringContainsString('>Read more</a>', $html);
+        $this->assertStringContainsString('data-slide-focus="top" data-slide-duration="9"', $html);
+        $this->assertStringContainsString('<source media="(max-width: 42rem)"', $html);
         $this->assertStringContainsString('data-carousel-next', $html);
         $this->assertSame(2, substr_count($html, '<img '));
         $custom = app(JobicSlideshow::class)->handle([
@@ -136,7 +171,44 @@ class BannerTest extends TestCase
         $this->assertStringContainsString('data-loop="1" data-interval="5"', $custom);
         $this->assertSame(2, substr_count($custom, 'data-carousel-dot='));
         $this->assertStringNotContainsString('data-carousel-next', $custom);
-        $this->assertStringNotContainsString('<figcaption>', $custom);
+        $this->assertStringNotContainsString('<h2>Published caption</h2>', $custom);
+        $this->assertStringNotContainsString('<p>Slide text</p>', $custom);
+        $this->assertStringContainsString('>Read more</a>', $custom);
+        $thumbnails = app(JobicSlideshow::class)->handle([
+            'banner_id' => $banner->id, 'carousel_dots' => '1', 'carousel_controls_style' => 'thumbnails',
+        ]) ?? '';
+        $this->assertSame(2, substr_count($thumbnails, 'width="160" height="96"'));
+        $meter = app(JobicSlideshow::class)->handle([
+            'banner_id' => $banner->id, 'carousel_dots' => '1', 'carousel_controls_style' => 'meter',
+        ]) ?? '';
+        $this->assertStringContainsString('data-carousel-meter max="2" value="1"', $meter);
+        $timer = app(JobicSlideshow::class)->handle([
+            'banner_id' => $banner->id, 'carousel_autoplay' => '5', 'carousel_timer' => 'ring',
+        ]) ?? '';
+        $this->assertStringContainsString('starter-carousel-timer--ring', $timer);
+        $this->assertLessThan(strpos($timer, 'data-carousel-controls'), strpos($timer, 'data-carousel-timer'));
+        $this->assertStringNotContainsString('data-carousel-timer', $html);
+        $mobile = $this->postJson($url, [
+            'status' => 'draft',
+            'translation' => ['en' => ['title' => 'Mobile banner']],
+            'media_selection' => ['gallery' => json_encode([$secondId])],
+            'media_item_metadata' => ['gallery' => [$secondId => ['alt' => 'Mobile-only slide']]],
+        ])->assertOk()->json('data.id');
+        $this->postJson(route('admin.posts.bulk', ['type' => 'banner']), [
+            'operation' => 'activate', 'ids' => [$mobile],
+        ])->assertOk();
+        $responsive = app(JobicSlideshow::class)->handle(['banner_id' => $banner->id, 'mobile_banner_id' => $mobile]) ?? '';
+        $this->assertStringContainsString('data-carousel-device="desktop"', $responsive);
+        $this->assertStringContainsString('data-carousel-device="mobile"', $responsive);
+
+        $extension = \JobMetric\Extension\Models\Extension::firstOrCreate(['namespace' => JobicSlideshow::class], [
+            'extension' => 'Module', 'name' => 'JobicSlideshow', 'info' => ['multiple' => true],
+        ]);
+        $preview = $this->postJson(route('admin.settings.extensions.plugins.preview', $extension->id), [
+            'device' => 'mobile', 'fields' => ['banner_id' => $banner->id, 'mobile_banner_id' => $mobile, 'carousel_fit' => 'contain'],
+        ])->assertOk()->json('data.html');
+        $this->assertStringContainsString('Mobile-only slide', $preview);
+        $this->assertStringNotContainsString('Descriptive alternative', $preview);
         $this->app->setLocale('fa');
         $this->assertStringContainsString('Published caption', app(JobicSlideshow::class)->handle(['banner_id' => $banner->id]) ?? '');
     }

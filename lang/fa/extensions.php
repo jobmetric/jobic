@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'plugin_settings' => 'تنظیمات نمونه',
     'extension_overview' => 'دربارهٔ افزونه',
     'child_instance_count' => ':count نمونه',
     'component_children' => 'افزونه‌های این کامپوننت',
@@ -345,6 +346,8 @@ return [
     'empty_plugins' => 'هنوز نمونه‌ای ثبت نشده است.',
     'new_plugin' => 'نمونهٔ جدید افزونه',
     'edit_plugin' => 'ویرایش نمونهٔ افزونه',
+    'plugin_create_title' => 'نمونهٔ جدید افزونه - :extension',
+    'plugin_edit_title' => 'ویرایش نمونه افزونه - :extension',
     'delete_plugin' => 'حذف نمونه',
     'minimum_instance' => 'افزونهٔ چندنمونه‌ای باید حداقل یک نمونه داشته باشد.',
     'filter_created' => 'زمان ایجاد',

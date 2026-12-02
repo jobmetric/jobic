@@ -1,1 +1,402 @@
-{"extension":"Module","name":"JobicSlideshow","title":"site.extensions.slideshow","version":"1.1.0","multiple":true,"depends":[]}
+{
+  "extension": "Module",
+  "name": "JobicSlideshow",
+  "title": "site.extensions.slideshow",
+  "version": "1.1.0",
+  "multiple": true,
+  "depends": [],
+  "form": {
+    "schema": 1,
+    "layout": "tabs",
+    "sections": [
+      {
+        "id": "slideshow",
+        "label": "admin.settings",
+        "groups": [
+          {
+            "label": "site.carousel_tab_content",
+            "fields": [
+              {
+                "name": "banner_id",
+                "type": "select",
+                "label": "site.carousel_desktop_banner",
+                "source": "banners",
+                "options": {
+                  "": "site.starter_slides"
+                }
+              },
+              {
+                "name": "mobile_banner_id",
+                "type": "select",
+                "label": "site.carousel_mobile_banner",
+                "source": "banners",
+                "options": {
+                  "": "site.carousel_shared_banner"
+                }
+              },
+              {
+                "name": "carousel_captions",
+                "type": "select",
+                "label": "site.carousel_captions",
+                "default": "1",
+                "options": {
+                  "0": "site.carousel_off",
+                  "1": "site.carousel_on"
+                }
+              }
+            ]
+          },
+          {
+            "label": "site.carousel_tab_playback",
+            "fields": [
+              {
+                "name": "carousel_timer",
+                "type": "select",
+                "label": "site.carousel_timer",
+                "default": "off",
+                "options": {
+                  "off": "site.carousel_off",
+                  "line": "site.carousel_line",
+                  "ring": "site.carousel_ring",
+                  "seconds_display": "site.carousel_seconds_display",
+                  "bottom_line": "site.carousel_bottom_line",
+                  "centered_line": "site.carousel_centered_line",
+                  "segmented_timer": "site.carousel_segmented_timer",
+                  "striped_timer": "site.carousel_striped_timer",
+                  "glow_timer": "site.carousel_glow_timer",
+                  "vertical_timer": "site.carousel_vertical_timer",
+                  "framed_line": "site.carousel_framed_line",
+                  "dot_timer": "site.carousel_dot_timer",
+                  "block_timer": "site.carousel_block_timer",
+                  "arc_timer": "site.carousel_arc_timer",
+                  "halo_timer": "site.carousel_halo_timer",
+                  "hourglass_timer": "site.carousel_hourglass_timer",
+                  "clock_timer": "site.carousel_clock_timer",
+                  "badge_timer": "site.carousel_badge_timer",
+                  "pill_timer": "site.carousel_pill_timer",
+                  "large_timer": "site.carousel_large_timer",
+                  "fraction_timer": "site.carousel_fraction_timer"
+                }
+              },
+              {
+                "name": "carousel_loop",
+                "type": "select",
+                "label": "site.carousel_loop",
+                "default": "0",
+                "options": {
+                  "0": "site.carousel_off",
+                  "1": "site.carousel_on"
+                }
+              },
+              {
+                "name": "carousel_pause_hover",
+                "type": "select",
+                "label": "site.carousel_pause_hover",
+                "default": "1",
+                "options": {
+                  "0": "site.carousel_off",
+                  "1": "site.carousel_on"
+                }
+              },
+              {
+                "name": "carousel_autoplay",
+                "type": "select",
+                "label": "site.carousel_autoplay",
+                "default": "0",
+                "options": {
+                  "0": "site.carousel_off",
+                  "2": "site.carousel_duration_2",
+                  "3": "site.carousel_duration_3",
+                  "5": "site.carousel_duration_5",
+                  "8": "site.carousel_duration_8",
+                  "12": "site.carousel_duration_12",
+                  "20": "site.carousel_duration_20"
+                }
+              },
+              {
+                "name": "carousel_direction",
+                "type": "select",
+                "label": "site.carousel_direction",
+                "default": "forward",
+                "options": {
+                  "forward": "site.carousel_forward",
+                  "backward": "site.carousel_backward"
+                }
+              },
+              {
+                "name": "carousel_start",
+                "type": "select",
+                "label": "site.carousel_start",
+                "source": "slide_starts",
+                "default": "auto",
+                "options": {
+                  "auto": "site.carousel_auto",
+                  "last": "site.carousel_last",
+                  "random": "site.carousel_random"
+                }
+              },
+              {
+                "name": "carousel_pause_offscreen",
+                "type": "select",
+                "label": "site.carousel_pause_offscreen",
+                "default": "1",
+                "options": {
+                  "0": "site.carousel_off",
+                  "1": "site.carousel_on"
+                }
+              },
+              {
+                "name": "carousel_swipe",
+                "type": "select",
+                "label": "site.carousel_swipe",
+                "default": "1",
+                "options": {
+                  "0": "site.carousel_off",
+                  "1": "site.carousel_on"
+                }
+              }
+            ]
+          },
+          {
+            "label": "site.carousel_tab_display",
+            "fields": [
+              {
+                "name": "carousel_desktop_height",
+                "type": "select",
+                "label": "site.carousel_desktop_height",
+                "default": "auto",
+                "options": {
+                  "auto": "site.carousel_auto",
+                  "compact": "site.carousel_compact",
+                  "medium": "site.carousel_medium",
+                  "tall": "site.carousel_tall"
+                }
+              },
+              {
+                "name": "carousel_mobile_height",
+                "type": "select",
+                "label": "site.carousel_mobile_height",
+                "default": "auto",
+                "options": {
+                  "auto": "site.carousel_auto",
+                  "compact": "site.carousel_compact",
+                  "medium": "site.carousel_medium",
+                  "tall": "site.carousel_tall"
+                }
+              },
+              {
+                "name": "carousel_ratio",
+                "type": "select",
+                "label": "site.carousel_ratio",
+                "default": "auto",
+                "options": {
+                  "auto": "site.carousel_auto",
+                  "wide": "site.carousel_wide",
+                  "standard": "site.carousel_standard",
+                  "square_ratio": "site.carousel_square_ratio",
+                  "portrait": "site.carousel_portrait"
+                }
+              },
+              {
+                "name": "carousel_fit",
+                "type": "select",
+                "label": "site.carousel_fit",
+                "default": "cover",
+                "options": {
+                  "cover": "site.carousel_cover",
+                  "contain": "site.carousel_contain"
+                }
+              },
+              {
+                "name": "carousel_caption_position",
+                "type": "select",
+                "label": "site.carousel_caption_position",
+                "default": "bottom_start",
+                "options": {
+                  "bottom_start": "site.carousel_bottom_start",
+                  "bottom_center": "site.carousel_bottom_center",
+                  "top_start": "site.carousel_top_start",
+                  "top_center": "site.carousel_top_center",
+                  "middle_center": "site.carousel_middle_center"
+                }
+              },
+              {
+                "name": "carousel_caption_color",
+                "type": "select",
+                "label": "site.carousel_caption_color",
+                "default": "light",
+                "options": {
+                  "light": "site.carousel_light_caption",
+                  "dark": "site.carousel_dark_caption"
+                }
+              },
+              {
+                "name": "carousel_caption_shade",
+                "type": "select",
+                "label": "site.carousel_caption_shade",
+                "default": "auto",
+                "options": {
+                  "auto": "site.carousel_auto",
+                  "none": "site.carousel_none",
+                  "soft": "site.carousel_soft",
+                  "strong": "site.carousel_strong"
+                }
+              }
+            ]
+          },
+          {
+            "label": "site.carousel_tab_transition",
+            "fields": [
+              {
+                "name": "carousel_effect",
+                "type": "select",
+                "label": "site.carousel_effect",
+                "default": "slide",
+                "options": {
+                  "slide": "site.carousel_slide",
+                  "fade": "site.carousel_fade",
+                  "instant": "site.carousel_instant",
+                  "zoom_in": "site.carousel_zoom_in",
+                  "zoom_out": "site.carousel_zoom_out",
+                  "rotate": "site.carousel_rotate",
+                  "flip": "site.carousel_flip",
+                  "blur": "site.carousel_blur",
+                  "wipe": "site.carousel_wipe",
+                  "enter_left": "site.carousel_enter_left",
+                  "enter_right": "site.carousel_enter_right",
+                  "enter_top": "site.carousel_enter_top",
+                  "enter_bottom": "site.carousel_enter_bottom",
+                  "tilt": "site.carousel_tilt",
+                  "skew": "site.carousel_skew",
+                  "flip_vertical": "site.carousel_flip_vertical",
+                  "curtain_top": "site.carousel_curtain_top",
+                  "curtain_bottom": "site.carousel_curtain_bottom",
+                  "split_horizontal": "site.carousel_split_horizontal",
+                  "split_vertical": "site.carousel_split_vertical",
+                  "diagonal_down": "site.carousel_diagonal_down",
+                  "diagonal_up": "site.carousel_diagonal_up",
+                  "circle_reveal": "site.carousel_circle_reveal",
+                  "oval_reveal": "site.carousel_oval_reveal",
+                  "diamond_reveal": "site.carousel_diamond_reveal",
+                  "light_fade": "site.carousel_light_fade",
+                  "color_reveal": "site.carousel_color_reveal",
+                  "slide_depth": "site.carousel_slide_depth",
+                  "spin_zoom": "site.carousel_spin_zoom",
+                  "fold_left": "site.carousel_fold_left",
+                  "fold_right": "site.carousel_fold_right",
+                  "lift": "site.carousel_lift",
+                  "drop": "site.carousel_drop",
+                  "iris_corner": "site.carousel_iris_corner",
+                  "horizontal_band": "site.carousel_horizontal_band",
+                  "vertical_band": "site.carousel_vertical_band",
+                  "soft_focus": "site.carousel_soft_focus"
+                }
+              },
+              {
+                "name": "carousel_fade_speed",
+                "type": "select",
+                "label": "site.carousel_fade_speed",
+                "default": "normal",
+                "options": {
+                  "normal": "site.carousel_normal",
+                  "fast": "site.carousel_fast",
+                  "slow": "site.carousel_slow"
+                }
+              }
+            ]
+          },
+          {
+            "label": "site.carousel_tab_controls",
+            "fields": [
+              {
+                "name": "carousel_controls_style",
+                "type": "select",
+                "label": "site.carousel_controls_style",
+                "default": "minimal",
+                "options": {
+                  "minimal": "site.carousel_minimal",
+                  "glass": "site.carousel_glass",
+                  "outline": "site.carousel_outline",
+                  "split": "site.carousel_split",
+                  "solid": "site.carousel_solid",
+                  "light": "site.carousel_light",
+                  "square": "site.carousel_square",
+                  "separate": "site.carousel_separate",
+                  "accent": "site.carousel_accent",
+                  "thumbnails": "site.carousel_thumbnails",
+                  "stacked": "site.carousel_stacked",
+                  "meter": "site.carousel_meter",
+                  "chevrons": "site.carousel_chevrons",
+                  "steps": "site.carousel_steps",
+                  "ticks": "site.carousel_ticks",
+                  "diamonds": "site.carousel_diamonds",
+                  "rings": "site.carousel_rings",
+                  "segments": "site.carousel_segments",
+                  "labels": "site.carousel_labels",
+                  "filmstrip": "site.carousel_filmstrip",
+                  "sidecar": "site.carousel_sidecar",
+                  "dial": "site.carousel_dial",
+                  "decks": "site.carousel_decks",
+                  "brackets": "site.carousel_brackets",
+                  "ribbon": "site.carousel_ribbon",
+                  "notches": "site.carousel_notches",
+                  "pill_tabs": "site.carousel_pill_tabs"
+                }
+              },
+              {
+                "name": "carousel_controls_color",
+                "type": "select",
+                "label": "site.carousel_controls_color",
+                "default": "theme_default",
+                "options": {
+                  "theme_default": "site.carousel_theme_default",
+                  "dark": "site.carousel_dark",
+                  "ivory": "site.carousel_ivory",
+                  "brand": "site.carousel_brand"
+                }
+              },
+              {
+                "name": "carousel_controls_position",
+                "type": "select",
+                "label": "site.carousel_controls_position",
+                "default": "theme_default",
+                "options": {
+                  "theme_default": "site.carousel_theme_default",
+                  "top_start": "site.carousel_top_start",
+                  "top_center": "site.carousel_top_center",
+                  "top_end": "site.carousel_top_end",
+                  "middle_start": "site.carousel_middle_start",
+                  "middle_center": "site.carousel_middle_center",
+                  "middle_end": "site.carousel_middle_end",
+                  "bottom_start": "site.carousel_bottom_start",
+                  "bottom_center": "site.carousel_bottom_center",
+                  "bottom_end": "site.carousel_bottom_end"
+                }
+              },
+              {
+                "name": "carousel_arrows",
+                "type": "select",
+                "label": "site.carousel_arrows",
+                "default": "1",
+                "options": {
+                  "0": "site.carousel_off",
+                  "1": "site.carousel_on"
+                }
+              },
+              {
+                "name": "carousel_dots",
+                "type": "select",
+                "label": "site.carousel_dots",
+                "default": "0",
+                "options": {
+                  "0": "site.carousel_off",
+                  "1": "site.carousel_on"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

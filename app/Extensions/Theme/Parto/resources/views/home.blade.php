@@ -16,7 +16,7 @@
         .flat-site .starter-slideshow,
         .flat-site .starter-articles article { border-radius: .35rem; box-shadow: none; }
         .flat-site .starter-slide:not(.starter-slide--banner) {
-            min-block-size: clamp(14rem, 34vw, 25rem);
+            min-block-size: var(--carousel-height, var(--carousel-ratio-height, clamp(14rem, 34vw, 25rem)));
             background: #d9eee8;
             color: #102c2d;
         }

@@ -6,10 +6,38 @@ import { guardUnsaved } from '../common/unsaved';
 import { bindHistory } from './history';
 import { bindArchive } from './archive';
 import { bindExamples } from './examples';
+import { bindPluginTabs } from './plugin-tabs';
+import { bindSlideshowPreview } from './slideshow-preview';
+
+function pluginFormData(form) {
+    const data = new FormData(form);
+    // Package fields keep their own names in the form; the transport scopes them under fields.
+    form.querySelectorAll('[data-plugin-fields] [name]').forEach(field => {
+        const name = field.name;
+        data.delete(name);
+        data.delete(`fields[${name}]`);
+    });
+    const fields = new FormData();
+    form.querySelectorAll('[data-plugin-fields] [name]').forEach(field => {
+        const name = field.name;
+        if (field.disabled || (['checkbox', 'radio'].includes(field.type) && !field.checked)) return;
+        if (field.type === 'file') [...field.files].forEach(file => fields.append(name, file));
+        else if (field.multiple) [...field.selectedOptions].forEach(option => fields.append(name, option.value));
+        else fields.append(name, field.value);
+    });
+    fields.forEach((value, name) => {
+        const bracket = name.indexOf('[');
+        const scoped = bracket < 0 ? `fields[${name}]` : `fields[${name.slice(0, bracket)}]${name.slice(bracket)}`;
+        data.append(scoped, value);
+    });
+    return data;
+}
 
 const form = document.querySelector('[data-extension-form]');
 if (form) {
     toolbar('form');
+    const pluginTabs = bindPluginTabs(form);
+    bindSlideshowPreview(form, () => pluginFormData(form));
     const archive = form.hasAttribute('data-upload-form') ? bindArchive(form) : null;
     if (archive) bindExamples(form);
     const historyPanel = document.querySelector('[data-record-history]') ? bindHistory(form) : null;
@@ -19,26 +47,7 @@ if (form) {
         event.preventDefault();
         if (form.dataset.saving) return;
         const intent = archive ? 'save' : event.submitter?.value || 'save';
-        const data = new FormData(form);
-        // Package fields keep their own names in the form; the transport scopes them under fields.
-        form.querySelectorAll('[data-plugin-fields] [name]').forEach(field => {
-            const name = field.name;
-            data.delete(name);
-            data.delete(`fields[${name}]`);
-        });
-        const fields = new FormData();
-        form.querySelectorAll('[data-plugin-fields] [name]').forEach(field => {
-            const name = field.name;
-            if (field.disabled || (['checkbox', 'radio'].includes(field.type) && !field.checked)) return;
-            if (field.type === 'file') [...field.files].forEach(file => fields.append(name, file));
-            else if (field.multiple) [...field.selectedOptions].forEach(option => fields.append(name, option.value));
-            else fields.append(name, field.value);
-        });
-        fields.forEach((value, name) => {
-            const bracket = name.indexOf('[');
-            const scoped = bracket < 0 ? `fields[${name}]` : `fields[${name.slice(0, bracket)}]${name.slice(bracket)}`;
-            data.append(scoped, value);
-        });
+        const data = pluginFormData(form);
         const submission = archive ? await archive.submission(data) : {url: form.action, data};
         if (!submission || form.dataset.saving) return;
         const submitted = guard.snapshot();
@@ -63,7 +72,13 @@ if (form) {
                 if (!version) { version = document.createElement('input'); version.type = 'hidden'; version.name = '_version'; form.append(version); }
                 version.value = result.data.version;
                 history.replaceState({}, '', result.data.edit_url);
-                form.querySelector('h1').textContent = copy().edit_plugin;
+                const titles = pageData().pluginTitles;
+                if (titles) {
+                    form.querySelector('h1').textContent = titles.edit;
+                    document.querySelectorAll('.admin-topbar__title h1, .admin-navbar__title h1')
+                        .forEach(heading => { heading.textContent = titles.edit; });
+                    document.title = document.title.replace(titles.create, () => titles.edit);
+                }
             }
             if (form.hasAttribute('data-upload-form')) form.querySelector('[type=file]').value = '';
             form.querySelectorAll('[type=password]').forEach(field => { field.value = ''; });
@@ -93,8 +108,14 @@ if (form) {
             });
             const message = operationError(error, 'save');
             form.querySelector('[data-settings-errors]').textContent = message;
-            const invalid = [...form.querySelectorAll('[aria-invalid=true]')].find(node => node.getClientRects().length);
-            if (!archive) (invalid || form.querySelector('[data-settings-errors]'))?.focus();
+            const invalid = form.querySelector('[aria-invalid=true]');
+            pluginTabs?.reveal(invalid);
+            queueMicrotask(() => {
+                const control = invalid?.nextElementSibling?.matches('.select2')
+                    ? invalid.nextElementSibling.querySelector('.select2-selection')
+                    : invalid;
+                (control || form.querySelector('[data-settings-errors]'))?.focus();
+            });
             announce(message, true);
         } finally {
             restore.forEach(fn => fn()); delete form.dataset.saving; form.removeAttribute('aria-busy');

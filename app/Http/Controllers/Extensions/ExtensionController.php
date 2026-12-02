@@ -12,6 +12,7 @@ use App\Http\Requests\Extensions\ExampleRequest;
 use App\Http\Requests\Extensions\DiscardArchiveRequest;
 use App\Http\Requests\Extensions\HistoryRequest;
 use App\Http\Requests\Extensions\PluginRequest;
+use App\Http\Requests\Extensions\PluginPreviewRequest;
 use App\Http\Requests\Extensions\TableRequest;
 use App\Services\Extensions\Extensions;
 use App\Support\AdminAccess;
@@ -339,6 +340,16 @@ class ExtensionController extends Controller
     {
         $page = $this->extensions->pluginPage($extension, $plugin);
         $this->prepare($extension, (bool) ($page['extension']->info['multiple'] ?? false));
+        $extensionRecord = $page['extension'];
+        $metadata = $this->extensions->metadata($extensionRecord->namespace, $extensionRecord);
+        $name = trans($metadata['title'] ?? $extensionRecord->name);
+        $pluginTitles = [
+            'create' => trans('extensions.plugin_create_title', ['extension' => $name]),
+            'edit' => trans('extensions.plugin_edit_title', ['extension' => $name]),
+        ];
+        $page['pluginPageTitle'] = $pluginTitles[$plugin ? 'edit' : 'create'];
+        Domi::setTitle($page['pluginPageTitle']);
+        Page::addLocalize('pluginTitles', $pluginTitles);
         if (! ($page['extension']->info['multiple'] ?? false)) {
             Page::addLocalize('singleInstanceReturn', ['url' => $page['back_url']]);
         }
@@ -362,6 +373,24 @@ class ExtensionController extends Controller
         $result = $this->extensions->savePlugin($extension, $plugin, $request->validated(), (int) $request->user()->id);
 
         return response()->json($result, $result->status)->header('X-CSRF-TOKEN', csrf_token());
+    }
+
+    /**
+     * Return a read-only rendering of the submitted slideshow settings.
+     *
+     * @param PluginPreviewRequest $request
+     * @param int $extension
+     *
+     * @return JsonResponse
+     * @throws \Throwable
+     */
+    public function previewPlugin(PluginPreviewRequest $request, int $extension): JsonResponse
+    {
+        Page::prepare('slideshow-preview');
+        Page::addStyle('css/site-home.css');
+        Page::addScript('js/site-carousel.js');
+
+        return response()->json($this->extensions->pluginPreview($extension, $request->validated()));
     }
 
     /**

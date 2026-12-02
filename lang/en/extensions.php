@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'plugin_settings' => 'Instance settings',
     'extension_overview' => 'Extension details',
     'child_instance_count' => ':count instances',
     'component_children' => 'Extensions in this component',
@@ -345,6 +346,8 @@ return [
     'empty_plugins' => 'No plugin instances yet.',
     'new_plugin' => 'New plugin instance',
     'edit_plugin' => 'Edit plugin instance',
+    'plugin_create_title' => 'New plugin instance - :extension',
+    'plugin_edit_title' => 'Edit plugin instance - :extension',
     'delete_plugin' => 'Delete instance',
     'minimum_instance' => 'A multiple-instance extension must keep at least one instance.',
     'filter_created' => 'Created',

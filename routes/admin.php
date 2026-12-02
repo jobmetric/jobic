@@ -199,6 +199,7 @@ Route::middleware([
                 Route::get('{extension}/plugins/data', 'pluginData')->whereNumber('extension')->name('plugins.data');
                 Route::post('{extension}/plugins/bulk', 'bulkPlugins')->whereNumber('extension')->middleware('throttle:30,1')->name('plugins.bulk');
                 Route::get('{extension}/plugins/create', 'plugins')->whereNumber('extension')->name('plugins.create');
+                Route::post('{extension}/plugins/preview', 'previewPlugin')->whereNumber('extension')->middleware('throttle:30,1')->name('plugins.preview');
                 Route::get('{extension}/plugins/{plugin}/history', 'pluginHistory')->whereNumber(['extension', 'plugin'])->name('plugins.history');
                 Route::post('{extension}/plugins/{plugin}/commands/{operation}', 'pluginCommand')->whereNumber(['extension', 'plugin'])->whereIn('operation', ['activate', 'deactivate', 'delete'])->middleware('throttle:30,1')->name('plugins.command');
                 Route::get('{extension}/plugins/{plugin}/edit', 'plugins')->whereNumber(['extension', 'plugin'])->name('plugins.edit');

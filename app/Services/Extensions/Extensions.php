@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Extensions;
 
+use App\Extensions\Module\JobicSlideshow\JobicSlideshow;
 use App\Facades\Hooks;
 use App\Http\Requests\Extensions\BulkRequest;
 use App\Http\Requests\Extensions\ExtensionBulkRequest;
@@ -14,6 +15,8 @@ use App\Http\Requests\Extensions\PluginRequest;
 use App\Http\Requests\Extensions\TableRequest;
 use App\Services\History\RecordHistory;
 use App\Support\Extensions\Archive;
+use App\Support\Extensions\JsonModule;
+use App\Support\Extensions\ModuleForms;
 use App\Support\Extensions\Runtime;
 use App\Support\LocalizedDate;
 use App\Support\Layouts\SiteThemes;
@@ -1266,6 +1269,7 @@ class Extensions extends AbstractCrudService
             'back_url' => route($extension->extension === 'Theme' ? 'admin.settings.themes.index' : 'admin.settings.extensions.index',
                 $backNamespace ? ['expanded' => hash('sha256', $backNamespace)] : []),
             'form' => $form, 'values' => $values,
+            'formLayout' => $driver instanceof JsonModule ? app(ModuleForms::class)->definition($driver::class)['layout'] : null,
             'canCreate' => (bool) ($extension->info['multiple'] ?? false) || ! $extension->plugins()->exists(),
             'version' => $record ? $this->pluginVersion($record) : null];
     }
@@ -1281,6 +1285,33 @@ class Extensions extends AbstractCrudService
     public function pluginVersion(PluginModel $plugin): string
     {
         return hash_hmac('sha256', RecordVersion::token($plugin, 'extension_plugins'), (string) config('app.key'));
+    }
+
+    /**
+     * Validate unsaved slideshow settings and render an isolated device preview.
+     *
+     * @param int $extensionId
+     * @param array<string, mixed> $input
+     *
+     * @return Response
+     * @throws Throwable
+     */
+    public function pluginPreview(int $extensionId, array $input): Response
+    {
+        $extension = Extension::findOrFail($extensionId);
+        abort_unless($extension->namespace === JobicSlideshow::class && ExtensionRegistry::has($extension->namespace), 404);
+
+        $rules = array_filter(StorePluginRequest::rulesFor($input, ['extension_id' => $extensionId]),
+            fn ($key) => $key === 'fields' || str_starts_with($key, 'fields.'), ARRAY_FILTER_USE_KEY);
+        $request = (new StorePluginRequest)->setExtensionId($extensionId);
+        $fields = Validator::make($input, $rules, $request->messages(), $request->attributes())->validate()['fields'] ?? [];
+        $device = $input['device'];
+        $markup = app(JobicSlideshow::class)->preview($fields, $device);
+        $rozaneh = app(SiteThemes::class)->active()?->namespace === \App\Extensions\Theme\Rozaneh\Rozaneh::class;
+
+        return Response::make(true, trans('site.carousel_preview'), [
+            'html' => view('extensions.slideshow-preview', compact('markup', 'rozaneh', 'device'))->render(),
+        ]);
     }
 
     /**
