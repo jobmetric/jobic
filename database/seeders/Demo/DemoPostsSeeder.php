@@ -11,14 +11,13 @@ use Illuminate\Database\Seeder;
 use JobMetric\Post\Models\Post;
 use RuntimeException;
 
-/** Create one bilingual article and page through the normal editor/publication service. */
+/** Create bilingual published content and a draft through the normal editor service. */
 final class DemoPostsSeeder extends Seeder
 {
     public const MARKER = 'jobic_demo_key';
 
-    public function run(): void
+    public function run(User $actor): void
     {
-        $actor = User::query()->where('email', 'admin@jobic.test')->firstOrFail();
         $image = DemoMediaSeeder::image();
         $category = DemoTaxonomiesSeeder::find('category', 'getting-started');
         $tag = DemoTaxonomiesSeeder::find('tag', 'cms');
@@ -64,10 +63,15 @@ final class DemoPostsSeeder extends Seeder
                 ], 'en'),
             ],
         ], $actor);
+
+        $this->ensure('post', 'release-draft', 'jobic-demo-release-draft', [
+            'fa' => ['title' => 'پیش‌نویس اخبار سایت', 'excerpt' => 'نمونهٔ مطلب در انتظار بازبینی.'],
+            'en' => ['title' => 'Website news draft', 'excerpt' => 'A sample article awaiting review.'],
+        ], $actor, status: 'draft');
     }
 
     private function ensure(string $type, string $key, string $slug, array $translation,
-        User $actor, array $relations = []): void
+        User $actor, array $relations = [], string $status = 'publish'): void
     {
         if (Post::query()->where('type', $type)
             ->whereHas('metas', fn ($query) => $query->where('key', self::MARKER)->where('value', $key))
@@ -77,7 +81,7 @@ final class DemoPostsSeeder extends Seeder
 
         $advanced = app(PostLifecycleView::class)->activeDefinition($type) !== null;
         $result = app(Posts::class)->save($type, [
-            'status' => $advanced ? 'editable' : 'publish',
+            'status' => $advanced ? 'editable' : $status,
             'slug' => $slug,
             'comment_status' => false,
             'translation' => $translation,

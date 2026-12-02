@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature\Layouts;
 
 use App\Extensions\Module\JobicMenu\JobicMenu;
+use App\Extensions\Module\JobicStarterArticles\JobicStarterArticles;
 use App\Extensions\Theme\Parto\Parto;
 use App\Extensions\Theme\Rozaneh\Rozaneh;
+use App\Facades\Hooks;
 use App\Support\Extensions\Runtime;
 use App\Models\User;
 use App\Services\Extensions\Extensions;
@@ -26,6 +28,9 @@ use JobMetric\Extension\Facades\ExtensionRegistry;
 use JobMetric\Extension\Facades\InstalledExtensionsFile;
 use JobMetric\Form\Http\Requests\FormBuilderRequest;
 use JobMetric\Layout\Models\LayoutPage;
+use JobMetric\Post\Models\Post;
+use JobMetric\Post\Models\PostPublicationStream;
+use JobMetric\Post\Services\PostLifecycle;
 use JobMetric\Setting\Facades\Setting;
 use JobMetric\Taxonomy\Models\Taxonomy;
 use Tests\TestCase;
@@ -36,7 +41,7 @@ class StarterHomepageTest extends TestCase
     use DatabaseMigrations;
 
     #[\PHPUnit\Framework\Attributes\DataProvider('installationPaths')]
-    public function test_starter_extensions_install_and_render_the_homepage(bool $webInstaller): void
+    public function test_starter_extensions_install_and_render_the_homepage(bool $webInstaller, bool $demo = false): void
     {
         $this->withoutVite();
         $originalStorage = storage_path();
@@ -46,6 +51,8 @@ class StarterHomepageTest extends TestCase
         config([
             'extensions.runtime_path' => $testStorage.'/app/extensions',
             'extensions.installed_file' => $testStorage.'/app/installed_extensions.json',
+            'filesystems.disks.'.config('media.collections.public.disk').'.root' => $testStorage.'/media',
+            'installation.demo_data' => $demo,
         ]);
 
         try {
@@ -63,13 +70,20 @@ class StarterHomepageTest extends TestCase
                 File::put($environmentPath, "INSTALLATION=\nINSTALLATION_STATUS=running\nINSTALLATION_TASK=1\n");
                 File::ensureDirectoryExists($testStorage.'/state');
                 $state = new State($testStorage.'/state');
-                $state->write(['admin' => ['email' => 'owner@example.test']]);
+                $state->write(['admin' => [
+                    'name' => 'Installation owner',
+                    'email' => 'owner@example.test',
+                    'password' => \Illuminate\Support\Facades\Hash::make('test-installation-password'),
+                ]]);
                 $connections = \Mockery::mock(Connections::class);
-                $connections->shouldReceive('configureDatabase')->twice();
+                $connections->shouldReceive('configureDatabase')->times($demo ? 3 : 2);
                 $installer = new Installation(new Environment($environmentPath), $state, $connections);
 
                 $this->assertTrue($installer->next([], ['owner' => 'starter-test'])->ok);
                 $this->assertTrue($installer->next([], ['owner' => 'starter-test'])->ok);
+                if ($demo) {
+                    $this->assertTrue($installer->next([], ['owner' => 'starter-test'])->ok);
+                }
                 DB::setDefaultConnection('installation');
                 config(['installation.completed' => true]);
             } else {
@@ -78,16 +92,64 @@ class StarterHomepageTest extends TestCase
 
             $this->seed(WebsiteInstallationSeeder::class);
 
+            if ($demo) {
+                $ownerEmail = $webInstaller ? 'owner@example.test' : 'admin@jobic.test';
+                $owner = User::query()->where('email', $ownerEmail)->sole();
+                $this->assertSame($webInstaller ? 0 : 1, User::query()->where('email', 'admin@jobic.test')->count());
+                $this->assertFalse(User::query()->where('email', 'demo.editor@example.test')->sole()->status);
+                $this->assertSame(2, Post::query()->where('type', 'post')->count());
+                $this->assertSame(1, Post::query()->where('type', 'page')->count());
+                $this->assertSame(1, \JobMetric\Post\Models\PostWorkflowDefinition::query()->where('state', 'active')->count());
+                $board = \App\Models\ContentBoard::query()->where('name', 'Jobic demo editorial board')->sole();
+                $this->assertTrue(Extension::whereNamespace(Parto::class)->exists());
+                $demoTheme = Extension::whereNamespace(Rozaneh::class)->sole();
+                $themeSettings = $demoTheme->plugins()->sole()->fields->getArrayCopy();
+                $this->assertNotEmpty($themeSettings['main_menu_plugin_id'] ?? null, json_encode(array_keys($themeSettings)));
+                $demoHomepage = LayoutPage::query()->where('application', app(SiteThemes::class)->key($demoTheme))
+                    ->where('page', 'home')->sole();
+                $contentSettings = $demoHomepage->layout->layoutPlugins()->where('position', 'content')
+                    ->sole()->plugin->fields->getArrayCopy();
+                $this->assertCount(2, $contentSettings['content_ids'] ?? [], json_encode(array_keys($contentSettings)));
+                $this->withSession(['site_locale' => 'en'])->get(route('home'))->assertOk()
+                    ->assertSee('starter-slide--banner', false)->assertSee('data-rozaneh-navigation', false)
+                    ->assertSee(route('legal.privacy'))->assertSee('Welcome to Jobic')
+                    ->assertSee('About this website')->assertDontSee('Website news draft');
+
+                $this->actingAs($owner);
+                foreach ([
+                    ['admin.posts.index', ['type' => 'post']],
+                    ['admin.posts.index', ['type' => 'page']],
+                    ['admin.posts.index', ['type' => 'banner']],
+                    ['admin.posts.kanban.board', ['type' => 'post', 'board' => $board->id]],
+                    ['admin.taxonomies.index', ['type' => 'menu']],
+                    ['admin.settings.themes.index', []],
+                    ['admin.settings.layouts.index', []],
+                    ['admin.users.index', []],
+                    ['admin.roles.index', []],
+                ] as [$name, $parameters]) {
+                    $this->get(route($name, $parameters))->assertOk();
+                }
+
+                return;
+            }
+
+            $this->assertFalse(User::query()->where('email', 'demo.editor@example.test')->exists());
+            $this->assertSame(0, Post::query()->whereIn('type', ['post', 'page'])->count());
+            $this->assertSame(0, Taxonomy::query()->count());
             $starter = Extension::whereNamespace(Rozaneh::class)->sole();
             $assignment = LayoutPage::query()->where('page', 'home')
                 ->where('application', app(SiteThemes::class)->key($starter))->sole();
             $this->assertSame(2, $assignment->layout->layoutPlugins()->count());
-            $this->get(route('home'))->assertOk()
+            $folder = \JobMetric\Media\Models\Media::query()->where('type', 'c')->where('name', 'Jobic')->sole();
+            $this->assertSame(2, \JobMetric\Media\Models\Media::query()->where('parent_id', $folder->id)->count());
+            $homepage = $this->get(route('home'))->assertOk()
                 ->assertSee('starter-slideshow', false)
-                ->assertSee('starter-articles', false);
+                ->assertSee('starter-articles', false)
+                ->assertSee('starter-slide--banner', false);
+            $this->assertSame(2, substr_count($homepage->getContent(), 'class="starter-slide starter-slide--banner"'));
             $module = Extension::whereNamespace(JobicMenu::class)->sole();
             $this->assertTrue($module->info['multiple']);
-            $this->assertSame(['mega', 'cards', 'tree'], array_keys(app(SiteThemes::class)->menuViews()));
+            $this->assertSame(['mega', 'cards', 'tree', 'columns', 'directory', 'tiles'], array_keys(app(SiteThemes::class)->menuViews()));
             $form = new FormBuilderRequest(app(JobicMenu::class)->form());
             $displayRules = ['menu_view' => $form->rules()['menu_view']];
             $this->assertTrue(Validator::make(['menu_view' => 'cards'], $displayRules)->passes());
@@ -123,6 +185,68 @@ class StarterHomepageTest extends TestCase
 
             $user = User::factory()->create();
             $this->actingAs($user);
+
+            $content = Extension::whereNamespace(JobicStarterArticles::class)->sole();
+            $this->assertTrue($content->info['multiple']);
+            $contentInstance = $assignment->layout->layoutPlugins()->where('position', 'content')
+                ->whereIn('plugin_id', $content->plugins()->select('id'))->sole()->plugin;
+            $contentRoute = route('admin.settings.extensions.plugins.update', [$content->id, $contentInstance->id]);
+            $contentSettings = [
+                '_version' => app(Extensions::class)->pluginVersion($contentInstance),
+                'name' => $contentInstance->name,
+                'status' => 1,
+            ];
+            $publication = app(PostLifecycle::class);
+            $selection = [];
+            foreach (['post' => 'Public post', 'page' => 'Public page'] as $type => $title) {
+                $post = Post::create(['type' => $type, 'status' => 'draft']);
+                $stream = $publication->saveDraft($post, PostPublicationStream::SHARED, [
+                    'languages' => [
+                        'en' => ['title' => $title, 'excerpt' => 'Public excerpt'],
+                        'fa' => ['title' => $type === 'post' ? 'نوشته عمومی' : 'صفحه عمومی'],
+                    ],
+                ]);
+                $publication->publish($post, PostPublicationStream::SHARED, $stream->draft_revision_id);
+                $selection[] = $post->id;
+            }
+            $draft = Post::create(['type' => 'page', 'status' => 'draft']);
+            $draft->translations()->create(['locale' => 'en', 'field' => 'title', 'value' => 'Private draft']);
+            $this->postJson($contentRoute, $contentSettings + ['fields' => ['content_ids' => [0]]])
+                ->assertUnprocessable()->assertJsonValidationErrors('fields.content_ids');
+            $savedContent = $this->postJson($contentRoute, $contentSettings + ['fields' => [
+                'content_ids' => [...$selection, $draft->id],
+                'heading_en' => 'Picked content',
+                'heading_fa' => 'انتخاب‌های ما',
+                'layout' => 'list',
+                'show_excerpt' => '0',
+            ]])->assertOk();
+            $this->withSession(['site_locale' => 'en'])->get(route('home'))->assertOk()
+                ->assertSeeInOrder(['Picked content', 'starter-articles__grid--list', 'Public post', 'Public page'], false)
+                ->assertDontSee('Public excerpt')->assertDontSee('Private draft')->assertDontSee('انتخاب‌های ما');
+            $this->withSession(['site_locale' => 'fa'])->get(route('home'))->assertOk()
+                ->assertSeeInOrder(['انتخاب‌های ما', 'نوشته عمومی', 'صفحه عمومی'])
+                ->assertDontSee('Picked content');
+            $contentSettings['_version'] = $savedContent->json('data.version');
+            $clearedContent = $this->postJson($contentRoute, $contentSettings + ['fields' => [
+                'content_ids' => '', 'heading_en' => '', 'show_samples' => '1',
+            ]])
+                ->assertOk();
+            $this->withSession(['site_locale' => 'en'])->get(route('home'))->assertOk()
+                ->assertSee('Sample articles')->assertSee('Plan your homepage')
+                ->assertDontSee('Public post')->assertDontSee('انتخاب‌های ما');
+            $contentSettings['_version'] = $clearedContent->json('data.version');
+            $this->postJson($contentRoute, $contentSettings + ['fields' => ['show_samples' => '0']])->assertOk();
+            $this->get(route('home'))->assertOk()->assertDontSee('starter-articles', false);
+            $this->withSession(['site_locale' => null]);
+
+            $this->postJson(route('admin.settings.extensions.plugins.store', $content->id), [
+                'name' => 'Additional articles',
+                'status' => 1,
+                'fields' => ['heading_en' => 'A second articles instance', 'show_samples' => '1'],
+            ])->assertOk();
+            $extra = $content->plugins()->where('name', 'Additional articles')->sole();
+            $this->assertNotSame($contentInstance->id, $extra->id);
+            $this->assertSame('0', (string) $contentInstance->refresh()->fields['show_samples']);
             foreach (['en' => 'Rozaneh', 'fa' => 'روزنه'] as $locale => $label) {
                 $user->forceFill(['ui_preferences' => ['locale' => $locale]])->save();
                 $this->get(route('admin.settings.themes.index'))->assertOk()
@@ -188,19 +312,77 @@ class StarterHomepageTest extends TestCase
             $settings = ['_version' => app(Extensions::class)->pluginVersion($instance), 'name' => $instance->name, 'status' => 1];
 
             $this->get(route('admin.settings.extensions.plugins.edit', [$theme->id, $instance->id]))
-                ->assertOk()->assertSee('منوی اصلی')->assertSee('Header navigation');
-            $this->postJson($route, $settings + ['fields' => ['main_menu_id' => $headerItem->id]])
-                ->assertUnprocessable()->assertJsonValidationErrors('fields.main_menu_id');
-            $saved = $this->postJson($route, $settings + ['fields' => ['main_menu_id' => $headerMenu->id]])->assertOk();
+                ->assertOk()->assertSee('منوی اصلی')
+                ->assertSee('منوی هدر')->assertSee('plugin-main_menu_plugin_id', false)
+                ->assertDontSee('plugin-main_menu_id', false)
+                ->assertSee('plugin-show_language_switcher', false)
+                ->assertDontSee('extensions.active')->assertDontSee('extensions.inactive')
+                ->assertDontSee('site.language_switcher_on')->assertDontSee('site.language_switcher_off');
+            $instance->update(['fields' => ['main_menu_id' => $headerMenu->id]]);
+            $migration = require database_path('migrations/2026_12_03_000001_unify_rozaneh_header_menu.php');
+            $migration->up();
+            $instance->refresh();
+            $migratedMenu = $module->plugins()->findOrFail($instance->fields['main_menu_plugin_id']);
+            $this->assertSame($headerMenu->id, $migratedMenu->fields['menu_id']);
+            $this->assertArrayNotHasKey('main_menu_id', $instance->fields->getArrayCopy());
+            $migration->up();
+            $this->assertSame($migratedMenu->id, $instance->refresh()->fields['main_menu_plugin_id']);
             $this->get(route('home'))->assertOk()
                 ->assertSeeInOrder(['class="site-header-menu"', 'Header link', '</header>', 'site-menu--mega'], false);
 
-            $settings['_version'] = $saved->json('data.version');
-            $this->postJson($route, $settings + ['fields' => ['main_menu_id' => null]])->assertOk();
+            $settings['_version'] = app(Extensions::class)->pluginVersion($instance);
+            $headerInstance = $module->plugins()->create([
+                'name' => 'Header instance', 'status' => true,
+                'fields' => [
+                    'menu_id' => $headerMenu->id, 'menu_view' => 'columns', 'orientation' => 'vertical',
+                    'alignment' => 'center', 'show_title' => 'show', 'depth' => '1', 'density' => 'compact',
+                    'submenu_trigger' => 'hover', 'indicators' => '0',
+                ],
+            ]);
+            $this->postJson($route, $settings + ['fields' => ['main_menu_plugin_id' => $instance->id]])
+                ->assertUnprocessable()->assertJsonValidationErrors('fields.main_menu_plugin_id');
+            $saved = $this->postJson($route, $settings + ['fields' => ['main_menu_plugin_id' => $headerInstance->id]])->assertOk();
+            $this->get(route('home'))->assertOk()->assertSeeInOrder([
+                'data-menu-mode="columns"', 'data-menu-density="compact"', 'data-menu-trigger="hover"',
+                'data-menu-no-indicators', 'data-menu-alignment="center"', 'data-menu-vertical',
+                'class="site-header-menu"', 'Header navigation', 'Header link', '</header>',
+            ], false);
+            $headerInstance->forceFill(['status' => false])->save();
             $this->get(route('home'))->assertOk()->assertDontSee('class="site-header-menu"', false);
+
+            $settings['_version'] = $saved->json('data.version');
+            $saved = $this->postJson($route, $settings + ['fields' => [
+                'main_menu_plugin_id' => null, 'show_language_switcher' => '0',
+            ]])->assertOk();
+            $this->get(route('home'))->assertOk()->assertDontSee('class="site-header-menu"', false)
+                ->assertDontSee('data-rozaneh-language', false);
+
+            $settings['_version'] = $saved->json('data.version');
+            $this->postJson($route, $settings + ['fields' => ['show_language_switcher' => '1']])->assertOk();
+            $this->get(route('home'))->assertOk()->assertSee('data-rozaneh-language', false);
+
+            $events = [];
+            Hooks::addAction('jobic.site.language.saving', function (array $context) use (&$events): void {
+                if ($context['locale'] === 'en') {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['locale' => 'Veto']);
+                }
+
+                $events[] = ['saving', $context, session('site_locale')];
+            });
+            Hooks::addAction('jobic.site.language.saved', function (array $context) use (&$events): void {
+                $events[] = ['saved', $context, session('site_locale')];
+            });
+            $this->withSession(['auth_locale' => 'en'])->post(route('site.language'), ['locale' => 'fa', 'extra' => 'excluded'])
+                ->assertRedirect(route('home'))->assertSessionHas('site_locale', 'fa')->assertSessionHas('auth_locale', 'en');
+            $this->get(route('home'))->assertOk()->assertSee('lang="fa"', false)->assertSee('dir="rtl"', false);
+            $this->postJson(route('site.language'), ['locale' => 'invalid'])->assertUnprocessable();
+            $this->postJson(route('site.language'), ['locale' => 'en'])->assertUnprocessable()->assertSessionHas('site_locale', 'fa');
+            $this->assertSame([['saving', ['locale' => 'fa'], null], ['saved', ['locale' => 'fa'], 'fa']], $events);
         } finally {
             DB::setDefaultConnection('sqlite');
             DB::purge('installation');
+            // SQLite cannot drop the self-referencing media table while folders have children.
+            \JobMetric\Media\Models\Media::withTrashed()->whereNotNull('parent_id')->update(['parent_id' => null]);
             $this->app->useStoragePath($originalStorage);
             File::deleteDirectory($testStorage);
         }
@@ -208,6 +390,11 @@ class StarterHomepageTest extends TestCase
 
     public static function installationPaths(): array
     {
-        return ['fresh seed' => [false], 'web installer' => [true]];
+        return [
+            'fresh seed' => [false],
+            'web installer' => [true],
+            'fresh seed with test data' => [false, true],
+            'web installer with test data' => [true, true],
+        ];
     }
 }

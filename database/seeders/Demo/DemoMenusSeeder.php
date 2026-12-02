@@ -19,7 +19,13 @@ final class DemoMenusSeeder extends Seeder
         Hooks::action('jobic.taxonomies.persisted', ['type' => 'menu', 'record' => $menu]);
 
         $parent = $taxonomies->ensure('menu_'.$menu->id, 'menu-home', 'خانه', 'Home');
-        $taxonomies->ensure('menu_'.$menu->id, 'menu-about', 'دربارهٔ ما', 'About us',
+        $privacy = $taxonomies->ensure('menu_'.$menu->id, 'menu-about', 'حریم خصوصی', 'Privacy',
             parentId: (int) $parent->id);
+        foreach ([[$parent, 'home'], [$privacy, 'legal.privacy']] as [$item, $route]) {
+            if (! $item->hasMetaKey('menu_link_driver')) {
+                $item->storeMetadata('menu_link_driver', 'external');
+                $item->storeMetadata('menu_link_data', ['menu_link_url' => route($route)]);
+            }
+        }
     }
 }

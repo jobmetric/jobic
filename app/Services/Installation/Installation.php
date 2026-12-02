@@ -14,6 +14,7 @@ use App\Support\Installation\Environment;
 use App\Support\Installation\Fields;
 use App\Support\Installation\State;
 use Closure;
+use Database\Seeders\Demo\DemoSeeder;
 use Database\Seeders\WebsiteInstallationSeeder;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\Artisan;
@@ -530,6 +531,10 @@ class Installation
                         'deny'        => [],
                     ])->data;
                     $user->syncRoles([(int) $superRole->id]);
+
+                    if (config('installation.demo_data')) {
+                        app(DemoSeeder::class)->setContainer(app())(['actor' => $user]);
+                    }
 
                     break;
                 case 4:

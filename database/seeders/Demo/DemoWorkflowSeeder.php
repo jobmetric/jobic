@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use App\Models\User;
+use App\Services\Posts\ContentBoards;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use JobMetric\Post\Models\Post;
 use JobMetric\Post\Models\PostWorkflowDefinition;
 use JobMetric\Post\Services\PostWorkflowDefinitions;
 
-/** Add an editable example graph, never an active publication rule. */
+/** Seed the demo workflow and prepare its board on fresh test-data installs. */
 final class DemoWorkflowSeeder extends Seeder
 {
-    public function run(): void
+    public function run(User $actor): void
     {
         $table = config('post.tables.workflow', 'post_workflows');
         $workflow = DB::table($table)->where('type', 'post')->first();
@@ -22,7 +25,7 @@ final class DemoWorkflowSeeder extends Seeder
             return;
         }
 
-        app(PostWorkflowDefinitions::class)->saveDraft('post', [
+        $graph = [
             'start_position' => ['x' => 60, 'y' => 40],
             'states' => [
                 ['id' => 'demo-writing', 'status' => 'demo-writing', 'content_status' => 'editable',
@@ -43,6 +46,31 @@ final class DemoWorkflowSeeder extends Seeder
                 ['id' => 'demo-publish', 'from' => 'demo-review', 'to' => 'demo-published',
                     'slug' => 'demo-publish', 'label' => 'انتشار', 'tasks' => []],
             ],
-        ], true, (int) ($workflow->version ?? 0));
+        ];
+
+        DB::transaction(function () use ($actor, $graph, $workflow): void {
+            $definitions = app(PostWorkflowDefinitions::class);
+            $draft = $definitions->saveDraft('post', $graph, true, (int) ($workflow->version ?? 0), $actor);
+            if (! config('installation.demo_data') || Post::withTrashed()->where('type', 'post')
+                ->whereDoesntHave('metas', fn ($query) => $query->where('key', DemoPostsSeeder::MARKER))->exists()) {
+                return;
+            }
+
+            $preview = $definitions->preview('post', $draft->id);
+            $mapping = [];
+            foreach ($preview['mapping'] as $row) {
+                $mapping[$row['from']] = $row['live_count'] > 0 ? 'demo-published' : 'demo-writing';
+            }
+            $definitions->activate('post', $draft->id, $preview['fingerprint'], $mapping, $actor);
+
+            app(ContentBoards::class)->save('post', null, [
+                'name' => 'Jobic demo editorial board',
+                'version' => 0,
+                'roles' => [],
+                'users' => [$actor->id],
+                'states' => array_column($graph['states'], 'status'),
+                'filters' => [],
+            ], $actor);
+        });
     }
 }

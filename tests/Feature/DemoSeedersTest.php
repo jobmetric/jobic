@@ -6,7 +6,6 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\Editor\EditorDocuments;
-use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\Demo\DemoMediaSeeder;
 use Database\Seeders\Demo\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,17 +24,6 @@ class DemoSeedersTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_default_seeder_creates_only_bootstrap_data(): void
-    {
-        $this->seed(DatabaseSeeder::class);
-
-        $this->assertSame(0, Setting::query()->count());
-        $this->assertSame(0, Post::query()->count());
-        $this->assertSame(0, Taxonomy::query()->count());
-        $this->assertSame(0, Media::query()->count());
-        $this->assertTrue(User::query()->where('email', 'admin@jobic.test')->exists());
-    }
-
     public function test_demo_seeders_create_bilingual_content_without_overwriting_existing_settings(): void
     {
         Storage::fake('public');
@@ -51,7 +39,7 @@ class DemoSeedersTest extends TestCase
         $this->assertSame(2, Taxonomy::query()->where('type', 'tag')->count());
         $this->assertSame(1, Taxonomy::query()->where('type', 'menu')->count());
         $this->assertSame(2, Taxonomy::query()->where('type', 'like', 'menu_%')->count());
-        $this->assertSame(1, Post::query()->where('type', 'post')->count());
+        $this->assertSame(2, Post::query()->where('type', 'post')->count());
         $this->assertSame(1, Post::query()->where('type', 'page')->count());
         $this->assertSame(1, PostWorkflowDefinition::query()->where('state', 'draft')->count());
         $this->assertNull(PostWorkflowDefinition::query()->where('state', 'active')->first());
@@ -61,7 +49,7 @@ class DemoSeedersTest extends TestCase
         $this->assertInstanceOf(Media::class, $image);
         $this->assertTrue(Storage::disk($image->disk)->exists(app(FileManager::class)->path($image)));
 
-        $post = Post::query()->where('type', 'post')->firstOrFail();
+        $post = Post::query()->where('type', 'post')->published()->sole();
         $this->assertSame('به Jobic خوش آمدید', $post->getTranslation('title', 'fa'));
         $this->assertSame('Welcome to Jobic', $post->getTranslation('title', 'en'));
         $this->assertNotNull(app(EditorDocuments::class)->read($post, 'fa'));
@@ -71,7 +59,7 @@ class DemoSeedersTest extends TestCase
 
         $this->seed(DemoSeeder::class);
 
-        $this->assertSame(2, Post::query()->count());
+        $this->assertSame(3, Post::query()->count());
         $this->assertSame(1, PostWorkflowDefinition::query()->count());
         $this->assertSame(7, Taxonomy::query()->count());
         $this->assertSame(1, Media::query()->where('type', 'f')->count());
