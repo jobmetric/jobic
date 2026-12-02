@@ -12,7 +12,17 @@
         </figure>
         <fieldset class="crud-form-fields" data-media-item-fields>
             @foreach($fields as $field)
-                @if($type === 'banner' && $collection === 'gallery' && $field->params['name'] === 'description')
+                @if($type === 'banner' && $collection === 'gallery' && $field->params['name'] === 'mobile_image_id')
+                    <div class="crud-field" data-slide-mobile-picker>
+                        <span>{{ __('posts.slide_mobile_image') }}</span>
+                        <input type="hidden" name="mobile_image_id">
+                        <span data-slide-mobile-value></span>
+                        <div>
+                            <button type="button" class="vuero-button" data-slide-mobile-choose>{{ __('posts.slide_choose_image') }}</button>
+                            <button type="button" class="vuero-button" data-slide-mobile-clear>{{ __('posts.slide_clear_image') }}</button>
+                        </div>
+                    </div>
+                @elseif($type === 'banner' && $collection === 'gallery' && $field->params['name'] === 'description')
                     <div class="crud-field">
                         <label for="media-item-{{ $collection }}-description">{{ __('posts.slide_description') }}</label>
                         <textarea id="media-item-{{ $collection }}-description" name="description" rows="3" maxlength="1000"></textarea>

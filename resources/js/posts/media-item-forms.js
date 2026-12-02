@@ -29,6 +29,24 @@ export function bindMediaItemForms(form) {
             element.removeAttribute('name');
             return { element, name, initial: element.value };
         });
+        const mobilePicker = dialog.querySelector('[data-slide-mobile-picker]');
+        const mobileInput = mobilePicker?.querySelector('input');
+        const mobileValue = mobilePicker?.querySelector('[data-slide-mobile-value]');
+        const showMobileValue = (name = '') => {
+            if (mobileValue) mobileValue.textContent = name || (mobileInput.value ? `#${mobileInput.value}` : '');
+        };
+        mobilePicker?.querySelector('[data-slide-mobile-choose]').addEventListener('click', async () => {
+            const items = await new Promise(resolve => form.dispatchEvent(new CustomEvent('jobic:editor:pick-media', {
+                bubbles: true, detail: { resolve, groups: ['image'], multiple: false },
+            })));
+            if (!items[0] || !dialog.open) return;
+            mobileInput.value = items[0].id;
+            showMobileValue(items[0].name);
+        });
+        mobilePicker?.querySelector('[data-slide-mobile-clear]').addEventListener('click', () => {
+            mobileInput.value = '';
+            showMobileValue();
+        });
         let activeId;
         let trigger;
 
@@ -73,6 +91,7 @@ export function bindMediaItemForms(form) {
                     if (element instanceof HTMLSelectElement) window.jQuery?.(element).trigger('change.select2');
                 }
             }
+            showMobileValue();
             dialog.showModal();
         });
 

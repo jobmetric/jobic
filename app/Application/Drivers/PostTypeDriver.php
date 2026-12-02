@@ -6,9 +6,11 @@ namespace App\Application\Drivers;
 
 use App\Contracts\ApplicationDriver;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Validation\Rule;
 use JobMetric\CustomField\CustomFieldBuilder;
 use JobMetric\Form\FormBuilder;
 use JobMetric\Form\Tab\TabBuilder;
+use JobMetric\Media\Models\Media;
 use JobMetric\Post\Facades\PostTypeRegistry;
 use JobMetric\Taxonomy\Facades\TaxonomyTypeRegistry;
 
@@ -98,6 +100,31 @@ final class PostTypeDriver implements ApplicationDriver
                 })
                 ->customField(function (CustomFieldBuilder $field): void {
                     $field::text()->name('description')->label('posts.slide_description')->validation('nullable|string|max:1000');
+                })
+                ->customField(function (CustomFieldBuilder $field): void {
+                    $field::text()->name('alt')->label('posts.slide_alt')->validation('nullable|string|max:255');
+                })
+                ->customField(function (CustomFieldBuilder $field): void {
+                    $field::text()->name('url')->label('posts.slide_url')->validation('nullable|url:http,https|max:2048');
+                })
+                ->customField(function (CustomFieldBuilder $field): void {
+                    $field::text()->name('button_label')->label('posts.slide_button')->validation('nullable|string|max:80');
+                })
+                ->customField(function (CustomFieldBuilder $field): void {
+                    $field::text()->name('mobile_image_id')->label('posts.slide_mobile_image')->validation([
+                        'nullable', 'integer', Rule::exists(Media::class, 'id')->where('type', 'f')
+                            ->where('collection', 'public')->whereNull('deleted_at')
+                            ->where(fn ($query) => $query->where('mime_type', 'like', 'image/%')),
+                    ]);
+                })
+                ->customField(function (CustomFieldBuilder $field): void {
+                    $points = ['center', 'top', 'bottom', 'left', 'right'];
+                    $field::select()->name('focus')->label('posts.slide_focus')
+                        ->options(array_map(fn ($point) => ['value' => $point, 'label' => trans('posts.slide_focus_'.$point)], $points))
+                        ->validation(['nullable', Rule::in($points)]);
+                })
+                ->customField(function (CustomFieldBuilder $field): void {
+                    $field::text()->name('duration')->label('posts.slide_duration')->validation('nullable|integer|between:1,120');
                 });
         });
 
@@ -107,7 +134,7 @@ final class PostTypeDriver implements ApplicationDriver
             ->description('posts.banners_description')
             ->permission('admin.content.banners')
             ->translationFields(['title', 'excerpt'])
-            ->metadataFields([\App\Support\GalleryItemForms::METADATA_KEY])
+            ->metadataFields([\App\Support\GalleryItemForms::METADATA_KEY, 'jobic_rozaneh_home_banner'])
             ->mediaCollection('gallery', true)
             ->mediaItemForm('gallery', $slideForm)
             ->changeStatusInList()

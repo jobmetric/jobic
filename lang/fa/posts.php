@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'slide_alt' => 'متن جایگزین تصویر',
+    'slide_url' => 'لینک اسلاید (HTTP یا HTTPS)',
+    'slide_button' => 'متن دکمه',
+    'slide_mobile_image' => 'تصویر جایگزین موبایل',
+    'slide_choose_image' => 'انتخاب تصویر',
+    'slide_clear_image' => 'پاک‌کردن تصویر',
+    'slide_focus' => 'نقطهٔ تمرکز برش',
+    'slide_focus_center' => 'وسط',
+    'slide_focus_top' => 'بالا',
+    'slide_focus_bottom' => 'پایین',
+    'slide_focus_left' => 'چپ',
+    'slide_focus_right' => 'راست',
+    'slide_duration' => 'مدت نمایش (ثانیه)',
     'help_title_generic' => 'راهنمای فهرست',
     'help_intro_generic' => 'جست‌وجو، انتخاب و مدیریت آیتم‌های این فهرست.',
     'help_items_generic' => [

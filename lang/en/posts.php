@@ -1,6 +1,19 @@
 <?php
 
 return [
+    'slide_alt' => 'Alternative text',
+    'slide_url' => 'Slide link (HTTP or HTTPS)',
+    'slide_button' => 'Button label',
+    'slide_mobile_image' => 'Alternate image for mobile',
+    'slide_choose_image' => 'Choose image',
+    'slide_clear_image' => 'Clear image',
+    'slide_focus' => 'Crop focal point',
+    'slide_focus_center' => 'Center',
+    'slide_focus_top' => 'Top',
+    'slide_focus_bottom' => 'Bottom',
+    'slide_focus_left' => 'Left',
+    'slide_focus_right' => 'Right',
+    'slide_duration' => 'Display duration (seconds)',
     'help_title_generic' => 'List guide',
     'help_intro_generic' => 'Find, select, and manage items in this list.',
     'help_items_generic' => [
