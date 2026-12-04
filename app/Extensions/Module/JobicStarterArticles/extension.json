@@ -16,16 +16,170 @@
           {
             "label": "site.content_module.content",
             "fields": [
-              {"name": "content_ids", "type": "select", "label": "site.content_module.selection", "source": "website_content", "multiple": true},
-              {"name": "show_samples", "type": "select", "label": "site.content_module.show_samples", "default": "1", "options": {"1": "extensions.active", "0": "extensions.inactive"}}
+              {
+                "name": "content_ids",
+                "type": "select",
+                "label": "site.content_module.selection",
+                "source": "website_content",
+                "multiple": true
+              },
+              {
+                "name": "show_samples",
+                "type": "select",
+                "label": "site.content_module.show_samples",
+                "default": "1",
+                "options": {
+                  "0": "extensions.inactive",
+                  "1": "extensions.active"
+                }
+              },
+              {
+                "name": "source",
+                "type": "select",
+                "label": "site.content_module.source",
+                "default": "manual",
+                "options": {
+                  "manual": "site.content_module.manual",
+                  "latest_posts": "site.content_module.latest_posts",
+                  "latest_pages": "site.content_module.latest_pages",
+                  "latest_all": "site.content_module.latest_all"
+                }
+              },
+              {
+                "name": "order",
+                "type": "select",
+                "label": "site.content_module.order",
+                "default": "selection_order",
+                "options": {
+                  "selection_order": "site.content_module.selection_order",
+                  "newest": "site.content_module.newest",
+                  "oldest": "site.content_module.oldest",
+                  "title_order": "site.content_module.title_order"
+                }
+              },
+              {
+                "name": "limit",
+                "type": "select",
+                "label": "site.content_module.limit",
+                "default": "24",
+                "options": {
+                  "3": "3",
+                  "4": "4",
+                  "6": "6",
+                  "8": "8",
+                  "12": "12",
+                  "16": "16",
+                  "20": "20",
+                  "24": "24"
+                }
+              }
             ]
           },
           {
             "label": "site.content_module.appearance",
             "fields": [
-              {"name": "heading", "type": "text", "label": "site.content_module.heading", "localized": true, "max_length": 120},
-              {"name": "layout", "type": "select", "label": "site.content_module.layout", "default": "grid", "options": {"grid": "site.content_module.grid", "list": "site.content_module.list"}},
-              {"name": "show_excerpt", "type": "select", "label": "site.content_module.show_excerpt", "default": "1", "options": {"1": "extensions.active", "0": "extensions.inactive"}}
+              {
+                "name": "heading",
+                "type": "text",
+                "label": "site.content_module.heading",
+                "localized": true,
+                "max_length": 120
+              },
+              {
+                "name": "layout",
+                "type": "select",
+                "label": "site.content_module.layout",
+                "default": "grid",
+                "options": {
+                  "grid": "site.content_module.grid",
+                  "list": "site.content_module.list",
+                  "headlines": "site.content_module.headlines",
+                  "magazine": "site.content_module.magazine",
+                  "spotlight": "site.content_module.spotlight",
+                  "split": "site.content_module.split",
+                  "mosaic": "site.content_module.mosaic",
+                  "columns": "site.content_module.columns",
+                  "digest": "site.content_module.digest",
+                  "timeline": "site.content_module.timeline",
+                  "journal": "site.content_module.journal",
+                  "accordion": "site.content_module.accordion",
+                  "table": "site.content_module.table",
+                  "carousel": "site.content_module.carousel",
+                  "ticker": "site.content_module.ticker",
+                  "directory": "site.content_module.directory",
+                  "ranked": "site.content_module.ranked",
+                  "quote": "site.content_module.quote",
+                  "feature": "site.content_module.feature",
+                  "compact": "site.content_module.compact"
+                }
+              },
+              {
+                "name": "show_excerpt",
+                "type": "select",
+                "label": "site.content_module.show_excerpt",
+                "default": "1",
+                "options": {
+                  "0": "extensions.inactive",
+                  "1": "extensions.active"
+                }
+              },
+              {
+                "name": "intro",
+                "type": "text",
+                "label": "site.content_module.intro",
+                "localized": true,
+                "max_length": 240
+              },
+              {
+                "name": "show_heading",
+                "type": "select",
+                "label": "site.content_module.show_heading",
+                "default": "1",
+                "options": {
+                  "0": "extensions.inactive",
+                  "1": "extensions.active"
+                }
+              },
+              {
+                "name": "show_date",
+                "type": "select",
+                "label": "site.content_module.show_date",
+                "default": "0",
+                "options": {
+                  "0": "extensions.inactive",
+                  "1": "extensions.active"
+                }
+              },
+              {
+                "name": "show_image",
+                "type": "select",
+                "label": "site.content_module.show_image",
+                "default": "1",
+                "options": {
+                  "0": "extensions.inactive",
+                  "1": "extensions.active"
+                }
+              },
+              {
+                "name": "show_type",
+                "type": "select",
+                "label": "site.content_module.show_type",
+                "default": "0",
+                "options": {
+                  "0": "extensions.inactive",
+                  "1": "extensions.active"
+                }
+              },
+              {
+                "name": "link_titles",
+                "type": "select",
+                "label": "site.content_module.link_titles",
+                "default": "1",
+                "options": {
+                  "0": "extensions.inactive",
+                  "1": "extensions.active"
+                }
+              }
             ]
           }
         ]

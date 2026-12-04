@@ -40,6 +40,26 @@ class StarterHomepageTest extends TestCase
 {
     use DatabaseMigrations;
 
+    public function test_articles_module_renders_all_twenty_registered_layouts(): void
+    {
+        $manifest = json_decode(file_get_contents(app_path('Extensions/Module/JobicStarterArticles/extension.json')), true, flags: JSON_THROW_ON_ERROR);
+        $fields = collect($manifest['form']['sections'][0]['groups'])->flatMap(fn (array $group): array => $group['fields'])->keyBy('name');
+        $layouts = array_keys($fields['layout']['options']);
+        $this->assertCount(20, $layouts);
+        $module = app(JobicStarterArticles::class);
+
+        foreach (['en', 'fa'] as $locale) {
+            app()->setLocale($locale);
+            foreach ($layouts as $layout) {
+                $this->assertNotSame($fields['layout']['options'][$layout], __($fields['layout']['options'][$layout]));
+                $html = $module->handle(['layout' => $layout, 'show_samples' => '1']);
+                $this->assertStringContainsString('data-articles-layout="'.$layout.'"', $html);
+                $this->assertStringContainsString('article-tile--'.$layout, $html);
+                $this->assertStringContainsString(__('site.articles.0.0'), $html);
+            }
+        }
+    }
+
     #[\PHPUnit\Framework\Attributes\DataProvider('installationPaths')]
     public function test_starter_extensions_install_and_render_the_homepage(bool $webInstaller, bool $demo = false): void
     {
@@ -211,6 +231,17 @@ class StarterHomepageTest extends TestCase
             }
             $draft = Post::create(['type' => 'page', 'status' => 'draft']);
             $draft->translations()->create(['locale' => 'en', 'field' => 'title', 'value' => 'Private draft']);
+            $latest = app(JobicStarterArticles::class)->handle([
+                'source' => 'latest_pages', 'layout' => 'table', 'limit' => '3',
+                'show_date' => '1', 'show_heading' => '0', 'intro_en' => 'Read our pages',
+            ]);
+            $this->assertStringContainsString('<table>', $latest);
+            $this->assertStringContainsString('<time ', $latest);
+            $this->assertStringContainsString('Read our pages', $latest);
+            $this->assertStringContainsString('Public page', $latest);
+            $this->assertStringNotContainsString('<h2>', $latest);
+            $this->assertStringNotContainsString('Public post', $latest);
+            $this->assertStringNotContainsString('Private draft', $latest);
             $this->postJson($contentRoute, $contentSettings + ['fields' => ['content_ids' => [0]]])
                 ->assertUnprocessable()->assertJsonValidationErrors('fields.content_ids');
             $savedContent = $this->postJson($contentRoute, $contentSettings + ['fields' => [

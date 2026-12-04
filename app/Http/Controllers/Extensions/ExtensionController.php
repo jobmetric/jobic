@@ -388,6 +388,7 @@ class ExtensionController extends Controller
     {
         Page::prepare('slideshow-preview');
         Page::addStyle('css/site-home.css');
+        Page::addStyle('css/site-article-tiles.css');
         Page::addScript('js/site-carousel.js');
 
         return response()->json($this->extensions->pluginPreview($extension, $request->validated()));

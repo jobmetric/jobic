@@ -35,6 +35,7 @@ class HomeController extends Controller
     {
         Page::prepare('site-home', $request->session()->get('site_locale'));
         Page::addStyle('css/site-home.css');
+        Page::addStyle('css/site-article-tiles.css');
         Page::addScript('js/site-carousel.js');
 
         $theme = $themes->active();
