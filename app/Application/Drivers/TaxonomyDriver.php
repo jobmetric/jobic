@@ -121,6 +121,13 @@ class TaxonomyDriver implements ApplicationDriver
         });
     }
 
+    /**
+     * Register the hierarchical menu-item type and its administration permissions.
+     *
+     * @param Taxonomy $menu
+     *
+     * @return void
+     */
     private function registerMenuItemType(Taxonomy $menu): void
     {
         $type = 'menu_' . $menu->id;
@@ -134,7 +141,6 @@ class TaxonomyDriver implements ApplicationDriver
             ->label(TaxonomyPresentation::name($menu))
             ->backUrl(url('/admin/taxonomies/menu'))
             ->permission($permission)
-            ->hasSeo()
             ->optimisticLocking()
             ->help()
             ->hierarchical()

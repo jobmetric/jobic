@@ -66,6 +66,50 @@ class TaxonomiesTest extends TestCase
         $this->assertSame([], app(\App\Services\Media\MediaManager::class)->usages(Media::findOrFail($media)));
     }
 
+    public function test_bulk_messages_describe_the_operation_in_both_interface_languages(): void
+    {
+        foreach (['en', 'fa'] as $locale) {
+            $this->actingAs(User::factory()->create(['ui_preferences' => ['locale' => $locale]]));
+            $type = 'batch_'.$locale;
+            TaxonomyTypeRegistry::register($type);
+            $url = route('admin.taxonomies.store', $type);
+            $ids = [];
+            foreach (['First', 'Second'] as $name) {
+                $ids[] = $this->postJson($url, [
+                    'ordering' => 0, 'status' => 1, 'translation' => [$locale => ['name' => $name]],
+                ])->assertCreated()->assertJsonPath('message', __('taxonomies.created', [], $locale))->json('data.id');
+            }
+            foreach (['deactivate' => 'deactivated_count', 'activate' => 'activated_count', 'delete' => 'deleted_count'] as $operation => $key) {
+                $this->postJson(route('admin.taxonomies.bulk', $type), compact('ids', 'operation'))
+                    ->assertOk()->assertJsonPath('message', trans_choice('taxonomies.'.$key, 2, [], $locale));
+            }
+            $this->assertSame(0, Taxonomy::query()->whereKey($ids)->count());
+        }
+    }
+
+    public function test_delete_conflict_explains_content_usage_and_rolls_back_the_batch(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $type = 'delete_conflict';
+        TaxonomyTypeRegistry::register($type);
+        $ids = [];
+        foreach (['Free', 'Linked'] as $name) {
+            $ids[] = $this->postJson(route('admin.taxonomies.store', $type), [
+                'ordering' => 0, 'status' => 1, 'translation' => ['en' => ['name' => $name]],
+            ])->assertCreated()->json('data.id');
+        }
+        $post = \JobMetric\Post\Models\Post::query()->create(['type' => 'post', 'status' => 'draft']);
+        \JobMetric\Taxonomy\Models\TaxonomyRelation::query()->create([
+            'taxonomy_id' => $ids[1], 'taxonomizable_type' => $post->getMorphClass(),
+            'taxonomizable_id' => $post->id, 'collection' => 'categories',
+        ]);
+        $this->deleteJson(route('admin.taxonomies.destroy', [$type, $ids[1]]))
+            ->assertConflict()->assertJsonPath('message', __('taxonomies.used'));
+        $this->postJson(route('admin.taxonomies.bulk', $type), ['ids' => $ids, 'operation' => 'delete'])
+            ->assertConflict()->assertJsonPath('message', __('taxonomies.used'));
+        $this->assertSame(2, Taxonomy::query()->whereKey($ids)->count());
+    }
+
     public function test_root_name_can_match_an_existing_child_but_not_another_root(): void
     {
         $this->actingAs(User::factory()->create());
@@ -364,8 +408,11 @@ class TaxonomiesTest extends TestCase
         $type = 'menu_'.$menu->json('data.id');
 
         $this->get(route('admin.taxonomies.create', $type))->assertOk()
-            ->assertSee(__('taxonomies.link_title'))->assertSee(__('taxonomies.link_driver_external'));
-        $this->get(route('admin.taxonomies.driver-fields', [$type, 'external']))->assertOk()->assertSee('menu_link_url', false);
+            ->assertSee(__('taxonomies.link_title'))->assertSee(__('taxonomies.link_driver_external'))
+            ->assertDontSee('data-taxonomy-form-tab="seo"', false)
+            ->assertDontSee('metadata[seo_index]', false);
+        $this->get(route('admin.taxonomies.driver-fields', [$type, 'external']))->assertOk()
+            ->assertSee('type="url"', false)->assertSee('data-error-for="menu_link_url"', false);
         $this->postJson(route('admin.taxonomies.store', $type), [
             'translation' => ['en' => ['name' => 'Docs']], 'ordering' => 0, 'status' => 1,
             'menu_link_driver' => 'external', 'menu_link_url' => 'not-a-url',
@@ -378,6 +425,77 @@ class TaxonomiesTest extends TestCase
         $record = Taxonomy::query()->findOrFail($created->json('data.id'));
         $this->assertSame('external', $record->metas()->where('key', 'menu_link_driver')->value('value'));
         $this->assertSame(['menu_link_url' => 'https://example.com/docs'], json_decode((string) $record->metas()->where('key', 'menu_link_data')->value('value'), true));
+    }
+
+    public function test_draft_post_can_be_selected_and_saved_as_a_menu_destination(): void
+    {
+        $this->withoutVite();
+        $this->actingAs(User::factory()->create());
+        $payload = ['translation' => ['en' => ['name' => 'Example menu']], 'ordering' => 0, 'status' => 1];
+        $menu = $this->postJson(route('admin.taxonomies.store', 'menu'), $payload)->assertCreated()->json('data.id');
+        $type = 'menu_'.$menu;
+        $post = \JobMetric\Post\Models\Post::query()->create(['type' => 'post', 'status' => 'draft']);
+        $page = \JobMetric\Post\Models\Post::query()->create(['type' => 'page', 'status' => 'draft']);
+        $this->getJson(route('admin.taxonomies.driver-targets', [$type, 'post.post']))
+            ->assertOk()->assertJsonPath('data.results.0.id', (string) $post->id)
+            ->assertJsonPath('data.results.0.state', 'warning');
+        $this->get(route('admin.taxonomies.driver-fields', [$type, 'post.post']))
+            ->assertOk()->assertSee('data-menu-targets', false);
+        $payload['menu_link_driver'] = 'post.post';
+        $payload['menu_link_post_id'] = $page->id;
+        $this->postJson(route('admin.taxonomies.store', $type), $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('menu_link_post_id');
+        $payload['menu_link_post_id'] = $post->id;
+        $created = $this->postJson(route('admin.taxonomies.store', $type), $payload)
+            ->assertCreated()->assertJsonStructure(['data' => ['update_url', 'edit_lock']]);
+        $id = $created->json('data.id');
+        $this->assertSame(['menu_link_post_id' => $post->id], Taxonomy::findOrFail($id)->getMetadata('menu_link_data'));
+        $this->assertNull(app(\App\Support\MenuLinks\WebsiteMenus::class)->navigation($menu)['items'][0]['url']);
+        $payload['menu_link_driver'] = 'none';
+        $this->putJson($created->json('data.update_url'), $payload + [
+            '_edit_lock' => $created->json('data.edit_lock'),
+            '_version' => $created->json('data.version'),
+        ])->assertOk();
+        $this->assertSame([], Taxonomy::findOrFail($id)->getMetadata('menu_link_data'));
+    }
+
+    public function test_site_pages_offer_registered_routes_and_store_only_the_page_key(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $payload = ['translation' => ['en' => ['name' => 'Home']], 'ordering' => 0, 'status' => 1];
+        $menu = $this->postJson(route('admin.taxonomies.store', 'menu'), $payload)->assertCreated()->json('data.id');
+        $type = 'menu_'.$menu;
+        $this->get(route('admin.taxonomies.driver-fields', [$type, 'site-page']))->assertOk()
+            ->assertSee('value="home"', false)->assertSee('value="privacy"', false)->assertSee('value="cookies"', false);
+        $payload['menu_link_driver'] = 'site-page';
+        $this->postJson(route('admin.taxonomies.store', $type), $payload + ['menu_link_site_page' => 'admin.dashboard'])
+            ->assertUnprocessable()->assertJsonValidationErrors('menu_link_site_page');
+        $id = $this->postJson(route('admin.taxonomies.store', $type), $payload + ['menu_link_site_page' => 'home'])
+            ->assertCreated()->json('data.id');
+        $this->assertSame(['menu_link_site_page' => 'home'], Taxonomy::findOrFail($id)->getMetadata('menu_link_data'));
+        $menus = app(\App\Support\MenuLinks\WebsiteMenus::class);
+        $this->assertSame(route('home'), $menus->navigation($menu)['items'][0]['url']);
+
+        \App\Facades\Hooks::addFilter('jobic.menus.site.pages', static fn (array $pages): array => array_diff_key($pages, ['home' => true]));
+        $this->assertNull($menus->navigation($menu)['items'][0]['url']);
+    }
+
+    public function test_registered_extension_driver_resolves_a_public_menu_destination(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $registry = app(\App\Support\MenuLinks\MenuLinkRegistry::class);
+        $registry->register(new class implements \App\Contracts\MenuLinkDriver
+        {
+            public function key(): string { return 'acme.help'; }
+            public function label(): string { return 'Help'; }
+            public function form(): \JobMetric\Form\FormBuilder { return new \JobMetric\Form\FormBuilder; }
+            public function rules(): array { return []; }
+            public function resolve(array $data, string $locale): ?string { return 'https://example.com/help'; }
+        });
+        $payload = ['translation' => ['en' => ['name' => 'Help']], 'ordering' => 0, 'status' => 1];
+        $menu = $this->postJson(route('admin.taxonomies.store', 'menu'), $payload)->assertCreated()->json('data.id');
+        $this->postJson(route('admin.taxonomies.store', 'menu_'.$menu), $payload + ['menu_link_driver' => 'acme.help'])->assertCreated();
+        $this->assertSame('https://example.com/help', app(\App\Support\MenuLinks\WebsiteMenus::class)->navigation($menu)['items'][0]['url']);
     }
 
     public function test_menu_item_page_uses_request_locale_and_hierarchical_parent_options(): void

@@ -3,14 +3,14 @@
     "file": "assets/WorkflowToast-4c455428.css",
     "src": "WorkflowToast.css"
   },
-  "_WorkflowToast-fd9daa3a.js": {
+  "_WorkflowToast-756281cf.js": {
     "css": [
       "assets/WorkflowToast-4c455428.css"
     ],
-    "file": "assets/WorkflowToast-fd9daa3a.js",
+    "file": "assets/WorkflowToast-756281cf.js",
     "imports": [
       "_icons-206ed4f5.js",
-      "_selects-027a4dad.js",
+      "_selects-a3c74a0a.js",
       "_toast-bc3a4876.js"
     ]
   },
@@ -96,15 +96,15 @@
       "_form-layout-runtime-df83fa2c.js"
     ]
   },
-  "_history-6d81a5d8.js": {
-    "file": "assets/history-6d81a5d8.js",
-    "imports": [
-      "_shared-0ac8ea8d.js",
-      "_history-9ffb95cb.js"
-    ]
-  },
   "_history-9ffb95cb.js": {
     "file": "assets/history-9ffb95cb.js"
+  },
+  "_history-d54d2be8.js": {
+    "file": "assets/history-d54d2be8.js",
+    "imports": [
+      "_shared-69b5d56b.js",
+      "_history-9ffb95cb.js"
+    ]
   },
   "_icons-206ed4f5.js": {
     "file": "assets/icons-206ed4f5.js"
@@ -118,12 +118,12 @@
       "_jquery-83fec99f.js"
     ]
   },
-  "_layouts-42287657.js": {
+  "_layouts-f4120229.js": {
     "css": [
       "assets/layouts-3ca53adc.css",
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/layouts-42287657.js",
+    "file": "assets/layouts-f4120229.js",
     "imports": [
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js"
@@ -197,8 +197,8 @@
       "_form-layout-runtime-df83fa2c.js"
     ]
   },
-  "_selects-027a4dad.js": {
-    "file": "assets/selects-027a4dad.js",
+  "_selects-a3c74a0a.js": {
+    "file": "assets/selects-a3c74a0a.js",
     "imports": [
       "_page-1cca34fb.js"
     ]
@@ -210,52 +210,52 @@
       "_icons-206ed4f5.js"
     ]
   },
-  "_shared-0ac8ea8d.js": {
+  "_shared-1a924cdc.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
-    ],
-    "file": "assets/shared-0ac8ea8d.js",
-    "imports": [
-      "_page-1cca34fb.js",
-      "_icons-206ed4f5.js"
-    ]
-  },
-  "_shared-4795126d.js": {
-    "css": [
-      "assets/crud-fields-caa40f2b.css"
-    ],
-    "file": "assets/shared-4795126d.js",
-    "imports": [
-      "_page-1cca34fb.js",
-      "_icons-206ed4f5.js"
-    ]
-  },
-  "_shared-5b37caeb.js": {
-    "css": [
-      "assets/crud-fields-caa40f2b.css",
+      "assets/crud-fields-2e63ab03.css",
       "assets/roles-28074802.css"
     ],
-    "file": "assets/shared-5b37caeb.js",
+    "file": "assets/shared-1a924cdc.js",
     "imports": [
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js"
     ]
   },
-  "_shared-7b9dca63.js": {
+  "_shared-69b5d56b.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/shared-7b9dca63.js",
+    "file": "assets/shared-69b5d56b.js",
     "imports": [
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js"
     ]
   },
-  "_shared-d9345a69.js": {
+  "_shared-7c928718.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/shared-d9345a69.js",
+    "file": "assets/shared-7c928718.js",
+    "imports": [
+      "_page-1cca34fb.js",
+      "_icons-206ed4f5.js"
+    ]
+  },
+  "_shared-b14dd971.js": {
+    "css": [
+      "assets/crud-fields-2e63ab03.css"
+    ],
+    "file": "assets/shared-b14dd971.js",
+    "imports": [
+      "_page-1cca34fb.js",
+      "_icons-206ed4f5.js"
+    ]
+  },
+  "_shared-c53d23d8.js": {
+    "css": [
+      "assets/crud-fields-2e63ab03.css"
+    ],
+    "file": "assets/shared-c53d23d8.js",
     "imports": [
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js"
@@ -303,7 +303,7 @@
     "src": "auth-login.css"
   },
   "crud-fields.css": {
-    "file": "assets/crud-fields-caa40f2b.css",
+    "file": "assets/crud-fields-2e63ab03.css",
     "src": "crud-fields.css"
   },
   "dashboard-runtime.css": {
@@ -427,11 +427,11 @@
   },
   "resources/js/extensions/form.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/form-73682bc0.js",
+    "file": "assets/form-26094f6a.js",
     "imports": [
-      "_shared-4795126d.js",
+      "_shared-b14dd971.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
@@ -445,15 +445,15 @@
   "resources/js/extensions/index.js": {
     "css": [
       "assets/extensions-list-fc344404.css",
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/index-12ac829d.js",
+    "file": "assets/index-856e2c44.js",
     "imports": [
-      "_shared-4795126d.js",
+      "_shared-b14dd971.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
-      "_selects-027a4dad.js",
+      "_selects-a3c74a0a.js",
       "_icons-206ed4f5.js"
     ],
     "isEntry": true,
@@ -480,19 +480,19 @@
     "css": [
       "assets/roles-28074802.css",
       "assets/kanban-boards-fa1743e1.css",
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/board-form-9abf44c7.js",
+    "file": "assets/board-form-f6be161d.js",
     "imports": [
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
-      "_selects-027a4dad.js",
-      "_history-6d81a5d8.js",
+      "_selects-a3c74a0a.js",
+      "_history-d54d2be8.js",
       "_unsaved-9162de3a.js",
-      "_shared-d9345a69.js",
+      "_shared-7c928718.js",
       "_icons-206ed4f5.js",
-      "_shared-0ac8ea8d.js",
+      "_shared-69b5d56b.js",
       "_history-9ffb95cb.js"
     ],
     "isEntry": true,
@@ -500,16 +500,16 @@
   },
   "resources/js/kanban/boards.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css",
+      "assets/crud-fields-2e63ab03.css",
       "assets/kanban-boards-fa1743e1.css"
     ],
-    "file": "assets/boards-37523158.js",
+    "file": "assets/boards-795ff101.js",
     "imports": [
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
-      "_selects-027a4dad.js",
-      "_shared-d9345a69.js",
+      "_selects-a3c74a0a.js",
+      "_shared-7c928718.js",
       "_icons-206ed4f5.js"
     ],
     "isEntry": true,
@@ -523,13 +523,13 @@
     "css": [
       "assets/index-b72ab9c4.css"
     ],
-    "file": "assets/index-890e930e.js",
+    "file": "assets/index-c12232e7.js",
     "imports": [
-      "_WorkflowToast-fd9daa3a.js",
+      "_WorkflowToast-756281cf.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
-      "_selects-027a4dad.js",
+      "_selects-a3c74a0a.js",
       "_apexcharts-e66b3859.js",
       "_icons-206ed4f5.js",
       "_jquery-83fec99f.js"
@@ -539,11 +539,11 @@
   },
   "resources/js/languages/form.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/form-a6ff3306.js",
+    "file": "assets/form-859cdadf.js",
     "imports": [
-      "_shared-d9345a69.js",
+      "_shared-7c928718.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
@@ -556,15 +556,15 @@
   },
   "resources/js/languages/index.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/index-4abc5e3b.js",
+    "file": "assets/index-a5bab4ed.js",
     "imports": [
-      "_shared-d9345a69.js",
+      "_shared-7c928718.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
-      "_selects-027a4dad.js",
+      "_selects-a3c74a0a.js",
       "_icons-206ed4f5.js"
     ],
     "isEntry": true,
@@ -572,11 +572,11 @@
   },
   "resources/js/layouts/form.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/form-d27a53a5.js",
+    "file": "assets/form-334aa8c7.js",
     "imports": [
-      "_layouts-42287657.js",
+      "_layouts-f4120229.js",
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js",
       "_settings-7f97dec8.js",
@@ -589,15 +589,15 @@
   "resources/js/layouts/index.js": {
     "css": [
       "assets/extensions-list-fc344404.css",
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/index-f95d00a7.js",
+    "file": "assets/index-94845d8a.js",
     "imports": [
-      "_layouts-42287657.js",
+      "_layouts-f4120229.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
-      "_selects-027a4dad.js",
+      "_selects-a3c74a0a.js",
       "_icons-206ed4f5.js"
     ],
     "isEntry": true,
@@ -691,9 +691,9 @@
   },
   "resources/js/posts/form.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/form-83081c7e.js",
+    "file": "assets/form-e62c062d.js",
     "imports": [
       "resources/js/posts/editor-runtime.js",
       "resources/js/posts/editor-workbench.js",
@@ -701,11 +701,11 @@
       "_unsaved-9162de3a.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
-      "_shared-0ac8ea8d.js",
+      "_shared-69b5d56b.js",
       "_media-manager-ab23c5e6.js",
       "_icons-206ed4f5.js",
-      "_selects-027a4dad.js",
-      "_history-6d81a5d8.js",
+      "_selects-a3c74a0a.js",
+      "_history-d54d2be8.js",
       "_jquery-83fec99f.js",
       "_preload-helper-cf779743.js",
       "_editor-tool-settings-fae2e84f.js",
@@ -717,7 +717,7 @@
   },
   "resources/js/posts/index.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
     "dynamicImports": [
       "resources/js/posts/editor-runtime.js",
@@ -725,13 +725,13 @@
       "resources/js/posts/editor-runtime.js",
       "resources/js/posts/editor-workbench.js"
     ],
-    "file": "assets/index-89417d63.js",
+    "file": "assets/index-2596670b.js",
     "imports": [
       "_preload-helper-cf779743.js",
       "_icons-206ed4f5.js",
       "_page-1cca34fb.js",
       "_toast-bc3a4876.js",
-      "_selects-027a4dad.js",
+      "_selects-a3c74a0a.js",
       "_settings-7f97dec8.js",
       "_media-manager-ab23c5e6.js",
       "_file-manager-24513466.js"
@@ -741,17 +741,17 @@
   },
   "resources/js/roles/form.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css",
+      "assets/crud-fields-2e63ab03.css",
       "assets/roles-28074802.css"
     ],
-    "file": "assets/form-fb08f741.js",
+    "file": "assets/form-00d61017.js",
     "imports": [
-      "_shared-5b37caeb.js",
+      "_shared-1a924cdc.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js",
-      "_selects-027a4dad.js",
+      "_selects-a3c74a0a.js",
       "_history-9ffb95cb.js",
       "_icons-206ed4f5.js"
     ],
@@ -760,16 +760,16 @@
   },
   "resources/js/roles/index.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css",
+      "assets/crud-fields-2e63ab03.css",
       "assets/roles-28074802.css"
     ],
-    "file": "assets/index-c98ea582.js",
+    "file": "assets/index-092bc621.js",
     "imports": [
-      "_shared-5b37caeb.js",
+      "_shared-1a924cdc.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
-      "_selects-027a4dad.js",
+      "_selects-a3c74a0a.js",
       "_icons-206ed4f5.js"
     ],
     "isEntry": true,
@@ -797,16 +797,16 @@
   },
   "resources/js/taxonomies/form.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/form-1a0681d1.js",
+    "file": "assets/form-dd134082.js",
     "imports": [
-      "_shared-0ac8ea8d.js",
+      "_shared-69b5d56b.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js",
-      "_history-6d81a5d8.js",
+      "_history-d54d2be8.js",
       "_media-manager-ab23c5e6.js",
       "_icons-206ed4f5.js",
       "_history-9ffb95cb.js",
@@ -818,15 +818,15 @@
   },
   "resources/js/taxonomies/index.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/index-5046bbaf.js",
+    "file": "assets/index-9d01468e.js",
     "imports": [
-      "_shared-0ac8ea8d.js",
+      "_shared-69b5d56b.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
-      "_selects-027a4dad.js",
+      "_selects-a3c74a0a.js",
       "_icons-206ed4f5.js"
     ],
     "isEntry": true,
@@ -839,11 +839,11 @@
   "resources/js/themes/index.js": {
     "css": [
       "assets/index-89917861.css",
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/index-42ee58bc.js",
+    "file": "assets/index-f5065238.js",
     "imports": [
-      "_shared-4795126d.js",
+      "_shared-b14dd971.js",
       "_settings-7f97dec8.js",
       "_page-1cca34fb.js",
       "_toast-bc3a4876.js",
@@ -854,11 +854,11 @@
   },
   "resources/js/users/form.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/form-d3ec7220.js",
+    "file": "assets/form-07cbef15.js",
     "imports": [
-      "_shared-7b9dca63.js",
+      "_shared-c53d23d8.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
@@ -871,25 +871,25 @@
   },
   "resources/js/users/index.js": {
     "css": [
-      "assets/crud-fields-caa40f2b.css"
+      "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/index-edd50339.js",
+    "file": "assets/index-5864fc78.js",
     "imports": [
-      "_shared-7b9dca63.js",
+      "_shared-c53d23d8.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
-      "_selects-027a4dad.js",
+      "_selects-a3c74a0a.js",
       "_icons-206ed4f5.js"
     ],
     "isEntry": true,
     "src": "resources/js/users/index.js"
   },
   "resources/js/vuero/app.js": {
-    "file": "assets/app-11eabfef.js",
+    "file": "assets/app-d635b265.js",
     "imports": [
       "_jquery-83fec99f.js",
-      "_selects-027a4dad.js",
+      "_selects-a3c74a0a.js",
       "_page-1cca34fb.js"
     ],
     "isEntry": true,
@@ -1848,10 +1848,10 @@
     "css": [
       "assets/index-9def9e4b.css"
     ],
-    "file": "assets/index-6eb2e5d8.js",
+    "file": "assets/index-45089f76.js",
     "imports": [
-      "_WorkflowToast-fd9daa3a.js",
-      "_selects-027a4dad.js",
+      "_WorkflowToast-756281cf.js",
+      "_selects-a3c74a0a.js",
       "_page-1cca34fb.js",
       "_toast-bc3a4876.js",
       "_icons-206ed4f5.js"

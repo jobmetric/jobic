@@ -1,5 +1,35 @@
 # CMS extension contract
 
+## Website menu destinations
+
+`jobic.menus.site.pages` filters the named public pages offered by the “Site pages” driver. It runs before rendering, validation and public URL resolution with only `locale` in context. The value is a map of stable keys to `label` translation keys and named `route` values. Defaults are `home`, `privacy` and `cookies`. Only named GET routes without parameters are accepted. Extension providers are responsible for registering pages intended for public visitors. Filter exceptions follow the normal filter semantics and abort the current operation. Menu metadata stores only the selected key. Removing a page from the registry makes existing menu items non-clickable until the page returns or the item is edited.
+
+```php
+Hooks::addFilter('jobic.menus.site.pages', function (array $pages): array {
+    $pages['acme.help'] = ['label' => 'acme::pages.help', 'route' => 'acme.help'];
+
+    return $pages;
+});
+```
+
+Menu items expose a dedicated destination section backed by taxonomy metadata. Their registered type has SEO disabled because the destination owns indexability and search metadata.
+
+Bulk taxonomy changes run in a single transaction. A failed operation rolls back the selection. The `jobic.taxonomies.saved` and `jobic.taxonomies.deleted` hooks for those operations run after commit.
+
+Use `PostTypeRegistry::register('event')->url('events')->menuLink()` to expose a post type as `post.event`. The editor searches readable records in any non-deleted state. Non-public records display an advisory warning and remain selectable. Public links resolve against the current website locale and live revision, and become non-clickable if the destination cannot be resolved.
+
+Trusted extensions can register a `MenuLinkDriver` through `app(MenuLinkRegistry::class)->register(new AcmeLinkDriver)` in their provider. Use a unique extension-prefixed key and driver-specific, non-secret fields. The driver supplies `key()`, `label()`, `form()`, `rules()`, and `resolve(array $data, string $locale): ?string`. Resolve for anonymous visibility. Only valid HTTP(S) destinations are rendered. Metadata is validated again by the taxonomy service and written within the taxonomy transaction.
+
+Implement `SearchableMenuLinkDriver` to use the shared remote Select2 picker. Its `targetField()` identifies the submitted field. `selectable()`, `selected()`, `search()`, and the driver's validation rules must enforce scope and record permissions independently of rendering.
+
+| Hook | Type | Context and semantics |
+| --- | --- | --- |
+| `jobic.admin.taxonomies.form.main.after` | rendered slot | `type`, nullable `id`. Runs after the authorized main fields; rendering errors fail the read. |
+| `jobic.taxonomies.driver.fields` | value filter | HTML, with `type` and driver key. Runs after taxonomy permission checks. Empty result returns 404; exceptions fail the request. Only trusted server templates may contribute HTML. |
+| `jobic.taxonomies.validation.rules` | value filter | Validation rules, with `type`, nullable driver key, and type builder. Runs before HTTP validation; the service independently validates driver fields before saving. |
+| `jobic.taxonomies.history.snapshot` | value filter | Audit snapshot, with the taxonomy record and type. Runs inside the save transaction. Only allowlisted menu values enter history. |
+| `jobic.taxonomies.persisted` | lifecycle action | `type`, `id`, `operation`, `user_id`, and the persisted taxonomy model. Runs after taxonomy and destination persistence, before commit. A thrown exception rolls back both. Raw request and driver payload are excluded. |
+
 Workflow state `view_roles` is part of the validated definition graph. It limits administration reads of posts currently in that shared state to users with at least one selected system role; an empty list retains the post-type access rule alone. The existing `jobic.posts.workflow.saving` action runs after graph and role validation, before persistence, and may veto by throwing. The existing `jobic.posts.workflow.saved` notification runs after commit with isolated listener failures. Their context remains limited to type, operation, and user ID; graph data and role assignments are not sent to hooks.
 
 ## Editor media selection

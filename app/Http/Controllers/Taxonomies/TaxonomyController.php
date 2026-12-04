@@ -110,6 +110,22 @@ class TaxonomyController extends Controller
     }
 
     /**
+     * Return an authorized, bounded page of content destinations.
+     *
+     * @param \App\Http\Requests\Taxonomies\MenuTargetsRequest $request
+     * @param string $type
+     * @param string $driver
+     *
+     * @return JsonResponse
+     */
+    public function driverTargets(\App\Http\Requests\Taxonomies\MenuTargetsRequest $request, string $type, string $driver): JsonResponse
+    {
+        $result = $this->taxonomies->menuTargets($type, $driver, $request->validated());
+
+        return response()->json($result, $result->status);
+    }
+
+    /**
      * Render the form page for editing an existing taxonomy record.
      *
      * @param string $type
@@ -258,6 +274,16 @@ class TaxonomyController extends Controller
         $result = $this->taxonomies->save($type, $request->validated());
         if ($result->ok) {
             $result->data['edit_url'] = route('admin.taxonomies.edit', [$type, $result->data['id']]);
+            if (preg_match('/^menu_\d+$/', $type)) {
+                $parameters = [$type, $result->data['id']];
+                $result->data['update_url'] = route('admin.taxonomies.update', $parameters);
+                if ($result->data['version']) {
+                    $lease = $this->editLocks->acquireDocument($type, $result->data['id'], $request->user());
+                    $result->data['edit_lock'] = $lease['acquired'] ? ($lease['lock']['token'] ?? null) : null;
+                    $result->data['edit_lock_renew_url'] = route('admin.taxonomies.edit-lock.renew', $parameters);
+                    $result->data['edit_lock_release_url'] = route('admin.taxonomies.edit-lock.release', $parameters);
+                }
+            }
         }
 
         return response()->json($result, $result->status);

@@ -10,23 +10,55 @@ use JobMetric\Form\FormBuilder;
 /** Render a label-only menu item without a destination. */
 final class NoneLinkDriver implements MenuLinkDriver
 {
+    /**
+     * Identify the destination by its persistent key.
+     *
+     * @return string
+     */
     public function key(): string
     {
         return 'none';
     }
 
+    /**
+     * Return the translated destination label.
+     *
+     * @return string
+     */
     public function label(): string
     {
         return __('taxonomies.link_driver_none');
     }
 
+    /**
+     * Describe the destination configuration fields.
+     *
+     * @return FormBuilder
+     */
     public function form(): FormBuilder
     {
         return new FormBuilder;
     }
 
+    /**
+     * Validate the fields owned by this destination.
+     *
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [];
+    }
+    /**
+     * Resolve the configured destination for a public menu.
+     *
+     * @param array<string, mixed> $data
+     * @param string $locale
+     *
+     * @return string|null
+     */
+    public function resolve(array $data, string $locale): ?string
+    {
+        return null;
     }
 }

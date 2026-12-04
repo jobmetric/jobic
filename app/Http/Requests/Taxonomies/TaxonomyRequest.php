@@ -143,7 +143,7 @@ class TaxonomyRequest extends FormRequest
 
         return Hooks::filter('jobic.taxonomies.validation.rules', $rules, [
             'type'    => $type,
-            'request' => $this,
+            'driver'  => is_string($this->input('menu_link_driver')) ? $this->input('menu_link_driver') : null,
             'builder' => $builder,
         ]);
     }

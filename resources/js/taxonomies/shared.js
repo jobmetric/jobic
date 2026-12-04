@@ -3,6 +3,17 @@ import { iconMarkup } from '../common/icons';
 import '../../css/crud.css';
 import '../../css/crud-fields.css';
 export const copy = () => pageData().taxonomies;
+export function failureMessage(error, fallback) {
+    const wording = copy();
+    const known = { 401: "session_expired", 403: "request_denied", 404: "record_missing", 419: "session_expired" };
+    if (known[error.status]) return wording[known[error.status]];
+    if (error.status === 422) {
+        const validation = Object.values(error.errors || {}).flat().find(Boolean);
+        if (validation) return validation;
+    }
+    if ([409, 422, 423, 429].includes(error.status) && error.message) return error.message;
+    return wording[fallback] || wording.failed;
+}
 export function escape(value) { const span = document.createElement('span'); span.textContent = String(value ?? ''); return span.innerHTML; }
 export function icon(name) { return iconMarkup(name, 18); }
 function button(key, type = 'button') { const node = document.createElement('button'); node.type = type; node.dataset.crudAction = key; if(key==='delete'&&type==='button')node.hidden=true; node.textContent = copy()[key] ?? key; if (type === 'submit') { node.name = 'intent'; node.value = key; } return node; }

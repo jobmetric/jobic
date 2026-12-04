@@ -13,6 +13,8 @@ JobMetric packages are developed in sibling repositories under `../maral/package
 
 ## Compatibility releases used by Jobic
 
+Post 1.5.0 adds the opt-in `menuLink()` chain and its URL-aware `hasMenuLink()` accessor. Jobic owns destination permissions, the picker, and public resolution. The release is installed as a stable Composer dependency and requires no schema change.
+
 Taxonomy presentation must work against the stable version in `composer.lock`, not only the sibling development checkout. Optional `custom-fields` and `seo` settings are read through the published builder `get()` options API, defaulting to an empty field map and disabled SEO. Do not call unreleased convenience methods from views, request validation or persistence. `TaxonomiesTest` covers menu-item create/edit/update/history/list/delete in both interface locales and optional field/SEO rendering against the installed package without a source override.
 
 | Package | Source | Minimum version | Fix |

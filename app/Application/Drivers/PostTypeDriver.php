@@ -91,6 +91,7 @@ final class PostTypeDriver implements ApplicationDriver
             ->optimisticLocking()
             ->help()
             ->url('blog')
+            ->menuLink()
             ->comments();
 
         $slideForm = (new FormBuilder)->tab(function (TabBuilder $tab): void {
@@ -161,6 +162,7 @@ final class PostTypeDriver implements ApplicationDriver
             ->optimisticLocking()
             ->help()
             ->url('')
+            ->menuLink()
             ->filters(['status']);
 
     }

@@ -122,6 +122,7 @@ Route::middleware([
     Route::prefix('taxonomies/{type}')->name('taxonomies.')->controller(TaxonomyController::class)->group(function (): void {
         Route::get('/', 'index')->middleware(EnsureTaxonomyPermission::class)->name('index');
         Route::get('drivers/{driver}/fields', 'driverFields')->middleware(EnsureTaxonomyPermission::class)->name('driver-fields');
+        Route::get('drivers/{driver}/targets', 'driverTargets')->middleware(EnsureTaxonomyPermission::class)->name('driver-targets');
         Route::get('data', 'data')->middleware(EnsureTaxonomyPermission::class)->name('data');
         Route::get('create', 'create')->middleware(EnsureTaxonomyPermission::class)->name('create');
         Route::post('/', 'store')->middleware([EnsureTaxonomyPermission::class, 'throttle:30,1'])->name('store');

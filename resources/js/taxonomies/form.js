@@ -1,4 +1,4 @@
-import { toolbar, copy, showDialog } from "./shared";
+import { toolbar, copy, showDialog, failureMessage } from "./shared";
 import { loadingButton, pageData } from "../common/page";
 import { sendSettings } from "../admin/settings";
 import { announce } from "../common/toast";
@@ -41,8 +41,7 @@ const guard = guardUnsaved(form, () =>
         confirm: copy().leave,
     }),
 );
-const editLockToken = form.elements.namedItem("_edit_lock");
-if (editLockToken) {
+function bindEditLock(editLockToken) {
     let lost = false;
     const lockPayload = () => {
         const data = new FormData();
@@ -72,25 +71,54 @@ if (editLockToken) {
         navigator.sendBeacon(form.dataset.editLockReleaseUrl, data);
     }, { once: true });
 }
+const editLockToken = form.elements.namedItem("_edit_lock");
+if (editLockToken) bindEditLock(editLockToken);
 const historyPanel = bindHistory(form);
 bindMediaManager(form);
 const linkBox = form.querySelector('[data-menu-link]');
 if (linkBox) {
+    let generation = 0;
+    const driver = linkBox.querySelector('[data-menu-link-driver]');
+    let renderedDriver = driver.value;
+    let fieldsPending = false;
+    form.addEventListener("submit", (event) => {
+        if (!fieldsPending) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    });
     linkBox.querySelector('[data-menu-link-driver]').addEventListener('change', async (event) => {
+        const selected = event.target.value;
+        if (!fieldsPending && selected === renderedDriver) return;
+        const request = ++generation;
+        fieldsPending = true;
         const fields = linkBox.querySelector('[data-menu-link-fields]');
         const loading = linkBox.querySelector('[data-menu-link-loading]');
         loading.hidden = false;
+        fields.setAttribute('aria-busy', 'true');
         fields.setAttribute('inert', '');
         try {
             const url = linkBox.dataset.fieldsUrl.replace('__DRIVER__', encodeURIComponent(event.target.value));
             const response = await fetch(url, {headers: {Accept: 'text/html'}});
-            if (!response.ok) throw new Error();
-            fields.innerHTML = await response.text();
-        } catch {
-            announce(copy().failed, true);
+            if (!response.ok) throw Object.assign(new Error(), { status: response.status });
+            const html = await response.text();
+            if (request !== generation) return;
+            fields.querySelectorAll("select.select2-hidden-accessible").forEach((select) => {
+                window.jQuery(select).off(".cms").select2("destroy");
+            });
+            fields.innerHTML = html;
+            renderedDriver = selected;
+        } catch (error) {
+            if (request !== generation) return;
+            driver.value = renderedDriver;
+            window.jQuery?.(driver).trigger("change.select2");
+            announce(failureMessage(error, "link_fields_failed"), true);
         } finally {
-            loading.hidden = true;
-            fields.removeAttribute('inert');
+            if (request === generation) {
+                fieldsPending = false;
+                loading.hidden = true;
+                fields.removeAttribute('aria-busy');
+                fields.removeAttribute('inert');
+            }
         }
     });
 }
@@ -117,6 +145,26 @@ form.addEventListener("submit", async (event) => {
     form.setAttribute("aria-busy", "true");
     try {
         const result = await sendSettings(form.action, new FormData(form));
+        if (result.data.update_url) {
+            form.action = result.data.update_url;
+            const setHidden = (name, value) => {
+                let input = form.elements.namedItem(name);
+                if (!input) {
+                    input = Object.assign(document.createElement("input"), { type: "hidden", name });
+                    form.append(input);
+                }
+                input.value = value;
+                return input;
+            };
+            setHidden("_method", "PUT");
+            if (result.data.edit_lock) {
+                form.dataset.editLockRenewUrl = result.data.edit_lock_renew_url;
+                form.dataset.editLockReleaseUrl = result.data.edit_lock_release_url;
+                bindEditLock(setHidden("_edit_lock", result.data.edit_lock));
+            }
+            if (result.data.version) setHidden("_version", result.data.version);
+            if (intent === "save") window.history.replaceState(null, "", result.data.edit_url);
+        }
         const version = form.elements.namedItem("_version");
         if (version && result.data.version) version.value = result.data.version;
         guard.saved(snapshot);
@@ -157,9 +205,7 @@ form.addEventListener("submit", async (event) => {
             if (tab) activateSeoTab(tab);
         }
         invalidField?.focus();
-        if (error.status !== 422 || displayedErrors === 0) {
-            announce(error.status ? error.message : copy().failed, true);
-        }
+        announce(displayedErrors ? copy().invalid_fields : failureMessage(error, "save_failed"), true);
     } finally {
         restores.forEach((restore) => restore());
         form.querySelector(".crud-split-save")?.removeAttribute("inert");

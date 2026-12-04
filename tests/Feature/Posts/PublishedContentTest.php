@@ -31,6 +31,17 @@ class PublishedContentTest extends TestCase
             ->assertOk()->assertJsonPath('data.content.title', 'Public story')
             ->assertJsonPath('data.content.content.blocks.0.data.text', 'Public body');
         $this->assertNull($post->getTranslation('content', 'en'));
+
+        $driver = app(\App\Support\MenuLinks\MenuLinkRegistry::class)->get('post.post');
+        $destination = $driver->resolve(['menu_link_post_id' => $post->id], 'en');
+        $this->assertStringEndsWith('/blog/public-story', $destination);
+        $this->withSession(['site_locale' => 'en'])->get($destination)
+            ->assertOk()->assertSee('Public story')->assertSee('Public body');
+
+        $post->password = 'secret';
+        $post->save();
+        $this->assertNull($driver->resolve(['menu_link_post_id' => $post->id], 'en'));
+        $this->get($destination)->assertNotFound();
     }
 
     public function test_public_api_returns_only_the_live_revision_for_the_requested_language(): void

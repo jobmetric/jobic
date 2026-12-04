@@ -1,4 +1,4 @@
-import { toolbar, copy, escape, icon, showDialog } from "./shared";
+import { toolbar, copy, escape, icon, showDialog, failureMessage } from "./shared";
 import { pageData } from "../common/page";
 import { sendSettings } from "../admin/settings";
 import { announce } from "../common/toast";
@@ -175,7 +175,7 @@ const table = $("#taxonomy-table").DataTable({
                 recordsTotal: 0,
                 recordsFiltered: 0,
             });
-            announce(copy().failed, true);
+            announce(copy().list_failed, true);
         }
     },
     drawCallback() {
@@ -243,7 +243,7 @@ document.querySelector("#taxonomy-table").addEventListener("click", async (event
         announce(result.message);
         table.ajax.reload(null, false);
     } catch (error) {
-        announce(error.message || copy().failed, true);
+        announce(failureMessage(error, "unlock_failed"), true);
     }
 });
 selectAll.onchange = (e) =>
@@ -283,7 +283,7 @@ async function mutate(ids, operation) {
         announce(result.message);
         table.ajax.reload();
     } catch (error) {
-        announce(error.message || copy().failed, true);
+        announce(failureMessage(error, `${operation}_failed`), true);
     }
 }
 document.querySelector("[data-crud-toolbar]").onclick = (e) => {
@@ -387,7 +387,7 @@ translationForm.addEventListener("submit", async (event) => {
             );
             if (node) node.textContent = [].concat(messages).join(" ");
         });
-        announce(error.message || copy().failed, true);
+        announce(failureMessage(error, "translation_failed"), true);
     } finally {
         submit.disabled = false;
         submit.innerHTML = restore;

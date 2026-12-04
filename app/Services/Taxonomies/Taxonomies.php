@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Services\Taxonomies;
 
 use App\Facades\Hooks;
+use App\MenuLinks\PostLinkDriver;
+use App\Support\MenuLinks\MenuLinkRegistry;
+use App\Contracts\SearchableMenuLinkDriver;
 use App\Http\Requests\Taxonomies\HistoryRequest;
 use App\Services\History\RecordHistory;
 use App\Support\LocaleCatalog;
@@ -20,17 +23,40 @@ use JobMetric\Media\Enums\MediaTypeEnum;
 use JobMetric\Media\Models\Media;
 use JobMetric\Metadata\Models\Meta;
 use JobMetric\PackageCore\Output\Response;
+use JobMetric\Taxonomy\Exceptions\TaxonomyUsedException;
 use JobMetric\Taxonomy\Facades\Taxonomy;
 use JobMetric\Taxonomy\Facades\TaxonomyTypeRegistry;
 use JobMetric\Taxonomy\Http\Requests\StoreTaxonomyRequest;
 use JobMetric\Taxonomy\Http\Requests\UpdateTaxonomyRequest;
 use JobMetric\Taxonomy\Models\Taxonomy as TaxonomyModel;
+use JobMetric\Taxonomy\Models\TaxonomyPath;
+use JobMetric\Taxonomy\Models\TaxonomyRelation;
 use JobMetric\Translation\Models\Translation;
 use Throwable;
 
 /** Provide one shared application service for every registered taxonomy type. */
 class Taxonomies
 {
+    /**
+     * Search a content destination driver within the actor's visible records.
+     *
+     * @param string $type
+     * @param string $key
+     * @param array{q?: string|null, page?: int|string} $data
+     *
+     * @return Response
+     */
+    public function menuTargets(string $type, string $key, array $data): Response
+    {
+        $registry = app(MenuLinkRegistry::class);
+        abort_unless(preg_match('/^menu_\d+$/', $type) && $registry->has($key), 404);
+        $driver = $registry->get($key);
+        abort_unless($driver instanceof SearchableMenuLinkDriver, 404);
+        abort_unless($driver->selectable(), 403);
+
+        return Response::make(true, data: $driver->search($data['q'] ?? null, (int) ($data['page'] ?? 1)));
+    }
+
     /**
      * Build a bounded taxonomy table with sibling-local hierarchical name ordering.
      *
@@ -477,6 +503,19 @@ class Taxonomies
                 ->rules())
                 ->validate();
 
+            $menuLinkData = null;
+            if (preg_match('/^menu_\d+$/', $type) && array_key_exists('menu_link_driver', $data)) {
+                $registry = app(MenuLinkRegistry::class);
+                Validator::make($data, [
+                    'menu_link_driver' => ['required', 'string', \Illuminate\Validation\Rule::in(array_keys($registry->all()))],
+                ])->validate();
+                $driver = $registry->get($data['menu_link_driver']);
+                abort_if($driver instanceof SearchableMenuLinkDriver && ! $driver->selectable(), 403);
+                $menuLinkData = Validator::make($data, $driver->rules())->validate();
+                if ($driver instanceof PostLinkDriver) {
+                    $menuLinkData['menu_link_post_id'] = (int) $menuLinkData['menu_link_post_id'];
+                }
+            }
             $before = $current ? $this->historySnapshot($current) : [];
 
             Hooks::lifecycle('jobic.taxonomies.saving', $context);
@@ -529,11 +568,17 @@ class Taxonomies
                     ]);
             }
 
+            if ($menuLinkData !== null) {
+                $saved->storeMetadataBatch([
+                    'menu_link_driver' => $data['menu_link_driver'],
+                    'menu_link_data' => $menuLinkData,
+                ]);
+            }
+
             Hooks::lifecycle('jobic.taxonomies.persisted', [
                 ...$context,
                 'id'     => $savedId,
                 'record' => $saved,
-                'data'   => $data,
             ]);
             app(RecordHistory::class)->record('taxonomies:' . $type, $savedId, $context['user_id'], $context['operation'], $before, $this->historySnapshot($saved));
 
@@ -547,9 +592,9 @@ class Taxonomies
         $savedRecord = $this->record($type, $savedId);
         $version = TaxonomyTypeRegistry::getOption($type, 'optimistic-locking', false) ? RecordVersion::token($savedRecord, 'taxonomies:' . $type) : null;
 
-        Hooks::notify('jobic.taxonomies.saved', array_replace($context, ['id' => $savedId]));
+        DB::afterCommit(static fn () => Hooks::notify('jobic.taxonomies.saved', array_replace($context, ['id' => $savedId])));
 
-        return Response::make(true, __('taxonomies.saved'), [
+        return Response::make(true, __($id ? 'taxonomies.updated' : 'taxonomies.created'), [
             'id'      => $savedId,
             'version' => $version,
         ], $id ? 200 : 201);
@@ -576,19 +621,40 @@ class Taxonomies
             'user_id'   => (int) auth()->id(),
         ];
 
-        DB::transaction(function () use ($record, $type, $before, $context): void {
-            Hooks::lifecycle('jobic.taxonomies.deleting', $context);
-            Hooks::lifecycle('jobic.taxonomies.deleting-record', [
-                ...$context,
-                'record' => $record,
-            ]);
-            Taxonomy::delete($record->id);
+        try {
+            DB::transaction(function () use ($record, $type, $before, $context): void {
+                $linked = TaxonomyRelation::query()->where(function ($query) use ($record, $type): void {
+                    $query->where('taxonomy_id', $record->id);
+                    if (TaxonomyTypeRegistry::for($type)->hasHierarchical()) {
+                        $query->orWhereIn('taxonomy_id', TaxonomyPath::query()->select('taxonomy_id')
+                            ->where('type', $type)->where('path_id', $record->id));
+                    }
+                    if ($type === 'menu') {
+                        $query->orWhereIn('taxonomy_id', TaxonomyModel::query()->select('id')
+                            ->where('type', 'menu_'.$record->id));
+                    }
+                })->exists();
+                if ($linked) {
+                    throw new TaxonomyUsedException(TaxonomyPresentation::name($record));
+                }
 
-            app(RecordHistory::class)->record('taxonomies:' . $type, $record->id, $context['user_id'], 'delete', $before, []);
+                Hooks::lifecycle('jobic.taxonomies.deleting', $context);
+                Hooks::lifecycle('jobic.taxonomies.deleting-record', [
+                    ...$context,
+                    'record' => $record,
+                ]);
+                Taxonomy::delete($record->id);
+
+                app(RecordHistory::class)->record('taxonomies:' . $type, $record->id, $context['user_id'], 'delete', $before, []);
+            });
+        } catch (TaxonomyUsedException) {
+            return Response::make(false, __('taxonomies.used'), null, 409);
+        }
+
+        DB::afterCommit(static function () use ($context, $type, $id): void {
+            Hooks::notify('jobic.taxonomies.deleted', $context);
+            app(TaxonomyEditLocks::class)->forceRelease($type, $id);
         });
-
-        Hooks::notify('jobic.taxonomies.deleted', $context);
-        app(TaxonomyEditLocks::class)->forceRelease($type, $id);
 
         return Response::make(true, __('taxonomies.deleted'));
     }
@@ -604,9 +670,29 @@ class Taxonomies
      */
     public function bulk(string $type, array $data): Response
     {
+        try {
+            return DB::transaction(fn (): Response => $this->applyBulk($type, $data));
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $exception) {
+            $response = $exception->getResponse();
+
+            return Response::make(false, (string) $response->getContent(), null, $response->getStatusCode());
+        }
+    }
+
+    /**
+     * Run the selected operation and abort the transaction on the first failure.
+     *
+     * @param string $type
+     * @param array<string, mixed> $data
+     *
+     * @return Response
+     * @throws Throwable
+     */
+    private function applyBulk(string $type, array $data): Response
+    {
         foreach ($data['ids'] as $id) {
             if ($data['operation'] === 'delete') {
-                $this->delete($type, (int) $id);
+                $result = $this->delete($type, (int) $id);
             } else {
                 $record = $this->record($type, (int) $id);
                 $input = [
@@ -622,10 +708,10 @@ class Taxonomies
                     $hadLock = $editLocks->inspect($type, (int) $record->id) !== null;
                     $lease = $editLocks->acquire($type, (int) $record->id, auth()->user());
                     if (! $lease['acquired']) {
-                        return Response::make(false, __('taxonomies.edit_locked', [
+                        throw new \Illuminate\Http\Exceptions\HttpResponseException(response(__('taxonomies.edit_locked', [
                             'user' => $lease['lock']['user_name'] ?? __('taxonomies.unknown_editor'),
                             'time' => LocalizedDate::format($lease['lock']['locked_at'] ?? null),
-                        ]), null, 423);
+                        ]), 423));
                     }
                     $input['_edit_lock'] = $lease['lock']['token'];
                     $temporaryLock = ! $hadLock;
@@ -638,13 +724,20 @@ class Taxonomies
                         app(TaxonomyEditLocks::class)->release($type, (int) $record->id, (int) auth()->id(), $input['_edit_lock']);
                     }
                 }
-                if (! $result->ok) {
-                    return $result;
-                }
+            }
+            if (! $result->ok) {
+                throw new \Illuminate\Http\Exceptions\HttpResponseException(response($result->message, $result->status));
             }
         }
 
-        return Response::make(true, __('taxonomies.saved'));
+        $count = count($data['ids']);
+        $key = match ($data['operation']) {
+            'delete' => 'deleted_count',
+            'activate' => 'activated_count',
+            'deactivate' => 'deactivated_count',
+        };
+
+        return Response::make(true, trans_choice('taxonomies.'.$key, $count));
     }
 
     /**

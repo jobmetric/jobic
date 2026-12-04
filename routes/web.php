@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', \App\Http\Controllers\Site\HomeController::class)->name('home');
+Route::get('content/{type}/{post}/{path}', \App\Http\Controllers\Site\ContentController::class)
+    ->whereNumber('post')->where('path', '.+')->name('site.content');
 Route::post('site/language', [\App\Http\Controllers\Site\HomeController::class, 'language'])
     ->middleware('throttle:30,1')->name('site.language');
 

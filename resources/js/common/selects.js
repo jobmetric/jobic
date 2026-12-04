@@ -14,7 +14,18 @@ export function enhanceSelects(root = document) {
         const dialog = select.closest("dialog");
         const emptyOption = select.querySelector("option[data-select-placeholder]");
         const placeholder = pageData().selects?.placeholder;
+        const targets = select.dataset.menuTargets;
         const renderOption = (item) => {
+            const state = item.state || item.element?.dataset.state;
+            if (targets && state) {
+                const label = document.createElement("span");
+                label.className = state === "available" ? "tag is-success is-light" : "tag is-warning is-light";
+                const icon = document.createElement("span");
+                icon.setAttribute("aria-hidden", "true");
+                icon.textContent = state === "available" ? "✓ " : "⚠ ";
+                label.append(icon, document.createTextNode(item.text));
+                return $(label);
+            }
             const flag = item.element?.dataset.flagUrl;
             const rolePath = item.element?.dataset.rolePath;
             if (rolePath) {
@@ -73,6 +84,16 @@ export function enhanceSelects(root = document) {
             dir: document.documentElement.dir,
             dropdownParent: dialog ? $(dialog) : $(document.body),
             minimumResultsForSearch: select.options.length - Boolean(emptyOption) < 8 ? Infinity : 0,
+            ...(targets ? {
+                minimumResultsForSearch: 0,
+                ajax: {
+                    url: targets,
+                    dataType: "json",
+                    delay: 250,
+                    data: (params) => ({ q: params.term, page: params.page || 1 }),
+                    processResults: (response) => response.data,
+                },
+            } : {}),
             language: {
                 noResults: () => pageData().selects?.no_results || "",
                 searching: () => pageData().selects?.searching || "",
@@ -86,7 +107,15 @@ export function enhanceSelects(root = document) {
                 $(select).select2("open");
             });
         }
-        $(select).on("select2:select.cms select2:unselect.cms", () => {
+        $(select).on("select2:select.cms select2:unselect.cms", (event) => {
+            if (targets) {
+                const warning = select.closest("[data-menu-link-fields]")?.querySelector("[data-menu-target-warning]");
+                if (warning) {
+                    const message = event.params?.data?.warning || "";
+                    warning.querySelector("[data-menu-target-warning-text]").textContent = message;
+                    warning.hidden = !message;
+                }
+            }
             select.dispatchEvent(new Event("change", { bubbles: true }));
         });
     });

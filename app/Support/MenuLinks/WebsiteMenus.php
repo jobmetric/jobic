@@ -77,9 +77,11 @@ final class WebsiteMenus
 
         return $children->get($parent, collect())->map(function (Taxonomy $item) use ($children, $nextLevel): array {
             $metadata = $item->metas->pluck('value', 'key');
-            $driver = $metadata->get('menu_link_driver');
-            $url = $driver === 'external'
-                ? (json_decode((string) $metadata->get('menu_link_data'), true)['menu_link_url'] ?? null)
+            $driver = (string) $metadata->get('menu_link_driver');
+            $data = json_decode((string) $metadata->get('menu_link_data'), true);
+            $registry = app(MenuLinkRegistry::class);
+            $url = $registry->has($driver) && is_array($data)
+                ? $registry->get($driver)->resolve($data, app()->getLocale())
                 : null;
 
             return [

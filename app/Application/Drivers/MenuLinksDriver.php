@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Application\Drivers;
 
 use App\Contracts\ApplicationDriver;
+use App\Contracts\SearchableMenuLinkDriver;
+use App\MenuLinks\SitePageLinkDriver;
 use App\Facades\Hooks;
 use App\MenuLinks\ExternalUrlLinkDriver;
 use App\MenuLinks\NoneLinkDriver;
@@ -17,18 +19,33 @@ use JobMetric\Taxonomy\Models\Taxonomy;
 /** Register built-in menu destinations and inject their form through a taxonomy hook. */
 final class MenuLinksDriver implements ApplicationDriver
 {
+    /**
+     * Register the destination or bind its shared registry.
+     *
+     * @param Application $app
+     *
+     * @return void
+     */
     public function register(Application $app): void
     {
         $app->singleton(MenuLinkRegistry::class);
     }
 
+    /**
+     * Connect menu destinations to the taxonomy form.
+     *
+     * @param Application $app
+     *
+     * @return void
+     */
     public function boot(Application $app): void
     {
         $registry = $app->make(MenuLinkRegistry::class);
 
         $registry->register(new NoneLinkDriver)
             ->register(new ExternalUrlLinkDriver)
-            ->register(new SeparatorLinkDriver);
+              ->register(new SeparatorLinkDriver)
+              ->register(new SitePageLinkDriver);
 
         Hooks::addFilter('jobic.taxonomies.validation.rules', function (array $rules, array $context) use ($registry): array {
             $type = (string) ($context['type'] ?? '');
@@ -37,8 +54,7 @@ final class MenuLinksDriver implements ApplicationDriver
                 return $rules;
             }
 
-            $request = $context['request'] ?? null;
-            $driverKey = (string) ($request?->input('menu_link_driver', 'none') ?? 'none');
+            $driverKey = $context['driver'] ?? 'none';
             $rules['menu_link_driver'] = [
                 'sometimes',
                 'string',
@@ -46,8 +62,7 @@ final class MenuLinksDriver implements ApplicationDriver
             ];
 
             if ($registry->has($driverKey)) {
-                $rules = array_replace($rules, $registry->get($driverKey)
-                    ->rules());
+                  $rules += $registry->get($driverKey)->rules();
             }
 
             return $rules;
@@ -71,9 +86,12 @@ final class MenuLinksDriver implements ApplicationDriver
                 ->where('key', 'menu_link_data')
                 ->first();
 
+            $data = $linkData?->is_json ? json_decode((string) $linkData->value, true) : [];
             $state['link'] = $driver ? [
                 'driver' => $driver,
-                'data'   => $linkData?->is_json ? json_decode((string) $linkData->value, true) : [],
+                  'data'   => in_array($driver, ['external', 'site-page'], true) || str_starts_with($driver, 'post.')
+                      ? array_intersect_key((array) $data, array_flip(['menu_link_url', 'menu_link_post_id', 'menu_link_site_page']))
+                      : [],
             ] : null;
 
             return $state;
@@ -88,41 +106,17 @@ final class MenuLinksDriver implements ApplicationDriver
             if (! $registry->has($driver)) {
                 return $html;
             }
+            $definition = $registry->get($driver);
+            abort_if($definition instanceof SearchableMenuLinkDriver && ! $definition->selectable(), 403);
 
             return view('taxonomies.partials.menu-link-fields', [
+                'type' => $context['type'],
                 'registry' => $registry,
                 'driver'   => $driver,
                 'values'   => [],
             ])->render();
         });
 
-        Hooks::addAction('jobic.taxonomies.persisted', function (array $context) use ($registry): void {
-            $type = (string) ($context['type'] ?? '');
-            $data = (array) ($context['data'] ?? []);
-            $record = $context['record'] ?? null;
-
-            if (preg_match('/^menu_\d+$/', $type) !== 1 || ! $record instanceof Taxonomy || ! array_key_exists('menu_link_driver', $data)) {
-                return;
-            }
-
-            $driverKey = (string) $data['menu_link_driver'];
-            $driver = $registry->get($driverKey);
-            $linkData = collect(array_keys($driver->rules()))
-                ->mapWithKeys(fn (string $key): array => [$key => $data[$key] ?? null])
-                ->all();
-
-            $record->metas()
-                ->updateOrCreate(['key' => 'menu_link_driver'], [
-                    'value'   => $driverKey,
-                    'is_json' => false,
-                ]);
-
-            $record->metas()
-                ->updateOrCreate(['key' => 'menu_link_data'], [
-                    'value'   => json_encode($linkData, JSON_UNESCAPED_UNICODE),
-                    'is_json' => true,
-                ]);
-        });
 
         Hooks::addAction('jobic.admin.taxonomies.form.main.after', function (array $context) use ($registry): string {
             if (preg_match('/^menu_\d+$/', (string) ($context['type'] ?? '')) !== 1) {
@@ -140,7 +134,8 @@ final class MenuLinksDriver implements ApplicationDriver
                 ->where('key', 'menu_link_data')
                 ->first();
 
-            $values = $raw ? ($raw->is_json ? json_decode((string) $raw->value, true) : []) : [];
+            $values = $raw?->is_json ? json_decode((string) $raw->value, true) : [];
+            $values = is_array($values) ? $values : [];
 
             return view('taxonomies.partials.menu-link', compact('registry', 'driver', 'values') + $context)->render();
         });

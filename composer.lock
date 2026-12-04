@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "405638891d6754a51a1351bd12e2b141",
+    "content-hash": "64e04d990b33bc07d66abf12332ed01b",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -2392,16 +2392,16 @@
         },
         {
             "name": "jobmetric/laravel-post",
-            "version": "v1.4.2",
+            "version": "v1.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/jobmetric/laravel-post.git",
-                "reference": "c1e45e72a645861063f0ba3ecd674574b716a29d"
+                "reference": "af05856dfa3101830e5fa8dbaa444c36bd8dd493"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/jobmetric/laravel-post/zipball/c1e45e72a645861063f0ba3ecd674574b716a29d",
-                "reference": "c1e45e72a645861063f0ba3ecd674574b716a29d",
+                "url": "https://api.github.com/repos/jobmetric/laravel-post/zipball/af05856dfa3101830e5fa8dbaa444c36bd8dd493",
+                "reference": "af05856dfa3101830e5fa8dbaa444c36bd8dd493",
                 "shasum": ""
             },
             "require": {
@@ -2464,7 +2464,7 @@
                 "issues": "https://github.com/jobmetric/laravel-post/issues",
                 "source": "https://github.com/jobmetric/laravel-post"
             },
-            "time": "2026-11-26T09:28:33+00:00"
+            "time": "2026-12-04T19:07:34+00:00"
         },
         {
             "name": "jobmetric/laravel-setting",

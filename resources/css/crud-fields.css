@@ -441,14 +441,31 @@ html[dir="rtl"] .crud-title-back:hover {
     position: relative;
     margin-block-start: 22px;
 }
-.crud-menu-link > .form-field {
-    width: 100%;
+.crud-menu-link-panel {
+    position: relative;
+    min-block-size: 84px;
+    margin-block-start: 16px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--border);
+}
+.crud-menu-link-fields {
+    display: grid;
+    gap: 12px;
+}
+.crud-menu-link-panel .crud-loading {
+    flex-direction: row;
+    gap: 10px;
+    border-radius: 10px;
+}
+.crud-menu-link-panel .crud-spinner {
+    inline-size: 20px;
+    block-size: 20px;
 }
 .crud-menu-link-fields .crud-form-fields {
     grid-template-columns: 1fr;
     padding: 0;
     border: 0;
-    margin-block-start: 18px;
+    margin: 0;
 }
 .crud-menu-link-field {
     display: flex;
@@ -468,8 +485,32 @@ html[dir="rtl"] .crud-title-back:hover {
 .crud-menu-link-field textarea {
     width: 100%;
 }
-.crud-menu-link-empty {
-    margin-block: 18px 0;
+.crud-menu-link-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+}
+.crud-menu-link-note .ui-icon {
+    flex: 0 0 18px;
+    color: var(--primary);
+}
+.crud-menu-link-note[data-menu-target-warning] {
+    background: color-mix(in srgb, #d99a20 12%, var(--surface));
+    border-color: color-mix(in srgb, #d99a20 45%, var(--border));
+}
+.crud-menu-link-note[hidden] {
+    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .crud-menu-link-panel .crud-spinner {
+        animation: none;
+    }
 }
 .crud-taxonomy-dates > div {
     display: flex;
