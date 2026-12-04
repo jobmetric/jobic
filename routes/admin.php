@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Extensions\ExtensionController;
 use App\Http\Controllers\Languages\LanguageController;
 use App\Http\Controllers\Layouts\LayoutController;
 use App\Http\Controllers\Media\MediaManagerController;
+use App\Http\Controllers\Posts\ContentBoardController;
+use App\Http\Controllers\Posts\KanbanController;
 use App\Http\Controllers\Posts\PostController;
 use App\Http\Controllers\Posts\PostLifecycleController;
 use App\Http\Controllers\Posts\WorkflowController;
@@ -27,32 +30,32 @@ Route::middleware([
     Route::get('/', DashboardController::class)->middleware(EnsurePermission::class.':admin.dashboard')->name('dashboard');
 
     Route::prefix('posts/{type}')->name('posts.')->controller(PostController::class)->middleware(EnsurePostPermission::class)->group(function (): void {
-        Route::get('kanban', [\App\Http\Controllers\Posts\KanbanController::class, 'index'])->name('kanban.index');
-        Route::get('kanban/default', [\App\Http\Controllers\Posts\KanbanController::class, 'index'])->name('kanban.default');
-        Route::get('kanban/boards/create', [\App\Http\Controllers\Posts\ContentBoardController::class, 'form'])->name('kanban.boards.create');
-        Route::get('kanban/boards/{board}/edit', [\App\Http\Controllers\Posts\ContentBoardController::class, 'form'])->whereNumber('board')->name('kanban.boards.edit');
-        Route::get('kanban/boards/data', [\App\Http\Controllers\Posts\ContentBoardController::class, 'data'])->name('kanban.boards.data');
-        Route::get('kanban/boards/manage', [\App\Http\Controllers\Posts\ContentBoardController::class, 'manage'])->name('kanban.boards.manage');
-        Route::post('kanban/boards/bulk', [\App\Http\Controllers\Posts\ContentBoardController::class, 'bulk'])->middleware('throttle:30,1')->name('kanban.boards.bulk');
-        Route::get('kanban/boards/{board}/history', [\App\Http\Controllers\Posts\ContentBoardController::class, 'history'])->whereNumber('board')->name('kanban.boards.history');
-        Route::post('kanban/boards', [\App\Http\Controllers\Posts\ContentBoardController::class, 'save'])->middleware('throttle:30,1')->name('kanban.boards.store');
-        Route::put('kanban/boards/{board}', [\App\Http\Controllers\Posts\ContentBoardController::class, 'save'])->whereNumber('board')->middleware('throttle:30,1')->name('kanban.boards.update');
-        Route::delete('kanban/boards/{board}', [\App\Http\Controllers\Posts\ContentBoardController::class, 'destroy'])->whereNumber('board')->middleware('throttle:30,1')->name('kanban.boards.destroy');
-        Route::get('kanban/boards/{board}', [\App\Http\Controllers\Posts\KanbanController::class, 'index'])->whereNumber('board')->name('kanban.board');
-        Route::get('kanban/boards/{board}/data', [\App\Http\Controllers\Posts\KanbanController::class, 'data'])->whereNumber('board')->name('kanban.board.data');
-        Route::get('kanban/boards/{board}/members', [\App\Http\Controllers\Posts\KanbanController::class, 'members'])->whereNumber('board')->name('kanban.board.members');
-        Route::get('kanban/boards/{board}/calendar', [\App\Http\Controllers\Posts\KanbanController::class, 'calendar'])->whereNumber('board')->name('kanban.board.calendar');
-        Route::get('kanban/boards/{board}/insights', [\App\Http\Controllers\Posts\KanbanController::class, 'insights'])->whereNumber('board')->name('kanban.board.insights');
-        Route::get('kanban/boards/{board}/notifications', [\App\Http\Controllers\Posts\KanbanController::class, 'notifications'])->whereNumber('board')->name('kanban.board.notifications');
-        Route::get('kanban/boards/{board}/posts/{post}', [\App\Http\Controllers\Posts\KanbanController::class, 'details'])->whereNumber(['board','post'])->name('kanban.board.details');
-        Route::post('kanban/boards/{board}/command', [\App\Http\Controllers\Posts\KanbanController::class, 'command'])->whereNumber('board')->middleware('throttle:60,1')->name('kanban.board.command');
-        Route::get('kanban/data', [\App\Http\Controllers\Posts\KanbanController::class, 'data'])->name('kanban.data');
-        Route::get('kanban/members', [\App\Http\Controllers\Posts\KanbanController::class, 'members'])->name('kanban.members');
-        Route::get('kanban/calendar', [\App\Http\Controllers\Posts\KanbanController::class, 'calendar'])->name('kanban.calendar');
-        Route::get('kanban/insights', [\App\Http\Controllers\Posts\KanbanController::class, 'insights'])->name('kanban.insights');
-        Route::get('kanban/notifications', [\App\Http\Controllers\Posts\KanbanController::class, 'notifications'])->name('kanban.notifications');
-        Route::get('kanban/{post}', [\App\Http\Controllers\Posts\KanbanController::class, 'details'])->whereNumber('post')->name('kanban.details');
-        Route::post('kanban/command', [\App\Http\Controllers\Posts\KanbanController::class, 'command'])->middleware('throttle:60,1')->name('kanban.command');
+        Route::get('kanban', [KanbanController::class, 'index'])->name('kanban.index');
+        Route::get('kanban/default', [KanbanController::class, 'index'])->name('kanban.default');
+        Route::get('kanban/boards/create', [ContentBoardController::class, 'form'])->name('kanban.boards.create');
+        Route::get('kanban/boards/{board}/edit', [ContentBoardController::class, 'form'])->whereNumber('board')->name('kanban.boards.edit');
+        Route::get('kanban/boards/data', [ContentBoardController::class, 'data'])->name('kanban.boards.data');
+        Route::get('kanban/boards/manage', [ContentBoardController::class, 'manage'])->name('kanban.boards.manage');
+        Route::post('kanban/boards/bulk', [ContentBoardController::class, 'bulk'])->middleware('throttle:30,1')->name('kanban.boards.bulk');
+        Route::get('kanban/boards/{board}/history', [ContentBoardController::class, 'history'])->whereNumber('board')->name('kanban.boards.history');
+        Route::post('kanban/boards', [ContentBoardController::class, 'save'])->middleware('throttle:30,1')->name('kanban.boards.store');
+        Route::put('kanban/boards/{board}', [ContentBoardController::class, 'save'])->whereNumber('board')->middleware('throttle:30,1')->name('kanban.boards.update');
+        Route::delete('kanban/boards/{board}', [ContentBoardController::class, 'destroy'])->whereNumber('board')->middleware('throttle:30,1')->name('kanban.boards.destroy');
+        Route::get('kanban/boards/{board}', [KanbanController::class, 'index'])->whereNumber('board')->name('kanban.board');
+        Route::get('kanban/boards/{board}/data', [KanbanController::class, 'data'])->whereNumber('board')->name('kanban.board.data');
+        Route::get('kanban/boards/{board}/members', [KanbanController::class, 'members'])->whereNumber('board')->name('kanban.board.members');
+        Route::get('kanban/boards/{board}/calendar', [KanbanController::class, 'calendar'])->whereNumber('board')->name('kanban.board.calendar');
+        Route::get('kanban/boards/{board}/insights', [KanbanController::class, 'insights'])->whereNumber('board')->name('kanban.board.insights');
+        Route::get('kanban/boards/{board}/notifications', [KanbanController::class, 'notifications'])->whereNumber('board')->name('kanban.board.notifications');
+        Route::get('kanban/boards/{board}/posts/{post}', [KanbanController::class, 'details'])->whereNumber(['board', 'post'])->name('kanban.board.details');
+        Route::post('kanban/boards/{board}/command', [KanbanController::class, 'command'])->whereNumber('board')->middleware('throttle:60,1')->name('kanban.board.command');
+        Route::get('kanban/data', [KanbanController::class, 'data'])->name('kanban.data');
+        Route::get('kanban/members', [KanbanController::class, 'members'])->name('kanban.members');
+        Route::get('kanban/calendar', [KanbanController::class, 'calendar'])->name('kanban.calendar');
+        Route::get('kanban/insights', [KanbanController::class, 'insights'])->name('kanban.insights');
+        Route::get('kanban/notifications', [KanbanController::class, 'notifications'])->name('kanban.notifications');
+        Route::get('kanban/{post}', [KanbanController::class, 'details'])->whereNumber('post')->name('kanban.details');
+        Route::post('kanban/command', [KanbanController::class, 'command'])->middleware('throttle:60,1')->name('kanban.command');
         Route::get('workflow', [WorkflowController::class, 'index'])->name('workflow.index');
         Route::post('workflow', [WorkflowController::class, 'save'])->middleware('throttle:30,1')->name('workflow.save');
         Route::post('{post}/lifecycle', [PostLifecycleController::class, 'command'])
@@ -76,7 +79,7 @@ Route::middleware([
         Route::post('{post}/revisions/{revision}/restore', 'restoreRevision')->whereNumber(['post', 'revision'])->middleware('throttle:30,1')->name('revisions.restore');
     });
 
-    Route::prefix('media-manager')->name('media-manager.')->controller(MediaManagerController::class)->middleware(EnsurePermission::class.':admin.content,admin.content.taxonomy.manage.any,admin.content.posts.manage,admin.content.pages.manage')->group(function (): void {
+    Route::prefix('media-manager')->name('media-manager.')->controller(MediaManagerController::class)->middleware(EnsurePermission::class.':admin.content,admin.content.taxonomy.manage.any,admin.content.posts.manage,admin.content.pages.manage,admin.settings.seo')->group(function (): void {
         Route::get('browse', 'browse')->name('browse');
         Route::post('upload', 'command')->defaults('operation', 'upload')->middleware('throttle:120,1')->name('upload');
         Route::post('folders', 'command')->defaults('operation', 'folder')->middleware('throttle:30,1')->name('folders.store');
@@ -146,9 +149,9 @@ Route::middleware([
     });
 
     Route::prefix('settings')->name('settings.')->group(function (): void {
-        Route::get('install-extension', [\App\Http\Controllers\Extensions\ExtensionController::class, 'create'])
+        Route::get('install-extension', [ExtensionController::class, 'create'])
             ->middleware(EnsurePermission::class.':admin.settings.extensions.upload')->name('extensions.installation');
-        Route::prefix('themes')->name('themes.')->controller(\App\Http\Controllers\Extensions\ExtensionController::class)->group(function (): void {
+        Route::prefix('themes')->name('themes.')->controller(ExtensionController::class)->group(function (): void {
             Route::get('/', 'index')->middleware(EnsurePermission::class.':admin.settings.extensions.view')->name('index');
             Route::get('preview/{theme}/{file}', 'themePreview')->where('theme', '[a-f0-9]{64}')
                 ->middleware(EnsurePermission::class.':admin.settings.extensions.view')->name('preview');
@@ -171,7 +174,7 @@ Route::middleware([
             Route::delete('{layout}', 'destroy')->whereNumber('layout')->middleware([EnsurePermission::class.':admin.settings.layouts.delete', 'throttle:30,1'])->name('destroy');
             Route::post('{layout}/restore', 'restore')->whereNumber('layout')->middleware([EnsurePermission::class.':admin.settings.layouts.restore', 'throttle:30,1'])->name('restore');
         });
-        Route::prefix('extensions')->name('extensions.')->controller(\App\Http\Controllers\Extensions\ExtensionController::class)->group(function (): void {
+        Route::prefix('extensions')->name('extensions.')->controller(ExtensionController::class)->group(function (): void {
             Route::get('/', 'index')->middleware(EnsurePermission::class.':admin.settings.extensions.view')->name('index');
             Route::get('data', 'data')->middleware(EnsurePermission::class.':admin.settings.extensions.view')->name('data');
             Route::get('create', 'create')->middleware(EnsurePermission::class.':admin.settings.extensions.upload')->name('create');

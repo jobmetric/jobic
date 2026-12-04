@@ -1,6 +1,6 @@
 @extends('common.settings.page')
 @section('settings-content')
-    <form method="POST" action="{{ route('admin.settings.seo.update') }}" class="cms-settings-form cms-seo-form" enctype="multipart/form-data" data-seo-form>@csrf @method('PUT')
+    <form method="POST" action="{{ route('admin.settings.seo.update') }}" class="cms-settings-form cms-seo-form" data-seo-form>@csrf @method('PUT')
         <div class="cms-seo-workspace">
             <div class="cms-seo-content">
                 <section class="cms-settings-section">
@@ -14,14 +14,14 @@
                 <section class="cms-settings-section">
                     <header class="cms-settings-section__header"><span><x-vuero.icon name="upload" size="20" /></span><div><h3>{{ __('admin.seo.open_graph_title') }}</h3><p>{{ __('admin.seo.open_graph_hint') }}</p></div></header>
                     <div class="cms-seo-uploader" data-field="open_graph_image" data-seo-uploader data-has-current-image="{{ $seo['open_graph_image_url'] ? 'true' : 'false' }}">
-                        <input id="open_graph_image" name="open_graph_image" type="file" accept="image/jpeg,image/png,image/webp" data-seo-image>
-                        <label class="cms-seo-uploader__dropzone" for="open_graph_image">
-                            <span class="cms-seo-uploader__icon"><x-vuero.icon name="upload" size="25" /></span>
+                        <input id="open_graph_image" name="open_graph_image" type="hidden" value="{{ $seo['open_graph_image'] }}" data-seo-image>
+                        <button class="cms-seo-uploader__dropzone" type="button" data-seo-image-open>
+                            <span class="cms-seo-uploader__icon"><x-vuero.icon name="folder" size="25" /></span>
                             <span class="cms-seo-uploader__copy"><strong>{{ __('admin.seo.select_open_graph_image') }}</strong><small>{{ __('admin.seo.open_graph_image_hint') }}</small></span>
-                        </label>
+                        </button>
                         <div class="cms-seo-uploader__selection" data-seo-selection @if(!$seo['open_graph_image_url']) hidden @endif>
                             <div class="cms-seo-uploader__thumb" data-seo-uploader-preview>@if($seo['open_graph_image_url'])<img src="{{ $seo['open_graph_image_url'] }}" alt="">@else<x-vuero.icon name="upload" size="24" />@endif</div>
-                            <div class="cms-seo-uploader__meta"><strong data-seo-file-name>{{ $seo['open_graph_image_url'] ? basename((string) $seo['open_graph_image']) : __('admin.seo.no_open_graph_image') }}</strong><small>{{ __('admin.seo.select_open_graph_image_hint') }}</small></div>
+                            <div class="cms-seo-uploader__meta"><strong data-seo-file-name>{{ $seo['open_graph_image_name'] ?: __('admin.seo.no_open_graph_image') }}</strong><small>{{ __('admin.seo.select_open_graph_image_hint') }}</small></div>
                             <button class="cms-seo-remove-image" type="button" data-seo-remove-image data-remove-label="{{ __('admin.seo.remove_open_graph_image') }}" data-restore-label="{{ __('admin.seo.restore_open_graph_image') }}"><x-vuero.icon name="trash" size="15" /><span>{{ __('admin.seo.remove_open_graph_image') }}</span></button>
                         </div>
                         <input type="hidden" name="remove_open_graph_image" value="0" data-seo-remove-value>
@@ -52,4 +52,12 @@
         <footer class="cms-settings-form__footer"><p>{{ __('admin.seo.save_hint') }}</p><button class="vuero-button is-primary" type="submit"><x-vuero.icon name="check" size="16" />{{ __('admin.save') }}</button></footer>
         @cmsHook('jobic.admin.settings.form.end', ['section' => 'seo'])
     </form>
+    <dialog class="panel-file-picker-modal" data-seo-media-manager data-file-picker-modal
+        data-browse-url="{{ route('admin.media-manager.browse') }}" data-upload-url="{{ route('admin.media-manager.upload') }}"
+        data-folder-url="{{ route('admin.media-manager.folders.store') }}" data-items-url="{{ url('/admin/media-manager') }}">
+        <header class="panel-file-picker-modal__head"><div><span><x-vuero.icon name="folder" size="18" /></span><div><strong>{{ __('admin.seo.media_manager_title') }}</strong></div></div><button type="button" data-file-picker-close aria-label="{{ __('admin.seo.media_manager_cancel') }}"><x-vuero.icon name="x" size="16" /></button></header>
+        @include('media.workspace', ['mode' => 'picker'])
+    </dialog>
 @endsection
+@push('styles')<link rel="stylesheet" href="{{ asset('theme/vendors/keenicons/styles.bundle.css') }}">@endpush
+@push('scripts') @vite('resources/js/settings/seo-media.js', 'vuero/build') @endpush

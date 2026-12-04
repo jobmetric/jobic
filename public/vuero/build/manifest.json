@@ -54,6 +54,28 @@
   "_editor-tool-settings-fae2e84f.js": {
     "file": "assets/editor-tool-settings-fae2e84f.js"
   },
+  "_file-manager-24513466.js": {
+    "css": [
+      "assets/file-manager-27210dc7.css"
+    ],
+    "dynamicImports": [
+      "resources/js/media/previews/audio.js",
+      "resources/js/media/previews/video.js",
+      "resources/js/media/previews/pdf.js",
+      "resources/js/media/previews/text.js",
+      "resources/js/media/previews/model.js",
+      "resources/js/media/previews/office.js",
+      "resources/js/media/previews/image.js",
+      "resources/js/media/previews/spreadsheet.js",
+      "resources/js/media/previews/archive.js"
+    ],
+    "file": "assets/file-manager-24513466.js",
+    "imports": [
+      "_page-1cca34fb.js",
+      "_icons-206ed4f5.js",
+      "_preload-helper-cf779743.js"
+    ]
+  },
   "_form-layout-runtime-df83fa2c.js": {
     "file": "assets/form-layout-runtime-df83fa2c.js",
     "imports": [
@@ -135,26 +157,12 @@
       "_icons-206ed4f5.js"
     ]
   },
-  "_media-manager-a899a516.js": {
-    "css": [
-      "assets/media-manager-27210dc7.css"
-    ],
-    "dynamicImports": [
-      "resources/js/media/previews/audio.js",
-      "resources/js/media/previews/video.js",
-      "resources/js/media/previews/pdf.js",
-      "resources/js/media/previews/text.js",
-      "resources/js/media/previews/model.js",
-      "resources/js/media/previews/office.js",
-      "resources/js/media/previews/image.js",
-      "resources/js/media/previews/spreadsheet.js",
-      "resources/js/media/previews/archive.js"
-    ],
-    "file": "assets/media-manager-a899a516.js",
+  "_media-manager-ab23c5e6.js": {
+    "file": "assets/media-manager-ab23c5e6.js",
     "imports": [
+      "_file-manager-24513466.js",
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js",
-      "_preload-helper-cf779743.js",
       "_toast-bc3a4876.js"
     ]
   },
@@ -195,8 +203,8 @@
       "_page-1cca34fb.js"
     ]
   },
-  "_settings-63ec4cfb.js": {
-    "file": "assets/settings-63ec4cfb.js",
+  "_settings-7f97dec8.js": {
+    "file": "assets/settings-7f97dec8.js",
     "imports": [
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js"
@@ -287,7 +295,7 @@
     ]
   },
   "admin-shell.css": {
-    "file": "assets/admin-shell-952f4eda.css",
+    "file": "assets/admin-shell-36447056.css",
     "src": "admin-shell.css"
   },
   "auth-login.css": {
@@ -306,6 +314,10 @@
     "file": "assets/extensions-list-fc344404.css",
     "src": "extensions-list.css"
   },
+  "file-manager.css": {
+    "file": "assets/file-manager-27210dc7.css",
+    "src": "file-manager.css"
+  },
   "kanban-boards.css": {
     "file": "assets/kanban-boards-fa1743e1.css",
     "src": "kanban-boards.css"
@@ -317,10 +329,6 @@
   "maps.css": {
     "file": "assets/maps-1fa85e19.css",
     "src": "maps.css"
-  },
-  "media-manager.css": {
-    "file": "assets/media-manager-27210dc7.css",
-    "src": "media-manager.css"
   },
   "node_modules/leaflet/dist/images/layers-2x.png": {
     "file": "assets/layers-2x-066daca8.png",
@@ -405,12 +413,12 @@
   },
   "resources/js/admin/shell.js": {
     "css": [
-      "assets/admin-shell-952f4eda.css"
+      "assets/admin-shell-36447056.css"
     ],
-    "file": "assets/shell-618f97fc.js",
+    "file": "assets/shell-f8d21b61.js",
     "imports": [
       "_toast-bc3a4876.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js"
     ],
@@ -421,11 +429,11 @@
     "css": [
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/form-c050f09b.js",
+    "file": "assets/form-73682bc0.js",
     "imports": [
       "_shared-4795126d.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js",
       "_history-9ffb95cb.js",
@@ -439,11 +447,11 @@
       "assets/extensions-list-fc344404.css",
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/index-dc3f7466.js",
+    "file": "assets/index-12ac829d.js",
     "imports": [
       "_shared-4795126d.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_selects-027a4dad.js",
       "_icons-206ed4f5.js"
@@ -474,10 +482,10 @@
       "assets/kanban-boards-fa1743e1.css",
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/board-form-5c5affd2.js",
+    "file": "assets/board-form-9abf44c7.js",
     "imports": [
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_selects-027a4dad.js",
       "_history-6d81a5d8.js",
@@ -495,10 +503,10 @@
       "assets/crud-fields-caa40f2b.css",
       "assets/kanban-boards-fa1743e1.css"
     ],
-    "file": "assets/boards-0d1bb6a3.js",
+    "file": "assets/boards-37523158.js",
     "imports": [
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_selects-027a4dad.js",
       "_shared-d9345a69.js",
@@ -515,11 +523,11 @@
     "css": [
       "assets/index-b72ab9c4.css"
     ],
-    "file": "assets/index-10236102.js",
+    "file": "assets/index-890e930e.js",
     "imports": [
       "_WorkflowToast-fd9daa3a.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_selects-027a4dad.js",
       "_apexcharts-e66b3859.js",
@@ -533,11 +541,11 @@
     "css": [
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/form-0e5066ad.js",
+    "file": "assets/form-a6ff3306.js",
     "imports": [
       "_shared-d9345a69.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js",
       "_history-9ffb95cb.js",
@@ -550,11 +558,11 @@
     "css": [
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/index-0d7296e2.js",
+    "file": "assets/index-4abc5e3b.js",
     "imports": [
       "_shared-d9345a69.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_selects-027a4dad.js",
       "_icons-206ed4f5.js"
@@ -566,12 +574,12 @@
     "css": [
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/form-8ebdf6dc.js",
+    "file": "assets/form-d27a53a5.js",
     "imports": [
       "_layouts-42287657.js",
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js"
     ],
@@ -583,11 +591,11 @@
       "assets/extensions-list-fc344404.css",
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/index-80f8c6d8.js",
+    "file": "assets/index-f95d00a7.js",
     "imports": [
       "_layouts-42287657.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_selects-027a4dad.js",
       "_icons-206ed4f5.js"
@@ -685,22 +693,23 @@
     "css": [
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/form-e5ef10a9.js",
+    "file": "assets/form-83081c7e.js",
     "imports": [
       "resources/js/posts/editor-runtime.js",
       "resources/js/posts/editor-workbench.js",
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_shared-0ac8ea8d.js",
-      "_media-manager-a899a516.js",
+      "_media-manager-ab23c5e6.js",
       "_icons-206ed4f5.js",
       "_selects-027a4dad.js",
       "_history-6d81a5d8.js",
       "_jquery-83fec99f.js",
       "_preload-helper-cf779743.js",
       "_editor-tool-settings-fae2e84f.js",
+      "_file-manager-24513466.js",
       "_history-9ffb95cb.js"
     ],
     "isEntry": true,
@@ -716,15 +725,16 @@
       "resources/js/posts/editor-runtime.js",
       "resources/js/posts/editor-workbench.js"
     ],
-    "file": "assets/index-04404a19.js",
+    "file": "assets/index-89417d63.js",
     "imports": [
       "_preload-helper-cf779743.js",
       "_icons-206ed4f5.js",
       "_page-1cca34fb.js",
       "_toast-bc3a4876.js",
       "_selects-027a4dad.js",
-      "_settings-63ec4cfb.js",
-      "_media-manager-a899a516.js"
+      "_settings-7f97dec8.js",
+      "_media-manager-ab23c5e6.js",
+      "_file-manager-24513466.js"
     ],
     "isEntry": true,
     "src": "resources/js/posts/index.js"
@@ -734,11 +744,11 @@
       "assets/crud-fields-caa40f2b.css",
       "assets/roles-28074802.css"
     ],
-    "file": "assets/form-6d88ab6c.js",
+    "file": "assets/form-fb08f741.js",
     "imports": [
       "_shared-5b37caeb.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js",
       "_selects-027a4dad.js",
@@ -753,17 +763,29 @@
       "assets/crud-fields-caa40f2b.css",
       "assets/roles-28074802.css"
     ],
-    "file": "assets/index-9e9c4956.js",
+    "file": "assets/index-c98ea582.js",
     "imports": [
       "_shared-5b37caeb.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_selects-027a4dad.js",
       "_icons-206ed4f5.js"
     ],
     "isEntry": true,
     "src": "resources/js/roles/index.js"
+  },
+  "resources/js/settings/seo-media.js": {
+    "file": "assets/seo-media-afa0e2c9.js",
+    "imports": [
+      "_file-manager-24513466.js",
+      "_icons-206ed4f5.js",
+      "_toast-bc3a4876.js",
+      "_page-1cca34fb.js",
+      "_preload-helper-cf779743.js"
+    ],
+    "isEntry": true,
+    "src": "resources/js/settings/seo-media.js"
   },
   "resources/js/settings/social-networks.js": {
     "file": "assets/social-networks-308bd6fd.js",
@@ -777,17 +799,18 @@
     "css": [
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/form-e970a87f.js",
+    "file": "assets/form-1a0681d1.js",
     "imports": [
       "_shared-0ac8ea8d.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js",
       "_history-6d81a5d8.js",
-      "_media-manager-a899a516.js",
+      "_media-manager-ab23c5e6.js",
       "_icons-206ed4f5.js",
       "_history-9ffb95cb.js",
+      "_file-manager-24513466.js",
       "_preload-helper-cf779743.js"
     ],
     "isEntry": true,
@@ -797,11 +820,11 @@
     "css": [
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/index-bac4adda.js",
+    "file": "assets/index-5046bbaf.js",
     "imports": [
       "_shared-0ac8ea8d.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_selects-027a4dad.js",
       "_icons-206ed4f5.js"
@@ -818,10 +841,10 @@
       "assets/index-89917861.css",
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/index-26ccc606.js",
+    "file": "assets/index-42ee58bc.js",
     "imports": [
       "_shared-4795126d.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_page-1cca34fb.js",
       "_toast-bc3a4876.js",
       "_icons-206ed4f5.js"
@@ -833,11 +856,11 @@
     "css": [
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/form-3f2d17a6.js",
+    "file": "assets/form-d3ec7220.js",
     "imports": [
       "_shared-7b9dca63.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js",
       "_history-9ffb95cb.js",
@@ -850,11 +873,11 @@
     "css": [
       "assets/crud-fields-caa40f2b.css"
     ],
-    "file": "assets/index-42aa31de.js",
+    "file": "assets/index-edd50339.js",
     "imports": [
       "_shared-7b9dca63.js",
       "_page-1cca34fb.js",
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_selects-027a4dad.js",
       "_icons-206ed4f5.js"
@@ -1761,12 +1784,12 @@
   },
   "resources/js/vuero/pages/auth/login.js": {
     "css": [
-      "assets/admin-shell-952f4eda.css",
+      "assets/admin-shell-36447056.css",
       "assets/auth-login-8fff407d.css"
     ],
-    "file": "assets/login-38577424.js",
+    "file": "assets/login-4afd611d.js",
     "imports": [
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_page-1cca34fb.js",
       "_jquery-83fec99f.js",
@@ -1777,12 +1800,12 @@
   },
   "resources/js/vuero/pages/auth/recovery.js": {
     "css": [
-      "assets/admin-shell-952f4eda.css",
+      "assets/admin-shell-36447056.css",
       "assets/auth-login-8fff407d.css"
     ],
-    "file": "assets/recovery-38577424.js",
+    "file": "assets/recovery-4afd611d.js",
     "imports": [
-      "_settings-63ec4cfb.js",
+      "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_page-1cca34fb.js",
       "_jquery-83fec99f.js",

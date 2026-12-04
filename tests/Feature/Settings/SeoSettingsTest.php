@@ -8,8 +8,8 @@ use App\Facades\Hooks;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use JobMetric\Media\Models\Media;
 use JobMetric\Rolix\Models\Role;
 use JobMetric\Setting\Facades\Setting;
 use Tests\TestCase;
@@ -36,6 +36,9 @@ class SeoSettingsTest extends TestCase
             ->assertOk()
             ->assertSee('cms-settings-form')
             ->assertSee('data-seo-uploader', false)
+            ->assertSee('data-seo-media-manager', false)
+            ->assertSee('name="open_graph_image" type="hidden"', false)
+            ->assertDontSee('name="open_graph_image" type="file"', false)
             ->assertSee('data-seo-remove-image', false)
             ->assertSee(route('admin.settings.seo.update'), false)
             ->assertSee('name="meta_description"', false);
@@ -141,6 +144,7 @@ class SeoSettingsTest extends TestCase
             ->assertDontSee(route('admin.settings.edit', 'general'), false);
         $this->get(route('admin.settings.edit', 'seo'))->assertOk();
         $this->get(route('admin.settings.edit', 'general'))->assertForbidden();
+        $this->getJson(route('admin.media-manager.browse'))->assertOk();
         $this->putJson(route('admin.settings.seo.update'), [
             'meta_title' => '',
             'meta_description' => '',
@@ -151,10 +155,33 @@ class SeoSettingsTest extends TestCase
         ])->assertOk();
     }
 
-    public function test_open_graph_image_is_validated_stored_and_replaced(): void
+    public function test_open_graph_image_is_selected_from_file_manager_and_replaced(): void
     {
-        Storage::fake('public');
         $this->actingAs(User::factory()->create());
+        $first = Media::query()->create([
+            'type' => 'f',
+            'name' => 'first',
+            'mime_type' => 'image/jpeg',
+            'extension' => 'jpg',
+            'disk' => 'public',
+            'size' => 10,
+        ]);
+        $second = Media::query()->create([
+            'type' => 'f',
+            'name' => 'second',
+            'mime_type' => 'image/png',
+            'extension' => 'png',
+            'disk' => 'public',
+            'size' => 10,
+        ]);
+        $document = Media::query()->create([
+            'type' => 'f',
+            'name' => 'document',
+            'mime_type' => 'application/pdf',
+            'extension' => 'pdf',
+            'disk' => 'public',
+            'size' => 10,
+        ]);
         $values = [
             'meta_title' => 'Image preview',
             'meta_description' => '',
@@ -165,27 +192,26 @@ class SeoSettingsTest extends TestCase
         ];
 
         $this->putJson(route('admin.settings.seo.update'), $values + [
-            'open_graph_image' => UploadedFile::fake()->image('first.jpg', 1200, 630),
+            'open_graph_image' => $first->id,
         ])->assertOk();
-        $firstPath = Setting::get('jobic_seo_open_graph_image');
-        Storage::disk('public')->assertExists($firstPath);
+        $this->assertEquals($first->id, Setting::get('jobic_seo_open_graph_image'));
 
         $this->putJson(route('admin.settings.seo.update'), $values + [
-            'open_graph_image' => UploadedFile::fake()->image('second.png', 1200, 630),
+            'open_graph_image' => $second->id,
         ])->assertOk();
-        $secondPath = Setting::get('jobic_seo_open_graph_image');
-        $this->assertNotSame($firstPath, $secondPath);
-        Storage::disk('public')->assertMissing($firstPath);
-        Storage::disk('public')->assertExists($secondPath);
+        $this->assertEquals($second->id, Setting::get('jobic_seo_open_graph_image'));
 
         $this->putJson(route('admin.settings.seo.update'), $values + [
-            'open_graph_image' => UploadedFile::fake()->create('invalid.svg', 10, 'image/svg+xml'),
+            'open_graph_image' => $document->id,
+        ])->assertUnprocessable()->assertJsonValidationErrors('open_graph_image');
+
+        $this->putJson(route('admin.settings.seo.update'), $values + [
+            'open_graph_image' => UploadedFile::fake()->image('direct-upload.jpg'),
         ])->assertUnprocessable()->assertJsonValidationErrors('open_graph_image');
 
         $this->putJson(route('admin.settings.seo.update'), array_replace($values, [
             'remove_open_graph_image' => true,
         ]))->assertOk();
         $this->assertNull(Setting::get('jobic_seo_open_graph_image'));
-        Storage::disk('public')->assertMissing($secondPath);
     }
 }

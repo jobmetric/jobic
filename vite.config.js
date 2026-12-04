@@ -51,6 +51,7 @@ export default defineConfig({
                 'resources/css/settings/social-networks.css',
                 'resources/css/posts.css',
                 'resources/js/settings/social-networks.js',
+                'resources/js/settings/seo-media.js',
                 'resources/js/vuero/pages/admin/starter.js',
                 'resources/js/vuero/pages/utility-roadmap.js',
                 'resources/js/vuero/pages/utility-status.js',

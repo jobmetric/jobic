@@ -146,7 +146,7 @@ html[dir='rtl'] .cms-settings-card__arrow svg { transform: scaleX(-1); }
 .cms-seo-toggle-row .form-switch-control { flex: 0 0 auto; }
 .cms-seo-uploader { display: grid; gap: 13px; }
 .cms-seo-uploader > input[type='file'] { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
-.cms-seo-uploader__dropzone { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 13px 15px; border: 1.5px dashed color-mix(in srgb, var(--primary) 45%, var(--border)); border-radius: 12px; background: color-mix(in srgb, var(--primary-soft) 22%, var(--surface)); cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
+.cms-seo-uploader__dropzone { display: flex; width: 100%; align-items: center; gap: 12px; min-height: 76px; padding: 13px 15px; color: inherit; border: 1.5px dashed color-mix(in srgb, var(--primary) 45%, var(--border)); border-radius: 12px; background: color-mix(in srgb, var(--primary-soft) 22%, var(--surface)); cursor: pointer; font: inherit; text-align: start; transition: border-color .2s, background .2s, transform .2s; }
 .cms-seo-uploader__dropzone:hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary-soft) 58%, var(--surface)); transform: translateY(-1px); }
 .cms-seo-uploader__icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; color: var(--primary); border-radius: 11px; background: var(--surface); }
 .cms-seo-uploader__copy { min-width: 0; flex: 1; }

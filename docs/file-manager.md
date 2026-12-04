@@ -31,6 +31,7 @@ The Taxonomy media picker uses the Sefaresh-3D workspace, icons, menus and inter
 - `resources/views/media/workspace.blade.php`: workspace, filters, actions, details, upload queue, prompts and previews.
 - `resources/js/media/file-manager.js`: grid/list, contextual menus, keyboard selection, drag/move, clipboard, conflicts, previews and upload lifecycle.
 - `resources/js/taxonomies/media-manager.js`: single/multiple collection picker and hidden media IDs. Direct upload is not a taxonomy form control; uploads take place inside the manager.
+- `resources/js/settings/seo-media.js`: single-image Open Graph picker. The SEO form stores the selected Media ID and never accepts a direct file upload.
 - `App\Services\Media\MediaManager`: validated package adapter, safe hooks and calendar-aware presentation. Routes require `admin.content`; mutations retain session CSRF protection.
 - Package `FileManager` and `FilePreview`: tree operations, storage, usage protection, duplicate resolution, ZIP operations and structured previews. Never patch vendor files.
 
