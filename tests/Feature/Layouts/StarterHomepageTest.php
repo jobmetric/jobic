@@ -88,7 +88,7 @@ class StarterHomepageTest extends TestCase
                     ],
                 ]);
                 $environmentPath = $testStorage.'/.env';
-                File::put($environmentPath, "INSTALLATION=\nINSTALLATION_STATUS=running\nINSTALLATION_TASK=1\n");
+                File::put($environmentPath, "INSTALLATION=\nINSTALLATION_STATUS=configuring\nINSTALLATION_STEP=5\nINSTALLATION_TASK=1\n");
                 File::ensureDirectoryExists($testStorage.'/state');
                 $state = new State($testStorage.'/state');
                 $state->write(['admin' => [
@@ -97,32 +97,37 @@ class StarterHomepageTest extends TestCase
                     'password' => \Illuminate\Support\Facades\Hash::make('test-installation-password'),
                 ]]);
                 $connections = \Mockery::mock(Connections::class);
-                $connections->shouldReceive('configureDatabase')->times($demo ? 3 : 2);
+                $connections->shouldReceive('configureDatabase')->times(4);
                 $installer = new Installation(new Environment($environmentPath), $state, $connections);
 
-                $this->assertTrue($installer->next([], ['owner' => 'starter-test'])->ok);
-                $this->assertTrue($installer->next([], ['owner' => 'starter-test'])->ok);
-                if ($demo) {
+                $this->assertTrue($installer->start(['website_profile' => $demo ? 'digital' : 'empty'], ['owner' => 'starter-test'])->ok);
+                foreach ([1, 2, 3] as $task) {
                     $this->assertTrue($installer->next([], ['owner' => 'starter-test'])->ok);
                 }
+                $this->assertSame(0, DB::connection('installation')->table('media')->count());
+                // This test exercises profile import. InstallationRunTest covers the storage link.
+                (new Environment($environmentPath))->write(['INSTALLATION_TASK' => 5]);
+                $this->assertTrue($installer->next([], ['owner' => 'starter-test'])->ok);
                 DB::setDefaultConnection('installation');
                 config(['installation.completed' => true]);
             } else {
                 $this->seed(\Database\Seeders\DatabaseSeeder::class);
             }
 
-            $this->seed(WebsiteInstallationSeeder::class);
+            if (! $webInstaller) {
+                $this->seed(WebsiteInstallationSeeder::class);
+            }
 
             if ($demo) {
                 $ownerEmail = $webInstaller ? 'owner@example.test' : 'admin@jobic.test';
                 $owner = User::query()->where('email', $ownerEmail)->sole();
                 $this->assertSame($webInstaller ? 0 : 1, User::query()->where('email', 'admin@jobic.test')->count());
-                $this->assertFalse(User::query()->where('email', 'demo.editor@example.test')->sole()->status);
-                $this->assertSame(2, Post::query()->where('type', 'post')->count());
-                $this->assertSame(1, Post::query()->where('type', 'page')->count());
-                $this->assertSame(1, \JobMetric\Post\Models\PostWorkflowDefinition::query()->where('state', 'active')->count());
-                $board = \App\Models\ContentBoard::query()->where('name', 'Jobic demo editorial board')->sole();
-                $this->assertTrue(Extension::whereNamespace(Parto::class)->exists());
+                $this->assertSame(! $webInstaller, User::query()->where('email', 'demo.editor@example.test')->exists());
+                $this->assertSame($webInstaller ? 8 : 10, Post::query()->where('type', 'post')->count());
+                $this->assertSame(2, Post::query()->where('type', 'page')->count());
+                $this->assertSame($webInstaller ? 0 : 1, \JobMetric\Post\Models\PostWorkflowDefinition::query()->where('state', 'active')->count());
+                $board = \App\Models\ContentBoard::query()->where('name', 'Jobic demo editorial board')->first();
+                $this->assertSame(! $webInstaller, Extension::whereNamespace(Parto::class)->exists());
                 $demoTheme = Extension::whereNamespace(Rozaneh::class)->sole();
                 $themeSettings = $demoTheme->plugins()->sole()->fields->getArrayCopy();
                 $this->assertNotEmpty($themeSettings['main_menu_plugin_id'] ?? null, json_encode(array_keys($themeSettings)));
@@ -130,18 +135,80 @@ class StarterHomepageTest extends TestCase
                     ->where('page', 'home')->sole();
                 $contentSettings = $demoHomepage->layout->layoutPlugins()->where('position', 'content')
                     ->sole()->plugin->fields->getArrayCopy();
-                $this->assertCount(2, $contentSettings['content_ids'] ?? [], json_encode(array_keys($contentSettings)));
+                $this->assertCount(8, $contentSettings['content_ids'] ?? [], json_encode(array_keys($contentSettings)));
+                $this->assertSame(8, Post::query()->whereKey($contentSettings['content_ids'])->where('type', 'post')->count());
+                if ($webInstaller) {
+                    $folder = \JobMetric\Media\Models\Media::query()->where('type', 'c')->where('name', 'Jobic')->sole();
+                    $this->assertSame(12, \JobMetric\Media\Models\Media::query()->where('parent_id', $folder->id)->count());
+                    $menu = Taxonomy::query()->where('type', 'menu')->sole();
+                    $this->assertSame(4, Taxonomy::query()->where('type', 'menu_'.$menu->id)->count());
+                    $this->assertSame(1, Taxonomy::query()->where('type', 'category')->count());
+                    $this->assertSame(2, Taxonomy::query()->where('type', 'tag')->count());
+                    $this->assertSame('brand-dribbble:#dd8d31', $contentSettings['heading_icon']);
+                    $this->assertSame('1', $contentSettings['show_date']);
+                    $slideFields = $demoHomepage->layout->layoutPlugins()->where('position', 'top')->sole()->plugin->fields;
+                    $this->assertSame('rotate', $slideFields['carousel_effect']);
+                    $this->assertSame('5', $slideFields['carousel_autoplay']);
+                    $this->assertSame('1', $slideFields['carousel_loop']);
+                    $cover = (int) Setting::get('jobic_seo_open_graph_image');
+                    $this->assertSame('rozaneh-courtyard', \JobMetric\Media\Models\Media::findOrFail($cover)->name);
+                    $this->assertCount(2, app(\App\Services\Settings\SocialNetworks::class)->configured());
+                    $archive = $this->withSession(['site_locale' => 'fa'])->get('/blog')->assertOk();
+                    $this->assertSame(8, substr_count($archive->getContent(), 'class="blog-index__card"'));
+                    $articles = Post::query()->whereKey($contentSettings['content_ids'])->get();
+                    $pages = Post::query()->where('type', 'page')->get();
+                    foreach ($articles->concat($pages) as $entry) {
+                        $entryUrl = \App\Support\PublicContentUrl::for($entry);
+                        if ($entry->type === 'post') {
+                            $archive->assertSee($entryUrl);
+                            $this->assertSame('Digital life and work', $entry->taxonomies()
+                                ->wherePivot('collection', 'categories')->sole()->getTranslation('name', 'en'));
+                            $tag = $entry->taxonomies()->wherePivot('collection', 'tags')->sole();
+                            $expectedTag = in_array($entry->slug, ['digital-studio', 'designing-accessible-products', 'privacy-by-default', 'better-product-feedback'], true)
+                                ? 'Digital products' : 'Digital work practices';
+                            $this->assertSame($expectedTag, $tag->getTranslation('name', 'en'));
+                        }
+                        $image = $entry->files()->wherePivot('collection', 'base')->sole();
+                        $this->assertSame($folder->id, $image->parent_id);
+                        $source = \Database\Seeders\SamplePagesSeeder::coverPath($entry->slug);
+                        $stored = \Illuminate\Support\Facades\Storage::disk($image->disk)
+                            ->get(app(\JobMetric\Media\FileManager::class)->path($image));
+                        $this->assertSame(hash_file('sha256', $source), hash('sha256', $stored));
+                        foreach (['en', 'fa'] as $locale) {
+                            $this->withSession(['site_locale' => $locale])->get($entryUrl)->assertOk()
+                                ->assertSee($entry->getTranslation('title', $locale))
+                                ->assertSee($image->uuid);
+                        }
+                    }
+                }
+                $this->assertSame(0, Post::query()->whereKey($contentSettings['content_ids'])
+                    ->whereHas('metas', fn ($meta) => $meta->where('key', 'jobic_demo_key')->whereIn('value', ['about-page', 'contact-page']))->count());
                 $this->withSession(['site_locale' => 'en'])->get(route('home'))->assertOk()
                     ->assertSee('starter-slide--banner', false)->assertSee('data-rozaneh-navigation', false)
-                    ->assertSee(route('legal.privacy'))->assertSee('Welcome to Jobic')
-                    ->assertSee('About this website')->assertDontSee('Website news draft');
+                    ->assertSee(route('legal.privacy'))->assertSee('A practical AI workflow')->assertSee('Digital studio')
+                    ->assertSee(route('site.page', ['slug' => 'about-us']))->assertSee(route('site.page', ['slug' => 'contact-us']))
+                    ->assertSee(route('site.blog'))
+                    ->assertSee('Digital notes that last')
+                    ->assertSee('Better feedback for digital products')->assertDontSee('Website news draft');
+                $article = Post::query()->where('type', 'post')
+                    ->whereHas('slugRecord', fn ($slug) => $slug->where('slug', 'practical-ai-workflows'))->sole();
+                $this->assertTrue(LayoutPage::query()->where('application', app(SiteThemes::class)->key($demoTheme))
+                    ->where('page', 'blog')->exists());
+                $this->get('/blog')->assertOk()->assertSee('A practical AI workflow')->assertSee('/blog/practical-ai-workflows')
+                    ->assertDontSee('Website news draft');
+                foreach (['/about-us', '/contact-us', \App\Support\PublicContentUrl::for($article)] as $path) {
+                    $this->get($path)->assertOk()->assertSee('class="rozaneh-header"', false)
+                        ->assertSee('class="rozaneh-footer"', false)->assertSee('data-rozaneh-navigation', false);
+                }
 
                 $this->actingAs($owner);
+                if ($board) {
+                    $this->get(route('admin.posts.kanban.board', ['type' => 'post', 'board' => $board->id]))->assertOk();
+                }
                 foreach ([
                     ['admin.posts.index', ['type' => 'post']],
                     ['admin.posts.index', ['type' => 'page']],
                     ['admin.posts.index', ['type' => 'banner']],
-                    ['admin.posts.kanban.board', ['type' => 'post', 'board' => $board->id]],
                     ['admin.taxonomies.index', ['type' => 'menu']],
                     ['admin.settings.themes.index', []],
                     ['admin.settings.layouts.index', []],
@@ -160,6 +227,14 @@ class StarterHomepageTest extends TestCase
             $starter = Extension::whereNamespace(Rozaneh::class)->sole();
             $assignment = LayoutPage::query()->where('page', 'home')
                 ->where('application', app(SiteThemes::class)->key($starter))->sole();
+            if ($webInstaller) {
+                $this->assertSame(0, $assignment->layout->layoutPlugins()->count());
+                $this->assertSame(0, \JobMetric\Media\Models\Media::query()->count());
+                $this->get(route('home'))->assertOk()->assertDontSee('starter-slide--banner', false)
+                    ->assertDontSee('data-articles-layout', false);
+
+                return;
+            }
             $this->assertSame(2, $assignment->layout->layoutPlugins()->count());
             $folder = \JobMetric\Media\Models\Media::query()->where('type', 'c')->where('name', 'Jobic')->sole();
             $this->assertSame(2, \JobMetric\Media\Models\Media::query()->where('parent_id', $folder->id)->count());

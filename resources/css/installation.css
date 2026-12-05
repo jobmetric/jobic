@@ -458,3 +458,78 @@
     .installation-studio .installation-run-card .installation-tasks li { flex-wrap: wrap; }
     .installation-task-status { margin-inline-start: 42px; }
 }
+.installation-website-options {
+    min-inline-size: 0;
+    margin: 0 0 1.5rem;
+    padding: 0 0 1.25rem;
+    border: 0;
+    border-block-end: 1px solid var(--border);
+}
+.installation-website-options legend {
+    margin-block-end: .625rem;
+    padding: 0;
+    font-size: 1rem;
+    font-weight: 650;
+}
+.installation-website-options__grid {
+    display: grid;
+    gap: .5rem;
+}
+.installation-website-option {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) 1.25rem;
+    align-items: center;
+    gap: .625rem;
+    min-inline-size: 0;
+    padding: .625rem .75rem;
+    border: 1px solid var(--border);
+    border-radius: .875rem;
+    background: linear-gradient(120deg, var(--surface), var(--input));
+    cursor: pointer;
+}
+.installation-website-option:has(input:checked) {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--accent-soft) 40%, var(--surface));
+}
+.installation-website-option:has(input:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+.installation-website-option:hover:has(input:enabled) {
+    border-color: var(--primary);
+}
+.installation-website-options:disabled .installation-website-option { cursor: default; }
+.installation-website-option input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+}
+.installation-website-option__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: .625rem;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+}
+.installation-website-option__copy strong { display: block; font-size: .875rem; font-weight: 650; }
+.installation-website-option__copy small { display: block; margin-block-start: .125rem; color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.installation-website-option__indicator {
+    display: grid;
+    place-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--accent-ink);
+    background: var(--surface);
+}
+.installation-website-option__indicator svg { visibility: hidden; }
+.installation-website-option:has(input:checked) .installation-website-option__indicator {
+    background: var(--accent-soft);
+    border-color: var(--primary);
+}
+.installation-website-option:has(input:checked) .installation-website-option__indicator svg { visibility: visible; }

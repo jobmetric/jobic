@@ -14,7 +14,7 @@ use App\Support\Installation\Environment;
 use App\Support\Installation\Fields;
 use App\Support\Installation\State;
 use Closure;
-use Database\Seeders\Demo\DemoSeeder;
+use Database\Seeders\Demo\DigitalWebsiteSeeder;
 use Database\Seeders\WebsiteInstallationSeeder;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\Artisan;
@@ -33,6 +33,11 @@ use Throwable;
  */
 class Installation
 {
+    public const array WEBSITE_PROFILES = [
+        'empty' => null,
+        'digital' => DigitalWebsiteSeeder::class,
+    ];
+
     public const array TASKS = [
         'verify',
         'migrate',
@@ -215,6 +220,7 @@ class Installation
             'owned'           => $owned,
             'progress'        => $this->progress(),
             'tasks'           => self::TASKS,
+            'websiteProfiles' => array_keys(self::WEBSITE_PROFILES),
         ];
     }
 
@@ -227,11 +233,14 @@ class Installation
     {
         $values = $this->environment->read();
         $task = (int) ($values['INSTALLATION_TASK'] ?? 0);
+        $status = $values['INSTALLATION_STATUS'] ?? 'pending';
 
         return [
             'step'      => (int) ($values['INSTALLATION_STEP'] ?? 0),
             'task'      => $task,
-            'status'    => $values['INSTALLATION_STATUS'] ?? 'pending',
+            'status'    => $status,
+            'website_profile' => in_array($status, ['running', 'failed'], true)
+                ? ($this->state->read()['website_profile'] ?? 'empty') : null,
             'percent'   => (int) floor(min($task, count(self::TASKS)) / count(self::TASKS) * 100),
             'current'   => self::TASKS[$task] ?? null,
             'completed' => $this->completed(),
@@ -359,11 +368,17 @@ class Installation
      */
     public function start(array $data, array $context): Response
     {
-        dto($data, RunRequest::class);
+        $selection = dto($data, RunRequest::class)['website_profile'] ?? 'empty';
 
-        return $this->mutate($context, function (array &$state): Response {
-            if ((int) ($this->environment->read()['INSTALLATION_STEP'] ?? 0) !== 5 || empty($state['admin'])) {
+        return $this->mutate($context, function (array &$state) use ($selection): Response {
+            $values = $this->environment->read();
+            if ((int) ($values['INSTALLATION_STEP'] ?? 0) !== 5 || empty($state['admin'])) {
                 return Response::make(false, trans('installation.order'), null, 422);
+            }
+
+            if (! in_array($values['INSTALLATION_STATUS'] ?? null, ['running', 'failed'], true)) {
+                $state['website_profile'] = $selection;
+                $this->state->write($state);
             }
 
             $this->environment->write([
@@ -490,14 +505,7 @@ class Installation
 
                     break;
                 case 2:
-                    if (Artisan::call('db:seed', [
-                            '--database' => 'installation',
-                            '--class'    => WebsiteInstallationSeeder::class,
-                            '--force'    => true,
-                        ]) !== 0) {
-                        throw new RuntimeException('Seeding failed.');
-                    }
-
+                    app(WebsiteInstallationSeeder::class)->setContainer(app())(['starterContent' => false]);
                     break;
                 case 3:
                     $user = User::query()
@@ -532,10 +540,6 @@ class Installation
                     ])->data;
                     $user->syncRoles([(int) $superRole->id]);
 
-                    if (config('installation.demo_data')) {
-                        app(DemoSeeder::class)->setContainer(app())(['actor' => $user]);
-                    }
-
                     break;
                 case 4:
                     $link = public_path('storage');
@@ -556,6 +560,11 @@ class Installation
 
                     break;
                 case 5:
+                    $profile = self::WEBSITE_PROFILES[$state['website_profile'] ?? 'empty'];
+                    if ($profile !== null) {
+                        $actor = User::query()->where('email', $state['admin']['email'])->firstOrFail();
+                        app($profile)->setContainer(app())(['actor' => $actor]);
+                    }
                     $this->environment->invalidateCache();
 
                     break;

@@ -118,6 +118,7 @@ function initialize(root, restoredStep = null, restoredConnections = null) {
     }
     let restoreButton = null;
     const runButton = root.querySelector('[data-run]');
+    const websiteOptions = root.querySelector('[data-website-options]');
     const panels = [...root.querySelectorAll('.installation-panel[data-step]')];
     const setNotice = announce;
     function show(number, focus = true) {
@@ -185,6 +186,13 @@ function initialize(root, restoredStep = null, restoredConnections = null) {
         form.querySelectorAll('[aria-invalid]').forEach((element) => element.removeAttribute('aria-invalid'));
     }
     function progress(data) {
+        executing = ['running', 'failed'].includes(data.status);
+        if (websiteOptions && data.website_profile) {
+            websiteOptions.querySelectorAll('input').forEach((input) => {
+                input.checked = input.value === data.website_profile;
+            });
+            websiteOptions.disabled = true;
+        }
         root.querySelector('[data-run-progress]').value = data.percent ?? 0;
         root.querySelector('[data-install-ring]').style.setProperty('--readiness', `${data.percent ?? 0}%`);
         root.querySelector('[data-install-count]').textContent = `${numbers.format(data.task ?? 0)} / ${numbers.format(root.querySelectorAll('[data-task]').length)}`;
@@ -264,10 +272,12 @@ function initialize(root, restoredStep = null, restoredConnections = null) {
     });
     runButton?.addEventListener('click', async () => {
         if (busy) return;
+        const profile = websiteOptions?.querySelector('input:checked')?.value ?? 'empty';
+        if (websiteOptions) websiteOptions.disabled = true;
         setBusy(true);
         setNotice(messages.working);
         try {
-            const initial = await request(root.dataset.start, {});
+            const initial = await request(root.dataset.start, { website_profile: profile });
             executing = true;
             show(6);
             progress(initial.data);
@@ -279,7 +289,10 @@ function initialize(root, restoredStep = null, restoredConnections = null) {
         } catch (error) {
             errors(error);
             try { const result = await request(root.dataset.status); progress(result.data); } catch { /* Keep the retry action available. */ }
-        } finally { setBusy(false); }
+        } finally {
+            if (websiteOptions) websiteOptions.disabled = executing || !root.querySelector('[data-login]').hidden;
+            setBusy(false);
+        }
     });
     const initialProgress = root.querySelector('[data-run-progress]');
     if (initialProgress) {

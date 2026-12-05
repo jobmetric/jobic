@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'website' => [
+        'title' => 'Choose a starting website',
+        'empty' => ['title' => 'Empty website', 'description' => 'Start with the theme and build your own content.'],
+        'digital' => ['title' => 'Digital website', 'description' => 'Install bilingual articles and pages, a navigation menu, a slideshow, and its images.'],
+    ],
     'visual' => [
         'identity_note' => 'Your space. Your rules. Let’s make it real.',
         'install_note' => 'Almost there! Let’s bring it all together.',
@@ -32,7 +37,7 @@ return [
         'task_seed' => 'Prepare the production defaults.',
         'task_administrator' => 'Create the administrator account you specified.',
         'task_storage' => 'Connect public files to the storage directory.',
-        'task_finish' => 'Finalize configuration and close the installer.',
+        'task_finish' => 'Install the selected website and finalize configuration.',
     ],
 
     'connection_title' => 'Connection check',

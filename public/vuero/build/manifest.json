@@ -470,9 +470,9 @@
   },
   "resources/js/installation/wizard.js": {
     "css": [
-      "assets/wizard-af53e2d6.css"
+      "assets/wizard-011f3b14.css"
     ],
-    "file": "assets/wizard-81adcf7b.js",
+    "file": "assets/wizard-09661bcb.js",
     "imports": [
       "_toast-bc3a4876.js",
       "_icons-206ed4f5.js",

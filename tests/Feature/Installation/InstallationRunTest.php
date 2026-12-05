@@ -71,7 +71,11 @@ class InstallationRunTest extends TestCase
 
     public function test_installation_runs_real_migrations_and_only_creates_requested_admin(): void
     {
-        $this->postJson(route('installation.start'))->assertOk();
+        $this->postJson(route('installation.start'), ['website_profile' => 'unknown'])->assertUnprocessable();
+        $this->postJson(route('installation.start'), ['website_profile' => 'empty'])
+            ->assertOk()->assertJsonPath('data.website_profile', 'empty');
+        $this->postJson(route('installation.start'), ['website_profile' => 'digital'])
+            ->assertOk()->assertJsonPath('data.website_profile', 'empty');
         for ($task = 0; $task < 6; $task++) {
             $this->postJson(route('installation.next'))->assertOk()->assertJsonPath('data.task', $task + 1);
         }
@@ -95,7 +99,20 @@ class InstallationRunTest extends TestCase
 
     public function test_failed_storage_task_resumes_without_recreating_admin(): void
     {
-        $this->postJson(route('installation.start'))->assertOk();
+        $mediaDisk = config('media.collections.public.disk');
+        config(['filesystems.disks.'.$mediaDisk.'.root' => $this->directory.'/media']);
+        File::copyDirectory(base_path('public/assets/vendor/language/flags'), public_path('assets/vendor/language/flags'));
+        File::ensureDirectoryExists(public_path('images/themes/rozaneh'));
+        foreach (['hero.webp', 'courtyard.webp'] as $cover) {
+            File::copy(base_path('public/images/themes/rozaneh/'.$cover), public_path('images/themes/rozaneh/'.$cover));
+        }
+
+        $this->get(route('installation.intro'))->assertOk()
+            ->assertSee('Choose a starting website')
+            ->assertSee('name="website_profile" value="empty" checked', false)
+            ->assertSee('name="website_profile" value="digital"', false);
+        $this->postJson(route('installation.start'), ['website_profile' => 'digital'])
+            ->assertOk()->assertJsonPath('data.website_profile', 'digital');
         for ($task = 0; $task < 4; $task++) {
             $this->postJson(route('installation.next'))->assertOk();
         }
@@ -103,10 +120,25 @@ class InstallationRunTest extends TestCase
         $this->postJson(route('installation.next'))->assertUnprocessable()->assertJsonPath('data.task', 4)->assertJsonPath('data.status', 'failed');
         $this->assertEmpty($this->environment->read()['INSTALLATION']);
         $this->assertSame(1, DB::connection('installation')->table('users')->count());
+        $this->assertSame(0, DB::connection('installation')->table('media')->count());
+        $this->environment->write(['INSTALLATION_LOCALE' => 'fa']);
+        $this->get(route('installation.intro'))->assertOk()
+            ->assertSee('وب‌سایت دیجیتال')
+            ->assertSee('data-website-options disabled', false)
+            ->assertSee('name="website_profile" value="digital" checked', false);
         unlink($this->directory.'/public/storage');
         $this->postJson(route('installation.next'))->assertOk()->assertJsonPath('data.task', 5);
+        $this->assertSame(0, DB::connection('installation')->table('media')->count());
+        $slide = public_path('images/themes/rozaneh/courtyard.webp');
+        File::delete($slide);
+        $this->postJson(route('installation.next'))->assertUnprocessable()->assertJsonPath('data.task', 5);
+        $this->assertSame(0, DB::connection('installation')->table('media')->count());
+        $this->assertSame(0, DB::connection('installation')->table('posts')->count());
+        File::copy(base_path('public/images/themes/rozaneh/courtyard.webp'), $slide);
         $this->postJson(route('installation.next'))->assertOk()->assertJsonPath('data.completed', true);
         $this->assertSame(1, DB::connection('installation')->table('users')->count());
+        $folder = DB::connection('installation')->table('media')->where('type', 'c')->where('name', 'Jobic')->sole();
+        $this->assertSame(12, DB::connection('installation')->table('media')->where('parent_id', $folder->id)->count());
     }
 
     public function test_concurrent_mutation_cannot_obtain_installation_lock(): void

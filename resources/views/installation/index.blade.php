@@ -93,6 +93,26 @@
                 <section data-step="6" class="installation-panel installation-final-panel" @if ($progress['step'] < 5) hidden @endif>
                     <header class="installation-panel-heading"><div class="installation-requirements-art"><x-installation.identity-art variant="install" /><span class="installation-handnote installation-handnote--hero">{{ __('installation.visual.install_note') }}<span aria-hidden="true">⤺</span></span></div><h2 tabindex="-1">{{ __('installation.steps.6') }}</h2><p>{{ __('installation.step_descriptions.6') }}</p></header>
                     <div class="installation-finish-layout"><div class="installation-finish-card installation-run-card">
+                    <fieldset class="installation-website-options" data-website-options @disabled($progress['website_profile'] !== null)>
+                        <legend>{{ __('installation.website.title') }}</legend>
+                        <div class="installation-website-options__grid">
+                            @foreach ($websiteProfiles as $profile)
+                                <label class="installation-website-option">
+                                    <input type="radio" name="website_profile" value="{{ $profile }}" @checked(($progress['website_profile'] ?? 'empty') === $profile)>
+                                    <span class="installation-website-option__icon" aria-hidden="true">
+                                        <x-vuero.icon :name="$profile === 'empty' ? 'layout-navbar' : 'globe'" size="19" />
+                                    </span>
+                                    <span class="installation-website-option__copy">
+                                        <strong>{{ __('installation.website.'.$profile.'.title') }}</strong>
+                                        <small>{{ __('installation.website.'.$profile.'.description') }}</small>
+                                    </span>
+                                    <span class="installation-website-option__indicator" aria-hidden="true">
+                                        <x-vuero.icon name="check" size="15" />
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </fieldset>
                     <div class="reqv-summary"><div class="reqv-ring" data-install-ring style="--readiness: {{ $progress['percent'] }}%" aria-hidden="true"><span data-install-count dir="ltr">{{ $progress['task'] }} / {{ count($tasks) }}</span></div><div class="reqv-summary__copy"><h3 data-run-heading>{{ __('installation.visual.run_'.($progress['status'] === 'running' ? 'running' : ($progress['status'] === 'failed' ? 'failed' : 'pending'))) }}</h3><p>{{ __('installation.visual.run_hint') }}</p><progress class="installation-run-progress" max="100" value="{{ $progress['percent'] }}" data-run-progress aria-label="{{ __('installation.steps.6') }}"></progress>
                     <p data-run-label role="status" aria-live="polite">{{ $progress['percent'] }}%</p></div></div>
                     <ol class="installation-tasks">
