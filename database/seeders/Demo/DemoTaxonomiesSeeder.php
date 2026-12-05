@@ -31,7 +31,7 @@ final class DemoTaxonomiesSeeder extends Seeder
             ->first();
     }
 
-    public function ensure(string $type, string $key, string $fa, string $en,
+    public function ensure(string $type, string $key, string $fa, ?string $en,
         ?string $slug = null, ?int $parentId = null): Taxonomy
     {
         return DB::transaction(function () use ($type, $key, $fa, $en, $slug, $parentId): Taxonomy {
@@ -43,10 +43,7 @@ final class DemoTaxonomiesSeeder extends Seeder
                 'type' => $type,
                 'ordering' => 0,
                 'status' => true,
-                'translation' => [
-                    'fa' => ['name' => $fa],
-                    'en' => ['name' => $en],
-                ],
+                'translation' => ['fa' => ['name' => $fa]] + ($en === null ? [] : ['en' => ['name' => $en]]),
             ];
             if ($slug !== null) {
                 $payload['slug'] = $slug;

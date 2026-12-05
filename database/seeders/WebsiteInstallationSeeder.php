@@ -20,7 +20,7 @@ use RuntimeException;
 
 class WebsiteInstallationSeeder extends Seeder
 {
-    public function run(SiteThemes $themes): void
+    public function run(SiteThemes $themes, bool $starterContent = true): void
     {
         $this->call(InstallationSeeder::class);
 
@@ -37,13 +37,18 @@ class WebsiteInstallationSeeder extends Seeder
             $runtime->locked(fn () => $runtime->set($theme->namespace, true));
         }
 
-        DB::transaction(function () use ($key, $modules): void {
-            if (LayoutPage::query()->where('application', $key)->where('page', 'home')->exists()) {
+        DB::transaction(function () use ($key, $modules, $starterContent): void {
+            $assignment = LayoutPage::query()->where('application', $key)->where('page', 'home')->first();
+            if ($assignment) {
+                $layout = $assignment->layout;
+            } else {
+                $layout = Layout::query()->create(['name' => __('site.starter_layout'), 'status' => true]);
+                $layout->layoutPages()->create(['application' => $key, 'page' => 'home']);
+            }
+            if (! $starterContent || $layout->layoutPlugins()->exists()) {
                 return;
             }
 
-            $layout = Layout::query()->create(['name' => __('site.starter_layout'), 'status' => true]);
-            $layout->layoutPages()->create(['application' => $key, 'page' => 'home']);
             foreach ($modules as $position => $module) {
                 $instance = $module->plugins()->firstOrCreate([], [
                     'name' => trans($module->info['title']),
@@ -57,7 +62,10 @@ class WebsiteInstallationSeeder extends Seeder
                 ]);
             }
         });
-        $this->call(RozanehSlideshowSeeder::class);
+        $this->call(BlogLayoutSeeder::class);
+        if ($starterContent) {
+            $this->call(RozanehSlideshowSeeder::class);
+        }
     }
 
     private function install(string $namespace): Extension

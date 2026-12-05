@@ -21,13 +21,15 @@ use JobMetric\Post\Models\Post;
 /** Register the editable media and banner used by the Rozaneh homepage. */
 final class RozanehSlideshowSeeder extends Seeder
 {
+    public const IMAGES = ['hero' => 'rozaneh-arch', 'courtyard' => 'rozaneh-courtyard'];
+
     public function run(FileManager $files, Posts $posts, SiteThemes $themes): void
     {
         $folder = Media::query()->where('type', 'c')->whereNull('parent_id')
             ->where('name', 'Jobic')->first() ?? $files->createFolder('Jobic', null);
 
         $ids = [];
-        foreach (['hero' => 'rozaneh-arch', 'courtyard' => 'rozaneh-courtyard'] as $source => $name) {
+        foreach (self::IMAGES as $source => $name) {
             $path = public_path('images/themes/rozaneh/'.$source.'.webp');
             $image = $files->upload(new UploadedFile($path, $name.'.webp', 'image/webp', null, true),
                 (int) $folder->id, resolution: 'skip', allowDuplicate: true);

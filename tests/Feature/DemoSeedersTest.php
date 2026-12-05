@@ -35,12 +35,12 @@ class DemoSeedersTest extends TestCase
         $admin = User::query()->where('email', 'admin@jobic.test')->firstOrFail();
         $this->assertTrue($admin->memberships()->whereHas('role', fn ($query) => $query->where('is_super', true))->exists());
         $this->assertSame(1, Role::query()->where('name', 'Jobic demo content editor')->count());
-        $this->assertSame(2, Taxonomy::query()->where('type', 'category')->count());
-        $this->assertSame(2, Taxonomy::query()->where('type', 'tag')->count());
+        $this->assertSame(3, Taxonomy::query()->where('type', 'category')->count());
+        $this->assertSame(4, Taxonomy::query()->where('type', 'tag')->count());
         $this->assertSame(1, Taxonomy::query()->where('type', 'menu')->count());
-        $this->assertSame(2, Taxonomy::query()->where('type', 'like', 'menu_%')->count());
-        $this->assertSame(2, Post::query()->where('type', 'post')->count());
-        $this->assertSame(1, Post::query()->where('type', 'page')->count());
+        $this->assertSame(4, Taxonomy::query()->where('type', 'like', 'menu_%')->count());
+        $this->assertSame(10, Post::query()->where('type', 'post')->count());
+        $this->assertSame(2, Post::query()->where('type', 'page')->count());
         $this->assertSame(1, PostWorkflowDefinition::query()->where('state', 'draft')->count());
         $this->assertNull(PostWorkflowDefinition::query()->where('state', 'active')->first());
         $this->assertSame('My real title', Setting::query()->where('key', 'jobic_seo_meta_title')->value('value'));
@@ -49,7 +49,8 @@ class DemoSeedersTest extends TestCase
         $this->assertInstanceOf(Media::class, $image);
         $this->assertTrue(Storage::disk($image->disk)->exists(app(FileManager::class)->path($image)));
 
-        $post = Post::query()->where('type', 'post')->published()->sole();
+        $post = Post::query()->where('type', 'post')->published()
+            ->whereHas('slugRecord', fn ($slug) => $slug->where('slug', 'jobic-demo-welcome'))->sole();
         $this->assertSame('به Jobic خوش آمدید', $post->getTranslation('title', 'fa'));
         $this->assertSame('Welcome to Jobic', $post->getTranslation('title', 'en'));
         $this->assertNotNull(app(EditorDocuments::class)->read($post, 'fa'));
@@ -59,10 +60,10 @@ class DemoSeedersTest extends TestCase
 
         $this->seed(DemoSeeder::class);
 
-        $this->assertSame(3, Post::query()->count());
+        $this->assertSame(12, Post::query()->count());
         $this->assertSame(1, PostWorkflowDefinition::query()->count());
-        $this->assertSame(7, Taxonomy::query()->count());
-        $this->assertSame(1, Media::query()->where('type', 'f')->count());
+        $this->assertSame(12, Taxonomy::query()->count());
+        $this->assertSame(11, Media::query()->where('type', 'f')->count());
         $this->assertSame(1, Role::query()->where('name', 'Jobic demo content editor')->count());
         $this->assertSame('My real title', Setting::query()->where('key', 'jobic_seo_meta_title')->value('value'));
     }

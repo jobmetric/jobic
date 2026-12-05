@@ -7,6 +7,7 @@ namespace Database\Seeders\Demo;
 use App\Models\User;
 use App\Services\Posts\PostLifecycleView;
 use App\Services\Posts\Posts;
+use Database\Seeders\SamplePagesSeeder;
 use Illuminate\Database\Seeder;
 use JobMetric\Post\Models\Post;
 use RuntimeException;
@@ -45,24 +46,8 @@ final class DemoPostsSeeder extends Seeder
                 'tags' => $tag ? [(int) $tag->id] : []],
         ]));
 
-        $this->ensure('page', 'about-page', 'jobic-demo-about', [
-            'fa' => [
-                'title' => 'دربارهٔ این وب‌سایت',
-                'excerpt' => 'برگهٔ نمونه برای معرفی وب‌سایت.',
-                'content' => $this->document('دربارهٔ ما', [
-                    'این برگه فقط یک نمونه است. داستان و اطلاعات واقعی مجموعهٔ خود را جایگزین آن کنید.',
-                    'پیش از انتشار نهایی، راه‌های تماس و پیوندهای منو را بررسی کنید.',
-                ], 'fa'),
-            ],
-            'en' => [
-                'title' => 'About this website',
-                'excerpt' => 'A sample page for introducing your website.',
-                'content' => $this->document('About us', [
-                    'This page is a sample. Replace it with the real story of your organization.',
-                    'Check your contact details and navigation links before launch.',
-                ], 'en'),
-            ],
-        ], $actor);
+        $this->callWith(SamplePagesSeeder::class, ['actor' => $actor]);
+        $this->callWith(DigitalEditorialSeeder::class, ['actor' => $actor]);
 
         $this->ensure('post', 'release-draft', 'jobic-demo-release-draft', [
             'fa' => ['title' => 'پیش‌نویس اخبار سایت', 'excerpt' => 'نمونهٔ مطلب در انتظار بازبینی.'],
