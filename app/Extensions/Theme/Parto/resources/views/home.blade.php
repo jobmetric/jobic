@@ -13,8 +13,7 @@
         .flat-site__intro h1 { font-size: clamp(2.3rem, 7vw, 4.5rem); font-weight: 800; line-height: 1.15; }
         .flat-site__intro p { margin-block: .5rem; color: var(--text-soft, #516174); }
         .flat-site__intro p:first-child { color: var(--primary, #087e68); font-weight: 700; }
-        .flat-site .starter-slideshow,
-        .flat-site .starter-articles article { border-radius: .35rem; box-shadow: none; }
+        .flat-site .starter-slideshow { border-radius: .35rem; box-shadow: none; }
         .flat-site .starter-slide:not(.starter-slide--banner) {
             min-block-size: var(--carousel-height, var(--carousel-ratio-height, clamp(14rem, 34vw, 25rem)));
             background: #d9eee8;
@@ -22,12 +21,10 @@
         }
         .flat-site .starter-slide:not(.starter-slide--banner) :is(h2, p, span) { color: inherit; }
         .flat-site .starter-slide:not(.starter-slide--banner) > p:first-child { color: #23594e; }
-        .flat-site .starter-articles article { background: var(--surface, #fff); border: 1px solid var(--border, #dee5eb); }
         .flat-site__columns { display: grid; gap: 1.5rem; }
         .flat-site__columns > * { min-inline-size: 0; }
         @media (min-width: 850px) {
             .flat-site__columns--with-sidebar { grid-template-columns: minmax(0, 1fr) minmax(14rem, 26%); }
-            .flat-site__columns aside .starter-articles__grid { grid-template-columns: minmax(0, 1fr); }
         }
     </style>
 @endpush

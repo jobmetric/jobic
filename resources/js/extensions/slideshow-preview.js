@@ -17,6 +17,10 @@ export function bindSlideshowPreview(form, getData) {
     const header = dialog.querySelector('header');
     const body = dialog.querySelector('.crud-dialog-body');
     const deviceList = dialog.querySelector('.slideshow-preview-dialog__devices');
+    const layout = dialog.querySelector('[data-preview-layout]');
+    const savedLayout = form.querySelector('[data-plugin-fields] select[name="layout"]');
+    const layoutField = layout?.closest('.crud-field');
+    let activeDevice = devices[0];
     let pending = false;
     let requestId = 0;
     let measuredHeight;
@@ -27,7 +31,7 @@ export function bindSlideshowPreview(form, getData) {
         const height = measuredHeight ?? defaultHeight;
         const layout = getComputedStyle(body);
         const limit = parseFloat(getComputedStyle(dialog).maxHeight);
-        const available = limit - header.offsetHeight - deviceList.offsetHeight - errorStatus.offsetHeight
+        const available = limit - header.offsetHeight - deviceList.offsetHeight - (layoutField?.offsetHeight || 0) - errorStatus.offsetHeight
             - parseFloat(layout.paddingTop) - parseFloat(layout.paddingBottom) - parseFloat(layout.rowGap) * 2 - 4;
         const scale = Math.min(1, frameArea.clientWidth / width, Math.max(1, available) / height);
         deviceFrame.style.setProperty('--preview-width', `${width}px`);
@@ -41,6 +45,7 @@ export function bindSlideshowPreview(form, getData) {
         if (event.source !== frame.contentWindow || data?.type !== 'jobic:slideshow-preview:size'
             || data.device !== frame.dataset.previewDevice || !Number.isFinite(data.height) || data.height < 1) return;
 
+        if (layout) return;
         measuredHeight = data.height;
         fitFrame();
     });
@@ -53,8 +58,9 @@ export function bindSlideshowPreview(form, getData) {
     };
 
     const show = async button => {
-        if (pending) return;
+        if (pending && !layout) return;
         const request = ++requestId;
+        activeDevice = button;
         setBusy(true);
         const device = button.dataset.previewDevice;
         const data = getData();
@@ -79,7 +85,19 @@ export function bindSlideshowPreview(form, getData) {
 
     opener.addEventListener('click', () => {
         dialog.showModal();
+        if (layout && savedLayout) {
+            layout.replaceChildren(...[...savedLayout.options].filter(option => option.value).map(option => option.cloneNode(true)));
+            layout.value = savedLayout.value || 'grid';
+            window.jQuery?.(layout).trigger('change.select2');
+        }
         show(devices[0]);
+    });
+    layout?.addEventListener('change', () => {
+        if (!savedLayout || !layout.value || layout.value === savedLayout.value) return;
+        savedLayout.value = layout.value;
+        savedLayout.dispatchEvent(new Event('change', { bubbles: true }));
+        window.jQuery?.(savedLayout).trigger('change.select2');
+        show(activeDevice);
     });
     devices.forEach(button => button.addEventListener('click', () => show(button)));
     dialog.querySelector('[data-slideshow-preview-close]').addEventListener('click', () => dialog.close());

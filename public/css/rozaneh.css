@@ -570,43 +570,6 @@
     outline-offset: 2px;
 }
 
-.rozaneh-home .starter-articles {
-    border-block-start: 0;
-    padding-block-start: 0;
-}
-
-.rozaneh-home .starter-articles h2 {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: .9rem;
-    font-size: clamp(1.6rem, 3.3vw, 2.7rem);
-}
-
-.rozaneh-home .starter-articles h2::before {
-    inline-size: .72em;
-    block-size: .88em;
-    flex: none;
-    border: .09em solid var(--rozaneh-accent);
-    border-start-start-radius: 50%;
-    border-start-end-radius: 50%;
-    content: '';
-}
-
-.rozaneh-home .starter-articles__grid article {
-    padding: clamp(1.25rem, 3vw, 2rem);
-    border: 1px solid var(--border);
-    border-block-start: 3px solid color-mix(in srgb, var(--rozaneh-accent) 54%, var(--border));
-    border-radius: .85rem;
-    background: var(--surface, #fff);
-    box-shadow: 0 14px 24px -25px #39252a88;
-}
-
-.rozaneh-home .starter-articles__grid h3 {
-    font-size: clamp(1.05rem, 2vw, 1.35rem);
-    line-height: 1.5;
-}
-
 @media (max-width: 42rem) {
     .rozaneh-language > summary > bdi { display: none; }
 

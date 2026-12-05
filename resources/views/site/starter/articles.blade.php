@@ -1,11 +1,20 @@
-<section class="starter-articles starter-articles--{{ $layout }}" data-articles-layout="{{ $layout }}" aria-label="{{ $heading }}">
-    @if($showHeading)<h2>{{ $heading }}</h2>@endif
-    @if($sampleNotice)<p>{{ __('site.content_module.sample_heading') }}</p>@endif
-    @if($intro !== '')<p class="starter-articles__intro">{{ $intro }}</p>@endif
+@php($sectionLabel = $showHeading ? $heading : __('site.content_module.heading_default'))
+<section class="starter-articles starter-articles--{{ $layout }}" data-articles-layout="{{ $layout }}" aria-label="{{ $sectionLabel }}">
+    @if($showHeading || $intro !== '')
+        <header class="starter-articles__header">
+            @if($showHeading)
+                <h2 class="starter-articles__heading" @if($headingIcon ?? null) data-heading-icon @endif>
+                    @if($headingIcon ?? null)<x-form.icon-glyph :name="$headingIcon" :color="$headingIconColor ?? null" size="28" />@endif
+                    <span>{{ $heading }}</span>
+                </h2>
+            @endif
+            @if($intro !== '')<p class="starter-articles__intro">{{ $intro }}</p>@endif
+        </header>
+    @endif
 
     @switch($layout)
         @case('table')
-            <div class="starter-articles__scroll" tabindex="0" role="region" aria-label="{{ $heading }}">
+            <div class="starter-articles__scroll" tabindex="0" role="region" aria-label="{{ $sectionLabel }}">
                 <table>
                     <thead><tr><th scope="col">{{ __('site.content_module.article_column') }}</th>@if($showDate)<th scope="col">{{ __('site.content_module.date_column') }}</th>@endif</tr></thead>
                     <tbody>
@@ -31,6 +40,7 @@
         @case('timeline')
         @case('ranked')
         @case('journal')
+        @case('rozaneh-ledger')
             <ol class="starter-articles__sequence">
                 @foreach($articles as $article)
                     <li>@include('site.starter.article-entry', ['details' => true])</li>
@@ -41,7 +51,7 @@
         @case('ticker')
         @case('directory')
         @case('compact')
-            <ul class="starter-articles__links" @if($layout === 'ticker') tabindex="0" aria-label="{{ $heading }}" @endif>
+            <ul class="starter-articles__links" @if($layout === 'ticker') tabindex="0" aria-label="{{ $sectionLabel }}" @endif>
                 @foreach($articles as $article)
                     <li>@include('site.starter.article-entry', ['details' => $layout === 'directory'])</li>
                 @endforeach
@@ -51,6 +61,9 @@
         @case('split')
         @case('magazine')
         @case('digest')
+        @case('rozaneh-cover')
+        @case('rozaneh-courtyard')
+        @case('rozaneh-alcove')
             <div class="starter-articles__lead-layout">
                 @foreach($articles as $article)
                     @if($loop->first)
@@ -64,7 +77,7 @@
             </div>
             @break
         @default
-            <div @class(['starter-articles__grid', 'starter-articles__grid--list' => $layout === 'list']) @if($layout === 'carousel') tabindex="0" role="region" aria-label="{{ $heading }}" @endif>
+            <div @class(['starter-articles__grid', 'starter-articles__grid--list' => $layout === 'list']) @if(in_array($layout, ['carousel', 'rozaneh-rail'], true)) tabindex="0" role="region" aria-label="{{ $sectionLabel }}" @endif>
                 @foreach($articles as $article)
                     <article>@include('site.starter.article-entry', ['details' => true])</article>
                 @endforeach

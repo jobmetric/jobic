@@ -40,12 +40,13 @@ class StarterHomepageTest extends TestCase
 {
     use DatabaseMigrations;
 
-    public function test_articles_module_renders_all_twenty_registered_layouts(): void
+    public function test_articles_module_renders_all_registered_layouts(): void
     {
         $manifest = json_decode(file_get_contents(app_path('Extensions/Module/JobicStarterArticles/extension.json')), true, flags: JSON_THROW_ON_ERROR);
         $fields = collect($manifest['form']['sections'][0]['groups'])->flatMap(fn (array $group): array => $group['fields'])->keyBy('name');
         $layouts = array_keys($fields['layout']['options']);
-        $this->assertCount(20, $layouts);
+        $this->assertCount(30, $layouts);
+        $this->assertCount(10, array_filter($layouts, static fn (string $layout): bool => str_starts_with($layout, 'rozaneh-')));
         $module = app(JobicStarterArticles::class);
 
         foreach (['en', 'fa'] as $locale) {
@@ -211,6 +212,32 @@ class StarterHomepageTest extends TestCase
             $contentInstance = $assignment->layout->layoutPlugins()->where('position', 'content')
                 ->whereIn('plugin_id', $content->plugins()->select('id'))->sole()->plugin;
             $contentRoute = route('admin.settings.extensions.plugins.update', [$content->id, $contentInstance->id]);
+            $this->get(route('admin.settings.extensions.plugins.edit', [$content->id, $contentInstance->id]))
+                ->assertOk()->assertSee('data-slideshow-preview-open', false)->assertSee('<dialog class="crud-dialog slideshow-preview-dialog"', false)
+                ->assertSee('data-preview-layout', false)->assertSee('data-icon-picker-group="content"', false)
+                ->assertSee('type="color"', false)
+                ->assertSeeInOrder(['id="plugin-heading_en"', 'id="plugin-intro_en"', 'id="plugin-heading_fa"', 'id="plugin-intro_fa"'], false)
+                ->assertDontSee('data-articles-preview', false);
+            $this->assertGreaterThan(3500, count(\App\CustomFields\IconPicker\IconPicker::icons()));
+            $previewRoute = route('admin.settings.extensions.plugins.preview', $content->id);
+            $preview = $this->postJson($previewRoute, ['device' => 'mobile', 'fields' => [
+                'layout' => 'rozaneh-cover', 'heading_icon' => 'tabler-filled-heart:#2563eb', 'show_samples' => '1',
+                'heading_en' => 'Unsaved heading', 'intro_en' => 'Unsaved introduction',
+            ]])->assertOk()->json('data.html');
+            $this->assertStringContainsString('data-articles-layout="rozaneh-cover"', $preview);
+            $this->assertStringContainsString('css/site-articles.css', $preview);
+            $this->assertStringContainsString('starter-articles__heading', $preview);
+            $this->assertStringContainsString('Unsaved heading', $preview);
+            preg_match('/<header class="starter-articles__header">(.*?)<\/header>/s', $preview, $previewHeader);
+            $this->assertSame('Unsaved heading Unsaved introduction', trim(preg_replace('/\s+/', ' ', strip_tags($previewHeader[1] ?? ''))));
+            $this->assertStringNotContainsString('class="starter-articles__sample"', $preview);
+            $this->assertStringContainsString('width="28"', $preview);
+            $this->assertStringContainsString('data-icon="tabler-filled-heart"', $preview);
+            $this->assertStringContainsString('style="color: #2563eb"', $preview);
+            $this->assertStringContainsString('data-heading-icon', $preview);
+            $this->assertNotSame('tabler-filled-heart:#2563eb', $contentInstance->fresh()->fields['heading_icon'] ?? null);
+            $this->postJson($previewRoute, ['device' => 'desktop', 'fields' => ['heading_icon' => 'lucide-book-open:red']])
+                ->assertUnprocessable()->assertJsonValidationErrors('fields.heading_icon');
             $contentSettings = [
                 '_version' => app(Extensions::class)->pluginVersion($contentInstance),
                 'name' => $contentInstance->name,
@@ -239,20 +266,25 @@ class StarterHomepageTest extends TestCase
             $this->assertStringContainsString('<time ', $latest);
             $this->assertStringContainsString('Read our pages', $latest);
             $this->assertStringContainsString('Public page', $latest);
-            $this->assertStringNotContainsString('<h2>', $latest);
+            $this->assertStringNotContainsString('starter-articles__heading', $latest);
             $this->assertStringNotContainsString('Public post', $latest);
             $this->assertStringNotContainsString('Private draft', $latest);
+            $defaultHeading = app(JobicStarterArticles::class)->handle(['source' => 'latest_pages', 'heading_en' => '']);
+            $this->assertStringContainsString(__('site.content_module.heading_default'), $defaultHeading);
             $this->postJson($contentRoute, $contentSettings + ['fields' => ['content_ids' => [0]]])
                 ->assertUnprocessable()->assertJsonValidationErrors('fields.content_ids');
             $savedContent = $this->postJson($contentRoute, $contentSettings + ['fields' => [
                 'content_ids' => [...$selection, $draft->id],
                 'heading_en' => 'Picked content',
+                'intro_en' => 'A short introduction',
                 'heading_fa' => 'انتخاب‌های ما',
                 'layout' => 'list',
+                'heading_icon' => 'book-open',
                 'show_excerpt' => '0',
             ]])->assertOk();
             $this->withSession(['site_locale' => 'en'])->get(route('home'))->assertOk()
-                ->assertSeeInOrder(['Picked content', 'starter-articles__grid--list', 'Public post', 'Public page'], false)
+                ->assertSeeInOrder(['Picked content', 'A short introduction', 'starter-articles__grid--list', 'Public post', 'Public page'], false)
+                ->assertSee('width="28"', false)
                 ->assertDontSee('Public excerpt')->assertDontSee('Private draft')->assertDontSee('انتخاب‌های ما');
             $this->withSession(['site_locale' => 'fa'])->get(route('home'))->assertOk()
                 ->assertSeeInOrder(['انتخاب‌های ما', 'نوشته عمومی', 'صفحه عمومی'])

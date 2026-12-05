@@ -2,15 +2,18 @@
 @section('title'){{ $pluginPageTitle }}@endsection
 @section('content')
 @php($hasSlideshowPreview = $extension->namespace === \App\Extensions\Module\JobicSlideshow\JobicSlideshow::class)
+@php($hasArticlesPreview = $extension->namespace === \App\Extensions\Module\JobicStarterArticles\JobicStarterArticles::class)
+@php($hasPreview = $hasSlideshowPreview || $hasArticlesPreview)
+@php($previewTitle = __('site.preview'))
 <form class="crud-page crud-language-form" data-extension-form method="POST" action="{{ $record ? route('admin.settings.extensions.plugins.update', [$extension->id, $record->id]) : route('admin.settings.extensions.plugins.store', $extension->id) }}" data-new-url="{{ route('admin.settings.extensions.plugins.create', $extension->id) }}">
     @csrf
     @if($version)<input type="hidden" name="_version" value="{{ $version }}">@endif
-    <header @class(['crud-toolbar', 'is-sticky', 'crud-plugin-preview-toolbar' => $hasSlideshowPreview])>
+    <header @class(['crud-toolbar', 'is-sticky', 'crud-plugin-preview-toolbar' => $hasPreview])>
         <div><h1>{{ $pluginPageTitle }}</h1></div>
-        @if($hasSlideshowPreview)
+        @if($hasPreview)
             <div class="crud-plugin-preview-toolbar__actions">
                 <button type="button" class="vuero-button" data-slideshow-preview-open>
-                    <x-vuero.icon name="layout-navbar" size="16" />{{ __('site.carousel_preview') }}
+                    {{ $previewTitle }}
                 </button>
                 <div data-crud-toolbar></div>
             </div>
@@ -24,7 +27,7 @@
         <x-form.field variant="crud" :label="__('extensions.name')" for="plugin-name" error="name"><x-form.input id="plugin-name" name="name" :value="$record?->name ?? trans($extension->info['title'] ?? $extension->name)" maxlength="255" required /></x-form.field>
         <x-form.field variant="crud" :label="__('extensions.status')" for="plugin-status" error="status"><x-form.select id="plugin-status" name="status"><option value="1" @selected($record?->status ?? true)>{{ __('extensions.active') }}</option><option value="0" @selected($record && !$record->status)>{{ __('extensions.inactive') }}</option></x-form.select></x-form.field>
     </fieldset>
-    @if($hasSlideshowPreview)
+    @if($hasPreview)
         @include('extensions.slideshow-preview-dialog')
     @endif
     @include('extensions.plugin-settings')

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Support\Application\ApplicationDriverManager;
+use App\CustomFields\IconPicker\IconPicker;
 use App\Support\LocalizedValidator;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Support\Facades\Validator;
@@ -57,7 +58,10 @@ class AppServiceProvider extends ServiceProvider
             return;
         }
 
-        foreach ($this->app->make('CustomFieldRegistry')->all() as $customField) {
+        $registry = $this->app->make('CustomFieldRegistry');
+        $registry->register(new IconPicker);
+
+        foreach ($registry->all() as $customField) {
             $macro = Str::camel($customField::type());
 
             if (! CustomFieldBuilder::hasMacro($macro)) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Extensions;
 
 use App\Extensions\Module\JobicSlideshow\JobicSlideshow;
+use App\Extensions\Module\JobicStarterArticles\JobicStarterArticles;
 use App\Facades\Hooks;
 use App\Http\Requests\Extensions\BulkRequest;
 use App\Http\Requests\Extensions\ExtensionBulkRequest;
@@ -1288,7 +1289,7 @@ class Extensions extends AbstractCrudService
     }
 
     /**
-     * Validate unsaved slideshow settings and render an isolated device preview.
+     * Validate unsaved module settings and render an isolated device preview.
      *
      * @param int $extensionId
      * @param array<string, mixed> $input
@@ -1299,18 +1300,22 @@ class Extensions extends AbstractCrudService
     public function pluginPreview(int $extensionId, array $input): Response
     {
         $extension = Extension::findOrFail($extensionId);
-        abort_unless($extension->namespace === JobicSlideshow::class && ExtensionRegistry::has($extension->namespace), 404);
+        abort_unless(in_array($extension->namespace, [JobicSlideshow::class, JobicStarterArticles::class], true)
+            && ExtensionRegistry::has($extension->namespace), 404);
 
         $rules = array_filter(StorePluginRequest::rulesFor($input, ['extension_id' => $extensionId]),
             fn ($key) => $key === 'fields' || str_starts_with($key, 'fields.'), ARRAY_FILTER_USE_KEY);
         $request = (new StorePluginRequest)->setExtensionId($extensionId);
         $fields = Validator::make($input, $rules, $request->messages(), $request->attributes())->validate()['fields'] ?? [];
         $device = $input['device'];
-        $markup = app(JobicSlideshow::class)->preview($fields, $device);
+        $articles = $extension->namespace === JobicStarterArticles::class;
+        $markup = $articles ? app(JobicStarterArticles::class)->handle($fields) : app(JobicSlideshow::class)->preview($fields, $device);
+        $title = trans('site.preview');
+        $empty = trans($articles ? 'site.content_module.preview_empty' : 'site.carousel_preview_empty');
         $rozaneh = app(SiteThemes::class)->active()?->namespace === \App\Extensions\Theme\Rozaneh\Rozaneh::class;
 
-        return Response::make(true, trans('site.carousel_preview'), [
-            'html' => view('extensions.slideshow-preview', compact('markup', 'rozaneh', 'device'))->render(),
+        return Response::make(true, $title, [
+            'html' => view('extensions.slideshow-preview', compact('markup', 'rozaneh', 'device', 'title', 'empty', 'articles'))->render(),
         ]);
     }
 

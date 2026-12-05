@@ -114,10 +114,19 @@ final class ModuleForms
                     if (! is_array($group) || ! is_string($group['label'] ?? null) || ! is_array($group['fields'] ?? null)) {
                         throw new InvalidArgumentException('Invalid module settings group.');
                     }
-                    $tab->group(function (GroupBuilder $builder) use ($group): void {
-                        $builder->label($group['label']);
-                        $this->addFields($builder, $group['fields']);
-                    });
+                    if ($group['localized'] ?? false) {
+                        foreach (LocaleCatalog::all() as $locale => $language) {
+                            $tab->group(function (GroupBuilder $builder) use ($group, $locale, $language): void {
+                                $builder->label(trans($group['label'], ['language' => $language['name']]));
+                                $this->addFields($builder, $group['fields'], $locale);
+                            });
+                        }
+                    } else {
+                        $tab->group(function (GroupBuilder $builder) use ($group): void {
+                            $builder->label($group['label']);
+                            $this->addFields($builder, $group['fields']);
+                        });
+                    }
                 }
             });
         }
@@ -130,15 +139,16 @@ final class ModuleForms
      *
      * @param TabBuilder|GroupBuilder $container
      * @param list<array<string, mixed>> $fields
+     * @param string|null $groupLocale
      *
      * @return void
      * @throws InvalidArgumentException
      */
-    private function addFields(TabBuilder|GroupBuilder $container, array $fields): void
+    private function addFields(TabBuilder|GroupBuilder $container, array $fields, ?string $groupLocale = null): void
     {
         foreach ($fields as $field) {
             $type = $field['type'] ?? null;
-            if (! in_array($type, ['select', 'text', 'password'], true)
+            if (! in_array($type, ['select', 'text', 'password', 'icon_picker'], true)
                 || ! is_string($field['name'] ?? null) || ! preg_match('/\A[a-z][a-z0-9_]*\z/', $field['name'])
                 || ! is_string($field['label'] ?? null)) {
                 throw new InvalidArgumentException('Invalid module setting field.');
@@ -147,6 +157,9 @@ final class ModuleForms
             if ($type === 'text' && ($field['localized'] ?? false)) {
                 $localized = [];
                 foreach (LocaleCatalog::all() as $locale => $language) {
+                    if ($groupLocale !== null && $groupLocale !== $locale) {
+                        continue;
+                    }
                     $localized[] = array_replace($field, [
                         'name' => $field['name'].'_'.$locale,
                         'label' => trans($field['label'], ['language' => $language['name']]),
@@ -163,6 +176,7 @@ final class ModuleForms
                 $control = match ($type) {
                     'select' => $builder::select(),
                     'password' => $builder::password(),
+                    'icon_picker' => $builder::iconPicker(),
                     'text' => $builder::text(),
                 };
                 $control->name($field['name'])->label($field['label']);
@@ -176,6 +190,8 @@ final class ModuleForms
                         $constraints = ['array', 'list', 'max:24', Rule::in(array_column($options, 'value'))];
                     }
                     $control->options($options)->validation([...$rules, ...$constraints]);
+                } elseif ($type === 'icon_picker') {
+                    $control->validation($rules);
                 } else {
                     $control->validation([...$rules, 'string', 'max:'.max(1, min((int) ($field['max_length'] ?? 255), 4096))]);
                 }

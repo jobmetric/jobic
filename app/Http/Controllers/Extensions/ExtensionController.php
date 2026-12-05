@@ -376,7 +376,7 @@ class ExtensionController extends Controller
     }
 
     /**
-     * Return a read-only rendering of the submitted slideshow settings.
+     * Return a read-only rendering of the submitted module settings.
      *
      * @param PluginPreviewRequest $request
      * @param int $extension
@@ -386,9 +386,9 @@ class ExtensionController extends Controller
      */
     public function previewPlugin(PluginPreviewRequest $request, int $extension): JsonResponse
     {
-        Page::prepare('slideshow-preview');
+        Page::prepare('plugin-preview');
         Page::addStyle('css/site-home.css');
-        Page::addStyle('css/site-article-tiles.css');
+        Page::addStyle('css/site-articles.css');
         Page::addScript('js/site-carousel.js');
 
         return response()->json($this->extensions->pluginPreview($extension, $request->validated()));

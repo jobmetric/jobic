@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Extensions\Module\JobicStarterArticles;
 
 use App\Support\Extensions\JsonModule;
+use App\CustomFields\IconPicker\IconPicker;
 use App\Support\LocalizedDate;
 use JobMetric\Extension\Kernel\ExtensionCore;
 use JobMetric\Media\Models\Media;
@@ -37,7 +38,9 @@ final class JobicStarterArticles extends JsonModule
         $locale = app()->getLocale();
         $ids = array_values(array_unique(array_map('intval', (array) ($settings['content_ids'] ?? []))));
         $heading = trim((string) ($settings['heading_'.$locale] ?? ''));
+        $icon = IconPicker::selection($settings['heading_icon']);
         $sample = $settings['source'] === 'manual' && $ids === [];
+        $showHeading = (string) $settings['show_heading'] === '1';
         $articles = $sample
             ? ((string) $settings['show_samples'] === '1'
                 ? array_map(static fn (array $item): array => ['title' => $item[0], 'excerpt' => $item[1]], __('site.articles'))
@@ -47,10 +50,11 @@ final class JobicStarterArticles extends JsonModule
         return $articles === [] ? null : view('site.starter.articles', [
             'articles' => $articles,
             'heading' => $heading !== '' ? $heading : __($sample ? 'site.content_module.sample_heading' : 'site.content_module.heading_default'),
-            'sampleNotice' => $sample && $heading !== '',
             'intro' => trim((string) ($settings['intro_'.$locale] ?? '')),
             'layout' => $settings['layout'],
-            'showHeading' => $sample || (string) $settings['show_heading'] === '1',
+            'showHeading' => $showHeading,
+            'headingIcon' => $icon['name'] ?? null,
+            'headingIconColor' => $icon['color'] ?? null,
             'showExcerpt' => (string) $settings['show_excerpt'] === '1',
             'showDate' => (string) $settings['show_date'] === '1',
             'showType' => (string) $settings['show_type'] === '1',

@@ -76,7 +76,8 @@
             ]
           },
           {
-            "label": "site.content_module.appearance",
+            "label": "site.content_module.section_copy",
+            "localized": true,
             "fields": [
               {
                 "name": "heading",
@@ -84,6 +85,24 @@
                 "label": "site.content_module.heading",
                 "localized": true,
                 "max_length": 120
+              },
+              {
+                "name": "intro",
+                "type": "text",
+                "label": "site.content_module.intro",
+                "localized": true,
+                "max_length": 240
+              }
+            ]
+          },
+          {
+            "label": "site.content_module.appearance",
+            "fields": [
+              {
+                "name": "heading_icon",
+                "type": "icon_picker",
+                "label": "site.content_module.heading_icon",
+                "default": ""
               },
               {
                 "name": "layout",
@@ -110,7 +129,17 @@
                   "ranked": "site.content_module.ranked",
                   "quote": "site.content_module.quote",
                   "feature": "site.content_module.feature",
-                  "compact": "site.content_module.compact"
+                  "compact": "site.content_module.compact",
+                  "rozaneh-window": "site.content_module.rozaneh-window",
+                  "rozaneh-cover": "site.content_module.rozaneh-cover",
+                  "rozaneh-courtyard": "site.content_module.rozaneh-courtyard",
+                  "rozaneh-pair": "site.content_module.rozaneh-pair",
+                  "rozaneh-ledger": "site.content_module.rozaneh-ledger",
+                  "rozaneh-rail": "site.content_module.rozaneh-rail",
+                  "rozaneh-tiles": "site.content_module.rozaneh-tiles",
+                  "rozaneh-alcove": "site.content_module.rozaneh-alcove",
+                  "rozaneh-ribbon": "site.content_module.rozaneh-ribbon",
+                  "rozaneh-frames": "site.content_module.rozaneh-frames"
                 }
               },
               {
@@ -122,13 +151,6 @@
                   "0": "extensions.inactive",
                   "1": "extensions.active"
                 }
-              },
-              {
-                "name": "intro",
-                "type": "text",
-                "label": "site.content_module.intro",
-                "localized": true,
-                "max_length": 240
               },
               {
                 "name": "show_heading",

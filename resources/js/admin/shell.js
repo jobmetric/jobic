@@ -1,4 +1,5 @@
 import { announce } from '../common/toast';
+import '../common/icon-picker';
 import '../../css/admin-shell.css';
 import { bindSettingsForms, refreshPresentation } from './settings';
 

@@ -99,7 +99,8 @@ if (form) {
             Object.entries(error.errors || {}).forEach(([name, messages]) => {
                 const errorNode = form.querySelector(`[data-error-for="${CSS.escape(name)}"]`) || form.querySelector(`[data-error-for="${CSS.escape(name.split('.').slice(0, 2).join('.'))}"]`);
                 const raw = name.replace(/^fields\./, '');
-                const field = form.elements.namedItem(raw) || form.elements.namedItem(name);
+                const input = form.elements.namedItem(raw) || form.elements.namedItem(name);
+                const field = input?.closest?.('[data-icon-picker]')?.querySelector('[data-icon-picker-open]') || input;
                 if (errorNode) errorNode.textContent = [].concat(messages).join(' ');
                 if (field?.setAttribute) {
                     field.setAttribute('aria-invalid', 'true');

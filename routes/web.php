@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', \App\Http\Controllers\Site\HomeController::class)->name('home');
+Route::get('preview-fonts/iransans/{weight}.woff2', \App\Http\Controllers\Site\PreviewFontController::class)
+    ->whereIn('weight', ['regular', 'medium', 'bold'])->name('site.preview-font');
 Route::get('content/{type}/{post}/{path}', \App\Http\Controllers\Site\ContentController::class)
     ->whereNumber('post')->where('path', '.+')->name('site.content');
 Route::post('site/language', [\App\Http\Controllers\Site\HomeController::class, 'language'])

@@ -1,8 +1,8 @@
 @php
     $image = $article['image'] ?? null;
     $hasArtwork = $details && ($layout === 'list' && $image
+        || str_starts_with($layout, 'rozaneh-') && ($layout !== 'rozaneh-ledger' || $image)
         || in_array($layout, ['grid', 'magazine', 'spotlight', 'split', 'mosaic', 'carousel', 'journal', 'feature', 'digest'], true));
-    $mark = Illuminate\Support\Str::substr(trim($article['title']), 0, 1);
 @endphp
 <div @class([
     'article-tile', 'article-tile--'.$layout,
@@ -13,8 +13,6 @@
         <div class="article-tile__art" aria-hidden="true">
             @if($image)
                 <img src="{{ $image }}" alt="" width="720" height="480" loading="lazy" decoding="async">
-            @else
-                <span class="article-tile__monogram">{{ $mark }}</span>
             @endif
         </div>
     @endif

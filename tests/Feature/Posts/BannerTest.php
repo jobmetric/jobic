@@ -209,6 +209,17 @@ class BannerTest extends TestCase
         ])->assertOk()->json('data.html');
         $this->assertStringContainsString('Mobile-only slide', $preview);
         $this->assertStringNotContainsString('Descriptive alternative', $preview);
+
+        $this->actingAs(User::factory()->create(['ui_preferences' => ['locale' => 'fa']]));
+        $rtlPreview = $this->postJson(route('admin.settings.extensions.plugins.preview', $extension->id), [
+            'device' => 'mobile', 'fields' => ['banner_id' => $banner->id, 'mobile_banner_id' => $mobile],
+        ])->assertOk()->json('data.html');
+        $this->assertStringContainsString('PreviewIRANSans', $rtlPreview);
+        $this->assertStringContainsString(route('site.preview-font', ['weight' => 'bold']), $rtlPreview);
+        $this->get(route('site.preview-font', ['weight' => 'bold']), ['Origin' => 'null'])
+            ->assertOk()->assertHeader('Access-Control-Allow-Origin', '*')->assertHeader('Content-Type', 'font/woff2');
+        $this->get(route('site.preview-font', ['weight' => 'unknown']))->assertNotFound();
+
         $this->app->setLocale('fa');
         $this->assertStringContainsString('Published caption', app(JobicSlideshow::class)->handle(['banner_id' => $banner->id]) ?? '');
     }

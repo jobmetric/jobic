@@ -411,11 +411,16 @@
     "file": "assets/chevron-down-c6236ba1.svg",
     "src": "resources/icons/jobic/chevron-down.svg"
   },
+  "resources/js/admin/shell.css": {
+    "file": "assets/shell-5721810b.css",
+    "src": "resources/js/admin/shell.css"
+  },
   "resources/js/admin/shell.js": {
     "css": [
+      "assets/shell-5721810b.css",
       "assets/admin-shell-36447056.css"
     ],
-    "file": "assets/shell-f8d21b61.js",
+    "file": "assets/shell-32e6be7e.js",
     "imports": [
       "_toast-bc3a4876.js",
       "_settings-7f97dec8.js",
@@ -429,7 +434,7 @@
     "css": [
       "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/form-26094f6a.js",
+    "file": "assets/form-aee50881.js",
     "imports": [
       "_shared-b14dd971.js",
       "_page-1cca34fb.js",

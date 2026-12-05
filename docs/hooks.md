@@ -390,6 +390,10 @@ The eleven successful outcomes (`boards.saved/deleted`, `limits.saved`, `setting
 
 ## Extension management
 
+Bundled module forms can declare `type: "icon_picker"` or use `CustomFieldBuilder::iconPicker()` in fluent forms. The shared picker lazily loads the grouped Jobic, Lucide and filled Tabler SVG catalog. Values are a registered identifier, optionally followed by `:#RRGGBB` for a custom color. A bare identifier inherits the theme color. Existing IDs are preserved. The production build regenerates local assets from the pinned icon libraries and includes their licenses.
+
+The Articles module persists a single optional `heading_icon` identifier. Its toolbar opens the shared slideshow preview dialog, which can change the draft layout and switch devices. The preview reuses the permission-protected, read-only endpoint and real website renderer. Preview validates unsaved fields and emits no saving or saved hooks.
+
 The manager at `admin/settings/extensions` uses the existing ExtensionTypeRegistry and ExtensionRegistry. The following are CMS policy hooks; the package's existing lifecycle events remain unchanged. Callbacks follow the shared ascending priority and equal-priority registration order. They never receive ZIP bytes, filesystem paths, plugin field values, request objects, passwords or tokens.
 
 | Hook | Type | Context | Timing and errors |
