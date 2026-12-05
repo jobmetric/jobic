@@ -1,6 +1,17 @@
 <?php
 
 return [
+    'blog' => [
+        'title' => 'Blog',
+        'empty' => 'No articles have been published yet.',
+        'pagination' => 'Blog pages',
+        'previous' => 'Previous page',
+        'next' => 'Next page',
+    ],
+    'article' => [
+        'byline' => 'By :name',
+        'editorial_team' => 'Editorial team',
+    ],
     'carousel_desktop_banner' => 'Desktop banner',
     'carousel_mobile_banner' => 'Mobile banner',
     'carousel_shared_banner' => 'Use the desktop banner',

@@ -37,7 +37,7 @@ class LayoutsDriver implements ApplicationDriver
     public function boot(Application $app): void
     {
         $types = $app->make(PageTypeRegistry::class);
-        foreach (['home', 'post', 'page', 'taxonomy', 'tag', 'brand'] as $type) {
+        foreach (['home', 'blog', 'post', 'page', 'taxonomy', 'tag', 'brand'] as $type) {
             $types->register($type, 'layouts.page_types.'.$type);
         }
         Hooks::addFilter('jobic.admin.settings.sections', static function (array $sections): array {

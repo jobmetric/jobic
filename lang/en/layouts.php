@@ -98,7 +98,7 @@ return [
     'duplicate_placement' => 'The installed layout storage does not support repeating a Module instance in the same position.',
     'page_type_conflict' => 'One of these page types already uses another active layout for this Theme.',
     'conflict' => 'This layout changed in another request. Refresh and try again.',
-    'page_types' => ['home' => 'Home', 'post' => 'Post', 'page' => 'Page', 'taxonomy' => 'Taxonomy', 'tag' => 'Tag', 'brand' => 'Brand'],
+    'page_types' => ['home' => 'Home', 'blog' => 'Blog', 'post' => 'Post', 'page' => 'Page', 'taxonomy' => 'Taxonomy', 'tag' => 'Tag', 'brand' => 'Brand'],
     'force_delete' => 'Delete permanently',
     'force_delete_confirm' => 'Permanently delete the selected layouts (:count)? This cannot be undone.',
     'force_delete_requires_trash' => 'Only layouts in the trash can be permanently deleted.',

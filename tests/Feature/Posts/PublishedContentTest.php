@@ -16,6 +16,32 @@ class PublishedContentTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_sample_pages_are_bilingual_published_and_safe_to_seed_again(): void
+    {
+        $user = User::factory()->create();
+        (new \Database\Seeders\SamplePagesSeeder)->run($user);
+        $pages = Post::query()->where('type', 'page')->get()->keyBy('slug');
+        $this->assertCount(2, $pages);
+        foreach ([
+            'about-us' => ['en' => 'About us', 'fa' => 'درباره ما'],
+            'contact-us' => ['en' => 'Contact us', 'fa' => 'تماس با ما'],
+        ] as $slug => $titles) {
+            $page = $pages[$slug];
+            $driver = app(\App\Support\MenuLinks\MenuLinkRegistry::class)->get('post.page');
+            foreach ($titles as $locale => $title) {
+                $this->assertSame(url($slug), $driver->resolve(['menu_link_post_id' => $page->id], $locale));
+                $this->withSession(['site_locale' => $locale])->get('/'.$slug)->assertOk()->assertSee($title);
+            }
+            $legacySlug = $slug === 'about-us' ? 'jobic-demo-about' : 'jobic-demo-contact';
+            $this->get('/content/page/'.$page->id.'/'.$legacySlug)->assertMovedPermanently()->assertRedirect('/'.$slug);
+        }
+
+        $pages['about-us']->setTranslation('en', 'title', 'Edited by the site owner');
+        (new \Database\Seeders\SamplePagesSeeder)->run($user);
+        $this->assertSame('Edited by the site owner', $pages['about-us']->fresh()->getTranslation('title', 'en'));
+        $this->assertSame(2, Post::query()->where('type', 'page')->count());
+    }
+
     public function test_jobic_form_projects_editor_document_and_translation_into_live_api(): void
     {
         $this->actingAs(User::factory()->create());
@@ -35,8 +61,13 @@ class PublishedContentTest extends TestCase
         $driver = app(\App\Support\MenuLinks\MenuLinkRegistry::class)->get('post.post');
         $destination = $driver->resolve(['menu_link_post_id' => $post->id], 'en');
         $this->assertStringEndsWith('/blog/public-story', $destination);
+        $this->assertSame(url('/blog/public-story'), $destination);
+        $this->get('/content/post/'.$post->id.'/blog/public-story')->assertMovedPermanently()->assertRedirect($destination);
         $this->withSession(['site_locale' => 'en'])->get($destination)
-            ->assertOk()->assertSee('Public story')->assertSee('Public body');
+            ->assertOk()->assertSee('Public story')->assertSee('Public body')
+            ->assertSee('By '.auth()->user()->name)
+            ->assertSee('<time datetime="', false)
+            ->assertSee(\App\Support\LocalizedDate::format($post->published_at, withTime: false, locale: 'en'));
 
         $post->password = 'secret';
         $post->save();

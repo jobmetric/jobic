@@ -80,6 +80,7 @@ final class SitePageLinkDriver implements MenuLinkDriver
     {
         $pages = Hooks::filter('jobic.menus.site.pages', [
             'home' => ['label' => 'taxonomies.link_site_home', 'route' => 'home'],
+            'blog' => ['label' => 'site.blog.title', 'route' => 'site.blog'],
             'privacy' => ['label' => 'taxonomies.link_site_privacy', 'route' => 'legal.privacy'],
             'cookies' => ['label' => 'taxonomies.link_site_cookies', 'route' => 'legal.cookies'],
         ], ['locale' => $locale ?? app()->getLocale()]);

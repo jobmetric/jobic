@@ -1,8 +1,12 @@
 # CMS extension contract
 
+Theme extensions with a custom homepage can provide sibling `header.blade.php` and `footer.blade.php` views in `resources/views` to share their public chrome with published posts and pages. The header receives `headerNavigation` and `themeOptions`. An absent partial uses the corresponding shared website view.
+
 ## Website menu destinations
 
-`jobic.menus.site.pages` filters the named public pages offered by the “Site pages” driver. It runs before rendering, validation and public URL resolution with only `locale` in context. The value is a map of stable keys to `label` translation keys and named `route` values. Defaults are `home`, `privacy` and `cookies`. Only named GET routes without parameters are accepted. Extension providers are responsible for registering pages intended for public visitors. Filter exceptions follow the normal filter semantics and abort the current operation. Menu metadata stores only the selected key. Removing a page from the registry makes existing menu items non-clickable until the page returns or the item is edited.
+`jobic.menus.site.pages` filters the named public pages offered by the “Site pages” driver. It runs before rendering, validation and public URL resolution with only `locale` in context. The value is a map of stable keys to `label` translation keys and named `route` values. Defaults are `home`, `blog`, `privacy` and `cookies`. Only named GET routes without parameters are accepted. Extension providers are responsible for registering pages intended for public visitors. Filter exceptions follow the normal filter semantics and abort the current operation. Menu metadata stores only the selected key. Removing a page from the registry makes existing menu items non-clickable until the page returns or the item is edited.
+
+The public blog index renders the active theme's declared positions for the `blog` page type before the paginated archive. Assign modules to the Blog layout in CMS settings. Articles use `/blog/{slug}`.
 
 ```php
 Hooks::addFilter('jobic.menus.site.pages', function (array $pages): array {

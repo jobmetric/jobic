@@ -1,6 +1,17 @@
 <?php
 
 return [
+    'blog' => [
+        'title' => 'وبلاگ',
+        'empty' => 'هنوز مطلبی منتشر نشده است.',
+        'pagination' => 'صفحه‌های وبلاگ',
+        'previous' => 'صفحهٔ قبل',
+        'next' => 'صفحهٔ بعد',
+    ],
+    'article' => [
+        'byline' => 'نویسنده: :name',
+        'editorial_team' => 'تحریریه',
+    ],
     'carousel_desktop_banner' => 'بنر دسکتاپ',
     'carousel_mobile_banner' => 'بنر موبایل',
     'carousel_shared_banner' => 'استفاده از بنر دسکتاپ',

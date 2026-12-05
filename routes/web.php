@@ -14,10 +14,14 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', \App\Http\Controllers\Site\HomeController::class)->name('home');
+Route::get('blog', \App\Http\Controllers\Site\BlogController::class)->name('site.blog');
+Route::get('blog/{slug}', [\App\Http\Controllers\Site\ContentController::class, 'article'])->name('site.blog.article');
 Route::get('preview-fonts/iransans/{weight}.woff2', \App\Http\Controllers\Site\PreviewFontController::class)
     ->whereIn('weight', ['regular', 'medium', 'bold'])->name('site.preview-font');
 Route::get('content/{type}/{post}/{path}', \App\Http\Controllers\Site\ContentController::class)
     ->whereNumber('post')->where('path', '.+')->name('site.content');
+Route::get('{slug}', [\App\Http\Controllers\Site\ContentController::class, 'page'])
+    ->whereIn('slug', \App\Support\PublicContentUrl::PAGE_SLUGS)->name('site.page');
 Route::post('site/language', [\App\Http\Controllers\Site\HomeController::class, 'language'])
     ->middleware('throttle:30,1')->name('site.language');
 

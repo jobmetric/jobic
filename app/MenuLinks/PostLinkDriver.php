@@ -203,6 +203,6 @@ final readonly class PostLinkDriver implements SearchableMenuLinkDriver
             return null;
         }
 
-        return route('site.content', ['type' => $this->type, 'post' => $post->id, 'path' => $post->getFullUrl()]);
+        return \App\Support\PublicContentUrl::for($post);
     }
 }

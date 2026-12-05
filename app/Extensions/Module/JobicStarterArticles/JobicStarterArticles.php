@@ -100,7 +100,7 @@ final class JobicStarterArticles extends JsonModule
                 'type' => $post->type,
                 'date' => $live['published_at'] ?? $post->published_at?->toIso8601String(),
                 'url' => (string) $settings['link_titles'] === '1' && filled($slug) && $post->getFullUrl() === $path
-                    ? route('site.content', ['type' => $post->type, 'post' => $post->id, 'path' => $path]) : null,
+                    ? \App\Support\PublicContentUrl::for($post) : null,
                 'cover' => (string) $settings['show_image'] === '1'
                     ? collect($live['shared']['media'] ?? [])->firstWhere('collection', 'base')['id'] ?? null : null,
             ];

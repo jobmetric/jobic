@@ -1,0 +1,45 @@
+.blog-index {
+    padding-block: clamp(2rem, 5vw, 5rem);
+}
+
+.blog-index > h1 {
+    margin-block: 0 clamp(1.25rem, 3vw, 2.5rem);
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    line-height: 1.15;
+}
+
+.blog-index__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.blog-index__card {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    background: var(--surface, #fff);
+}
+
+.blog-index__card img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.blog-index__copy {
+    padding: clamp(1rem, 2vw, 1.5rem);
+    line-height: 1.65;
+}
+
+.blog-index__copy h2 {
+    margin-block: .25rem;
+    font-size: 1.25rem;
+    line-height: 1.4;
+}
+
+.blog-index__copy time { font-size: .875rem; }
+.blog-index__copy p { margin-block: .5rem 0; }
+.blog-index__pagination { display: flex; gap: 1.25rem; margin-block-start: 2rem; }

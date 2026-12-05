@@ -130,6 +130,29 @@ class SiteThemes
     }
 
     /**
+     * Resolve shared navigation, header and footer for an interior public page.
+     *
+     * @param Extension|null $theme
+     *
+     * @return array{headerNavigation: string|null, themeOptions: array<string, mixed>, themeHeader: string|null, themeFooter: string|null, bodyClass: string}
+     */
+    public function pageChrome(?Extension $theme = null): array
+    {
+        $theme ??= $this->active();
+        $options = $this->options($theme) ?? [];
+        $homepage = $this->homepageView($theme);
+        $directory = $homepage ? dirname($homepage) : null;
+
+        return [
+            'headerNavigation' => $this->headerNavigation($theme, $options),
+            'themeOptions' => $options,
+            'themeHeader' => $directory && is_file($directory.'/header.blade.php') ? $directory.'/header.blade.php' : null,
+            'themeFooter' => $directory && is_file($directory.'/footer.blade.php') ? $directory.'/footer.blade.php' : null,
+            'bodyClass' => $theme?->namespace === \App\Extensions\Theme\Rozaneh\Rozaneh::class ? 'site-home rozaneh-home' : 'site-home',
+        ];
+    }
+
+    /**
      * Return menu displays declared by the selected Theme with a matching Blade file.
      *
      * @return array<string, array{label: string, path: string}>
