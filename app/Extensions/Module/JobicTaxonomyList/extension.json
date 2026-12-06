@@ -1,0 +1,204 @@
+{
+  "extension": "Module",
+  "name": "JobicTaxonomyList",
+  "title": "jobic-terms::module.taxonomy",
+  "multiple": true,
+  "version": "1.0.0",
+  "depends": [],
+  "form": {
+    "schema": 1,
+    "layout": "tabs",
+    "sections": [
+      {
+        "id": "selection",
+        "label": "jobic-terms::module.selection",
+        "fields": [
+          {
+            "name": "types",
+            "type": "select",
+            "label": "jobic-terms::module.types",
+            "default": "category",
+            "options": {
+              "category": "jobic-terms::module.types_category",
+              "tag": "jobic-terms::module.types_tag",
+              "all": "jobic-terms::module.types_all"
+            }
+          },
+          {
+            "name": "source",
+            "type": "select",
+            "label": "jobic-terms::module.source",
+            "default": "all",
+            "options": {
+              "all": "jobic-terms::module.source_all",
+              "manual": "jobic-terms::module.source_manual"
+            }
+          },
+          {
+            "name": "term_ids",
+            "type": "select",
+            "label": "jobic-terms::module.term_ids",
+            "multiple": true,
+            "options": {}
+          },
+          {
+            "name": "order",
+            "type": "select",
+            "label": "jobic-terms::module.order",
+            "default": "configured",
+            "options": {
+              "configured": "jobic-terms::module.order_configured",
+              "selection": "jobic-terms::module.order_selection",
+              "name": "jobic-terms::module.order_name",
+              "newest": "jobic-terms::module.order_newest"
+            }
+          },
+          {
+            "name": "limit",
+            "type": "select",
+            "label": "jobic-terms::module.limit",
+            "default": "12",
+            "options": {
+              "6": "jobic-terms::module.limit_6",
+              "12": "jobic-terms::module.limit_12",
+              "24": "jobic-terms::module.limit_24",
+              "48": "jobic-terms::module.limit_48",
+              "all": "jobic-terms::module.limit_all"
+            }
+          },
+          {
+            "name": "roots",
+            "type": "select",
+            "label": "jobic-terms::module.roots",
+            "default": "0",
+            "options": {
+              "0": "jobic-terms::module.roots_0",
+              "1": "jobic-terms::module.roots_1"
+            }
+          }
+        ]
+      },
+      {
+        "id": "labels",
+        "label": "jobic-terms::module.labels",
+        "groups": [
+          {
+            "label": "jobic-terms::module.labels_locale",
+            "localized": true,
+            "fields": [
+              {
+                "name": "heading",
+                "type": "text",
+                "label": "jobic-terms::module.heading",
+                "localized": true,
+                "max_length": 140
+              },
+              {
+                "name": "body",
+                "type": "text",
+                "label": "jobic-terms::module.body",
+                "localized": true,
+                "max_length": 1000
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "appearance",
+        "label": "jobic-terms::module.appearance",
+        "fields": [
+          {
+            "name": "layout",
+            "type": "select",
+            "label": "jobic-terms::module.layout",
+            "default": "grid",
+            "options": {
+              "grid": "jobic-terms::module.taxonomy_grid",
+              "list": "jobic-terms::module.taxonomy_list",
+              "tiles": "jobic-terms::module.taxonomy_tiles",
+              "chips": "jobic-terms::module.taxonomy_chips",
+              "directory": "jobic-terms::module.taxonomy_directory",
+              "mosaic": "jobic-terms::module.taxonomy_mosaic",
+              "lead": "jobic-terms::module.taxonomy_lead",
+              "strips": "jobic-terms::module.taxonomy_strips",
+              "pills": "jobic-terms::module.taxonomy_pills",
+              "columns": "jobic-terms::module.taxonomy_columns",
+              "outline": "jobic-terms::module.taxonomy_outline",
+              "ink": "jobic-terms::module.taxonomy_ink",
+              "paper": "jobic-terms::module.taxonomy_paper",
+              "rail": "jobic-terms::module.taxonomy_rail",
+              "compact": "jobic-terms::module.taxonomy_compact",
+              "portrait": "jobic-terms::module.taxonomy_portrait",
+              "wide": "jobic-terms::module.taxonomy_wide",
+              "round": "jobic-terms::module.taxonomy_round",
+              "arch": "jobic-terms::module.taxonomy_arch",
+              "asymmetric": "jobic-terms::module.taxonomy_asymmetric",
+              "notebook": "jobic-terms::module.taxonomy_notebook",
+              "hero": "jobic-terms::module.taxonomy_hero",
+              "rules": "jobic-terms::module.taxonomy_rules",
+              "type": "jobic-terms::module.taxonomy_type",
+              "band": "jobic-terms::module.taxonomy_band",
+              "wall": "jobic-terms::module.taxonomy_wall",
+              "frame": "jobic-terms::module.taxonomy_frame",
+              "capsule": "jobic-terms::module.taxonomy_capsule",
+              "highlight": "jobic-terms::module.taxonomy_highlight",
+              "duet": "jobic-terms::module.taxonomy_duet"
+            }
+          },
+          {
+            "name": "show_image",
+            "type": "select",
+            "label": "jobic-terms::module.show_image",
+            "default": "1",
+            "options": {
+              "0": "jobic-terms::module.show_image_0",
+              "1": "jobic-terms::module.show_image_1"
+            }
+          },
+          {
+            "name": "show_type",
+            "type": "select",
+            "label": "jobic-terms::module.show_type",
+            "default": "0",
+            "options": {
+              "0": "jobic-terms::module.show_type_0",
+              "1": "jobic-terms::module.show_type_1"
+            }
+          },
+          {
+            "name": "show_count",
+            "type": "select",
+            "label": "jobic-terms::module.show_count",
+            "default": "0",
+            "options": {
+              "0": "jobic-terms::module.show_count_0",
+              "1": "jobic-terms::module.show_count_1"
+            }
+          },
+          {
+            "name": "hide_empty",
+            "type": "select",
+            "label": "jobic-terms::module.hide_empty",
+            "default": "0",
+            "options": {
+              "0": "jobic-terms::module.hide_empty_0",
+              "1": "jobic-terms::module.hide_empty_1"
+            }
+          },
+          {
+            "name": "spacing",
+            "type": "select",
+            "label": "jobic-terms::module.spacing",
+            "default": "normal",
+            "options": {
+              "compact": "jobic-terms::module.spacing_compact",
+              "normal": "jobic-terms::module.spacing_normal",
+              "roomy": "jobic-terms::module.spacing_roomy"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Layouts;
+
+use App\Extensions\Module\JobicFreeContent\JobicFreeContent;
+use App\Extensions\Module\JobicTaxonomyList\JobicTaxonomyList;
+use App\Models\User;
+use App\Services\Posts\Posts;
+use App\Support\Extensions\ModuleForms;
+use Database\Seeders\Demo\DemoTaxonomiesSeeder;
+use Database\Seeders\SamplePagesSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use JobMetric\Form\Http\Requests\FormBuilderRequest;
+use Tests\TestCase;
+
+class EditorialModulesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_free_content_renders_each_layout_and_supports_an_image_without_text(): void
+    {
+        app()->setLocale('en');
+        Storage::fake(config('media.collections.public.disk'));
+        $image = app(SamplePagesSeeder::class)->cover('about-us');
+        $module = app(JobicFreeContent::class);
+        $this->assertNull($module->handle());
+        $this->assertStringContainsString('free-content--image-only', $module->handle(['image_id' => $image->id]));
+        $this->assertStringNotContainsString('free-content__copy', $module->handle(['image_id' => $image->id]));
+        $this->assertNull($module->handle(['button_en' => 'Open', 'link_en' => '//outside.test']));
+        $rules = (new FormBuilderRequest($module->form()))->rules();
+        $this->assertArrayHasKey('image_id', $rules);
+        $this->assertArrayHasKey('body_fa', $rules);
+        $this->assertTrue(validator(['link_en' => '/blog', 'image_id' => $image->id], $rules)->passes());
+        $this->assertTrue(validator(['link_en' => '/\\outside.test'], $rules)->fails());
+        $field = collect($module->form()->getAllCustomFields())->first(fn ($field) => $field->params['name'] === 'body_fa');
+        $this->assertStringContainsString('<textarea', $field->toHtml('Example')['body']);
+        $this->actingAs(User::factory()->create());
+        $picker = collect($module->form()->getAllCustomFields())->first(fn ($field) => $field->params['name'] === 'image_id');
+        $pickerHtml = $picker->toHtml((string) $image->id)['body'];
+        $this->assertStringContainsString(route('admin.media-manager.browse'), $pickerHtml);
+        $this->assertStringContainsString('data-free-open', $pickerHtml);
+
+        foreach ($this->layouts(JobicFreeContent::class) as $layout) {
+            $html = $module->handle(['layout' => $layout, 'heading_en' => 'Heading', 'image_id' => $image->id, 'placement' => 'overlay']);
+            $this->assertStringContainsString('data-free-layout="'.$layout.'"', $html);
+            $this->assertStringContainsString('free-placement--overlay', $html);
+        }
+    }
+
+    public function test_taxonomy_layouts_filter_terms_and_open_the_filtered_blog(): void
+    {
+        app()->setLocale('en');
+        $taxonomies = app(DemoTaxonomiesSeeder::class);
+        $category = $taxonomies->ensure('category', 'editorial-category', 'طراحی', 'Design', 'editorial-design');
+        $other = $taxonomies->ensure('category', 'other-category', 'خبر', 'News', 'editorial-news');
+        $tag = $taxonomies->ensure('tag', 'editorial-tag', 'دیجیتال', 'Digital', 'editorial-digital');
+        $actor = User::factory()->create();
+        app(Posts::class)->save('post', [
+            'status' => 'publish', 'slug' => 'editorial-post', 'translation' => ['en' => ['title' => 'Design story']],
+            'taxonomies' => ['categories' => [$category->id], 'tags' => [$tag->id]],
+        ], null, $actor);
+        app(Posts::class)->save('post', [
+            'status' => 'publish', 'slug' => 'unrelated-post', 'translation' => ['en' => ['title' => 'Other story']],
+            'taxonomies' => ['categories' => [$other->id]],
+        ], null, $actor);
+
+        $settings = ['source' => 'manual', 'types' => 'all', 'term_ids' => [$tag->id, $category->id], 'show_count' => '1'];
+        $module = app(JobicTaxonomyList::class);
+        if (! \Illuminate\Support\Facades\Route::has('jobic.taxonomy-list.archive')) {
+            require __DIR__.'/routes/route.php';
+            \Illuminate\Support\Facades\Route::getRoutes()->refreshNameLookups();
+        }
+        foreach ($this->layouts(JobicTaxonomyList::class) as $layout) {
+            $html = $module->handle($settings + ['layout' => $layout]);
+            $this->assertStringContainsString('data-taxonomy-layout="'.$layout.'"', $html);
+            $this->assertStringContainsString('Digital', $html);
+            $this->assertStringContainsString('1 article', $html);
+            $this->assertStringNotContainsString('News', $html);
+        }
+
+        $this->withSession(['site_locale' => 'en'])->get(route('jobic.taxonomy-list.archive', ['type' => 'category', 'slug' => 'editorial-design']))
+            ->assertOk()->assertSee('Design story')->assertDontSee('Other story');
+    }
+
+    private function layouts(string $module): array
+    {
+        $sections = app(ModuleForms::class)->definition($module)['sections'];
+        $field = collect($sections)->flatMap(fn ($section) => $section['fields'] ?? [])->firstWhere('name', 'layout');
+        $this->assertCount(30, $field['options']);
+
+        return array_keys($field['options']);
+    }
+}

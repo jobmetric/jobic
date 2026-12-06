@@ -44,5 +44,6 @@ composer.phar
 !/app/Extensions/Module/JobicMenu/
 !/app/Extensions/Module/JobicStarterArticles/
 !/app/Extensions/Module/JobicFreeContent/
+!/app/Extensions/Module/JobicTaxonomyList/
 !/app/Extensions/Theme/Rozaneh/
 !/app/Extensions/Theme/Parto/
