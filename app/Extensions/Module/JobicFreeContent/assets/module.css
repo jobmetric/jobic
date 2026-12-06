@@ -1,0 +1,131 @@
+.free-content {
+    --module-gap: clamp(.85rem, 2vw, 1.5rem);
+    --module-pad: clamp(1rem, 4vw, 3rem);
+    --module-paper: var(--surface, #fff);
+    --module-soft: color-mix(in srgb, var(--module-paper) 87%, var(--rozaneh-accent, #a3573d));
+    --module-line: var(--border, #dedad4);
+    color: inherit;
+    margin-block: clamp(1rem, 3vw, 2.5rem);
+}
+
+.module-spacing--compact { --module-pad: clamp(.75rem, 2vw, 1.5rem); --module-gap: .625rem; }
+.module-spacing--roomy { --module-pad: clamp(1.5rem, 5vw, 4.5rem); --module-gap: clamp(1.25rem, 2.5vw, 2rem); }
+
+.free-content {
+    --free-columns: minmax(0, 1fr) minmax(0, 1fr);
+    --free-areas: "copy media";
+    --free-align: center;
+    --free-radius: 1.25rem;
+    --free-background: transparent;
+    --free-image-radius: var(--free-radius);
+    --free-shade: .55;
+    display: grid;
+    grid-template-columns: var(--free-columns);
+    grid-template-areas: var(--free-areas);
+    align-items: var(--free-align);
+    background: var(--free-background);
+    border-radius: var(--free-radius);
+    isolation: isolate;
+    overflow: clip;
+}
+
+.free-content__media { grid-area: media; min-inline-size: 0; }
+.free-content__media img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: var(--free-ratio, auto);
+    object-fit: var(--free-fit, cover);
+    object-position: var(--free-focus, center);
+    border-radius: var(--free-image-radius);
+}
+.free-content__copy { grid-area: copy; z-index: 1; padding: var(--module-pad); min-inline-size: 0; overflow-wrap: anywhere; }
+.free-content__copy h2 { margin: 0; font-size: var(--free-title, clamp(1.7rem, 4vw, 3.3rem)); line-height: 1.15; font-family: inherit; }
+.free-content__copy p,
+.term-list__header p { margin: .7rem 0 0; line-height: 1.8; white-space: pre-line; }
+.free-content__button { display: inline-block; margin-block-start: 1.2rem; padding: .6rem 1rem; border-radius: .65rem; font-weight: 650; }
+.free-button--solid { color: #fff; background: #25393a; }
+.free-button--outline { color: inherit; border: 1px solid currentColor; }
+.free-button--text { color: inherit; text-decoration: underline; text-underline-offset: .22em; padding-inline: 0; }
+.free-align--start { text-align: start; }
+.free-align--center { text-align: center; }
+.free-align--end { text-align: end; }
+.free-fit--contain { --free-fit: contain; }
+.free-focus--top { --free-focus: center top; }
+.free-focus--bottom { --free-focus: center bottom; }
+
+/* Editorial, landscape and immersive compositions. */
+.free-content--editorial { --free-columns: minmax(0, 5fr) minmax(0, 7fr); --free-background: var(--module-soft); }
+.free-content--reverse { --free-areas: "media copy"; --free-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.free-content--quiet { --free-columns: minmax(0, 1fr); --free-areas: "copy" "media"; max-inline-size: 54rem; margin-inline: auto; }
+.free-content--gallery { --free-areas: "media" "copy"; --free-columns: minmax(0, 1fr); padding: var(--module-gap); border: 1px solid var(--module-line); --free-background: var(--module-paper); }
+.free-content--cover { --free-areas: "media"; --free-columns: minmax(0, 1fr); --free-align: end; --free-ratio: 16 / 8; }
+.free-content--poster { --free-areas: "media"; --free-columns: minmax(0, 1fr); --free-align: end; --free-ratio: 3 / 4; max-inline-size: 44rem; margin-inline: auto; }
+.free-content--billboard { --free-areas: "media"; --free-columns: minmax(0, 1fr); --free-ratio: 5 / 2; --free-radius: .35rem; }
+.free-content--ribbon { --free-areas: "media" "copy"; --free-columns: minmax(0, 1fr); --free-ratio: 5 / 1; --free-image-radius: 0; border-block: 1px solid var(--module-line); }
+.free-content--feature { --free-columns: minmax(0, 4fr) minmax(0, 7fr); --free-background: var(--module-soft); }
+.free-content--feature .free-content__copy { background: var(--module-paper); border-radius: 1rem; margin-inline: var(--module-gap) calc(-1 * var(--module-gap)); }
+.free-content--studio { --free-areas: "media copy"; --free-columns: minmax(0, 2fr) minmax(0, 3fr); --free-ratio: 1; padding: var(--module-gap); --free-background: var(--module-paper); border: 1px solid var(--module-line); }
+.free-content--note { --free-areas: "media copy"; --free-columns: minmax(0, 3fr) minmax(0, 1fr); --free-align: end; --free-title: clamp(1.25rem, 2.5vw, 2rem); }
+.free-content--stack { --free-areas: "media" "copy"; --free-columns: minmax(0, 1fr); --free-ratio: 16 / 9; --free-background: var(--module-soft); }
+.free-content--caption { --free-areas: "media" "copy"; --free-columns: minmax(0, 1fr); --free-title: 1.35rem; --module-pad: 1rem; border-block-end: 1px solid var(--module-line); }
+.free-content--frame { padding: var(--module-gap); --free-image-radius: .25rem; border: 1px solid var(--module-line); --free-background: var(--module-soft); }
+.free-content--paper { --free-columns: minmax(0, 3fr) minmax(0, 2fr); --free-radius: 0; border-block: 1px solid var(--module-line); --free-background: var(--module-paper); }
+.free-content--ink { --free-areas: "media copy"; --free-background: #172322; color: #fff; --free-radius: .35rem; }
+.free-content--mono .free-content__media img { filter: grayscale(1); }
+.free-content--mono { --free-columns: minmax(0, 2fr) minmax(0, 3fr); --free-radius: 0; }
+.free-content--duotone { --free-areas: "media" "copy"; --free-columns: minmax(0, 1fr); --free-background: #273b3d; color: #fff; --free-image-radius: 0; --free-ratio: 21 / 8; }
+.free-content--padded { --free-columns: minmax(0, 2fr) minmax(0, 3fr); --free-background: var(--module-soft); padding: var(--module-pad); }
+.free-content--contrast .free-content__copy { color: #fff; background: #25393a; align-self: stretch; display: grid; align-content: center; justify-items: start; }
+.free-content--circle { --free-ratio: 1; --free-image-radius: 50%; --free-columns: minmax(0, 3fr) minmax(0, 2fr); padding: var(--module-gap); }
+.free-content--arch { --free-areas: "media copy"; --free-ratio: 4 / 5; --free-image-radius: 50% 50% 1rem 1rem / 30% 30% 1rem 1rem; }
+.free-content--portrait { --free-columns: minmax(0, 7fr) minmax(0, 4fr); --free-ratio: 3 / 4; --free-background: var(--module-soft); }
+.free-content--spot { --free-areas: "media"; --free-columns: minmax(0, 1fr); --free-ratio: 3 / 2; --free-image-radius: 3rem; }
+.free-content--banner { --free-areas: "media copy"; --free-columns: minmax(0, 1fr) minmax(0, 3fr); --free-ratio: 4 / 3; --free-background: var(--module-soft); --free-title: 1.5rem; }
+.free-content--card { --free-areas: "media" "copy"; --free-columns: minmax(0, 1fr); --free-background: var(--module-paper); max-inline-size: 43rem; margin-inline: auto; box-shadow: 0 .7rem 2rem #1b292018; border: 1px solid var(--module-line); }
+.free-content--aside { --free-areas: "media copy"; --free-columns: minmax(0, 3fr) minmax(0, 2fr); --free-align: end; }
+.free-content--aside .free-content__copy { border-inline-start: 2px solid var(--module-line); margin-block-start: var(--module-pad); }
+.free-content--manifesto { --free-areas: "copy" "media"; --free-columns: minmax(0, 1fr); --free-title: clamp(2.2rem, 6vw, 5rem); --free-ratio: 3 / 1; }
+.free-content--cinema { --free-areas: "media"; --free-columns: minmax(0, 1fr); --free-ratio: 21 / 9; --free-align: end; --free-radius: 0; }
+.free-content--minimal { --free-areas: "media" "copy"; --free-columns: minmax(0, 1fr); --free-image-radius: 0; --module-pad: .8rem; --free-title: 1.55rem; }
+
+/* Explicit presentation controls take precedence over layout defaults. */
+.free-content.free-tone--plain { --free-background: var(--module-paper); color: var(--text, #263634); }
+.free-content.free-tone--soft { --free-background: var(--module-soft); color: var(--text, #263634); }
+.free-content.free-tone--dark { --free-background: #172322; color: #fff; }
+.free-ratio--wide { --free-ratio: 16 / 9; }
+.free-ratio--square { --free-ratio: 1; }
+.free-ratio--tall { --free-ratio: 4 / 5; }
+.free-overlay--light { --free-shade: .38; }
+.free-overlay--strong { --free-shade: .76; }
+.free-placement--start { --free-areas: "copy media"; --free-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.free-placement--end { --free-areas: "media copy"; --free-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.free-placement--above { --free-areas: "copy" "media"; --free-columns: minmax(0, 1fr); }
+.free-placement--below { --free-areas: "media" "copy"; --free-columns: minmax(0, 1fr); }
+.free-placement--overlay { --free-areas: "media"; --free-columns: minmax(0, 1fr); --free-align: end; }
+.free-placement--overlay:not(.free-content--text-only, .free-content--image-only) .free-content__copy,
+.free-placement--auto:is(.free-content--cover, .free-content--poster, .free-content--billboard, .free-content--spot, .free-content--cinema):not(.free-content--text-only, .free-content--image-only) .free-content__copy {
+    grid-area: media;
+    color: white;
+    background: linear-gradient(0deg, rgb(12 21 20 / var(--free-shade)) 65%, transparent);
+    margin: 0;
+    border: 0;
+    padding-block-start: calc(var(--module-pad) * 1.5);
+}
+.free-content--text-only { --free-columns: minmax(0, 1fr); --free-areas: "copy"; }
+.free-content--image-only { --free-columns: minmax(0, 1fr); --free-areas: "media"; padding: 0; }
+.free-content :is(a):focus-visible, .term-list a:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+@media (max-width: 42rem) {
+    .free-content:not(.free-content--image-only, .free-content--text-only, .free-placement--overlay,
+        .free-placement--auto:is(.free-content--cover, .free-content--poster, .free-content--billboard, .free-content--spot, .free-content--cinema)) {
+        --free-columns: minmax(0, 1fr);
+        --free-areas: "media" "copy";
+    }
+    .free-content:is(.free-placement--start, .free-placement--above, .free-placement--auto:is(.free-content--quiet, .free-content--manifesto)):not(.free-content--image-only, .free-content--text-only) {
+        --free-areas: "copy" "media";
+    }
+    .free-content--feature .free-content__copy { margin: 0; }
+    .free-placement--overlay:not(.free-content--text-only, .free-content--image-only) img,
+    .free-placement--auto:is(.free-content--cover, .free-content--poster, .free-content--billboard, .free-content--spot, .free-content--cinema):not(.free-content--text-only, .free-content--image-only) img { min-block-size: 16rem; }
+}

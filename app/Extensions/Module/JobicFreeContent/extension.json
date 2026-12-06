@@ -1,0 +1,229 @@
+{
+  "extension": "Module",
+  "name": "JobicFreeContent",
+  "title": "jobic-free::module.free",
+  "multiple": true,
+  "version": "1.0.0",
+  "depends": [],
+  "form": {
+    "schema": 1,
+    "layout": "tabs",
+    "sections": [
+      {
+        "id": "content",
+        "label": "jobic-free::module.content",
+        "groups": [
+          {
+            "label": "jobic-free::module.content_locale",
+            "localized": true,
+            "fields": [
+              {
+                "name": "heading",
+                "type": "text",
+                "label": "jobic-free::module.heading",
+                "localized": true,
+                "max_length": 140
+              },
+              {
+                "name": "body",
+                "type": "text",
+                "label": "jobic-free::module.free_body",
+                "localized": true,
+                "max_length": 4096
+              },
+              {
+                "name": "button",
+                "type": "text",
+                "label": "jobic-free::module.button",
+                "localized": true,
+                "max_length": 80
+              },
+              {
+                "name": "link",
+                "type": "text",
+                "label": "jobic-free::module.link",
+                "localized": true,
+                "url": true
+              },
+              {
+                "name": "alt",
+                "type": "text",
+                "label": "jobic-free::module.alt",
+                "localized": true,
+                "max_length": 240
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "image",
+        "label": "jobic-free::module.image",
+        "fields": [
+          {
+            "name": "image_id",
+            "type": "text",
+            "label": "jobic-free::module.image_id"
+          },
+          {
+            "name": "ratio",
+            "type": "select",
+            "label": "jobic-free::module.ratio",
+            "default": "natural",
+            "options": {
+              "natural": "jobic-free::module.ratio_natural",
+              "wide": "jobic-free::module.ratio_wide",
+              "square": "jobic-free::module.ratio_square",
+              "tall": "jobic-free::module.ratio_tall"
+            }
+          },
+          {
+            "name": "fit",
+            "type": "select",
+            "label": "jobic-free::module.fit",
+            "default": "cover",
+            "options": {
+              "cover": "jobic-free::module.fit_cover",
+              "contain": "jobic-free::module.fit_contain"
+            }
+          },
+          {
+            "name": "focus",
+            "type": "select",
+            "label": "jobic-free::module.focus",
+            "default": "center",
+            "options": {
+              "center": "jobic-free::module.focus_center",
+              "top": "jobic-free::module.focus_top",
+              "bottom": "jobic-free::module.focus_bottom"
+            }
+          },
+          {
+            "name": "lazy",
+            "type": "select",
+            "label": "jobic-free::module.lazy",
+            "default": "1",
+            "options": {
+              "0": "jobic-free::module.lazy_0",
+              "1": "jobic-free::module.lazy_1"
+            }
+          }
+        ]
+      },
+      {
+        "id": "appearance",
+        "label": "jobic-free::module.appearance",
+        "fields": [
+          {
+            "name": "layout",
+            "type": "select",
+            "label": "jobic-free::module.layout",
+            "default": "editorial",
+            "options": {
+              "editorial": "jobic-free::module.free_editorial",
+              "reverse": "jobic-free::module.free_reverse",
+              "quiet": "jobic-free::module.free_quiet",
+              "gallery": "jobic-free::module.free_gallery",
+              "cover": "jobic-free::module.free_cover",
+              "poster": "jobic-free::module.free_poster",
+              "billboard": "jobic-free::module.free_billboard",
+              "ribbon": "jobic-free::module.free_ribbon",
+              "feature": "jobic-free::module.free_feature",
+              "studio": "jobic-free::module.free_studio",
+              "note": "jobic-free::module.free_note",
+              "stack": "jobic-free::module.free_stack",
+              "caption": "jobic-free::module.free_caption",
+              "frame": "jobic-free::module.free_frame",
+              "paper": "jobic-free::module.free_paper",
+              "ink": "jobic-free::module.free_ink",
+              "mono": "jobic-free::module.free_mono",
+              "duotone": "jobic-free::module.free_duotone",
+              "padded": "jobic-free::module.free_padded",
+              "contrast": "jobic-free::module.free_contrast",
+              "circle": "jobic-free::module.free_circle",
+              "arch": "jobic-free::module.free_arch",
+              "portrait": "jobic-free::module.free_portrait",
+              "spot": "jobic-free::module.free_spot",
+              "banner": "jobic-free::module.free_banner",
+              "card": "jobic-free::module.free_card",
+              "aside": "jobic-free::module.free_aside",
+              "manifesto": "jobic-free::module.free_manifesto",
+              "cinema": "jobic-free::module.free_cinema",
+              "minimal": "jobic-free::module.free_minimal"
+            }
+          },
+          {
+            "name": "placement",
+            "type": "select",
+            "label": "jobic-free::module.placement",
+            "default": "auto",
+            "options": {
+              "auto": "jobic-free::module.placement_auto",
+              "start": "jobic-free::module.placement_start",
+              "end": "jobic-free::module.placement_end",
+              "above": "jobic-free::module.placement_above",
+              "below": "jobic-free::module.placement_below",
+              "overlay": "jobic-free::module.placement_overlay"
+            }
+          },
+          {
+            "name": "alignment",
+            "type": "select",
+            "label": "jobic-free::module.alignment",
+            "default": "start",
+            "options": {
+              "start": "jobic-free::module.alignment_start",
+              "center": "jobic-free::module.alignment_center",
+              "end": "jobic-free::module.alignment_end"
+            }
+          },
+          {
+            "name": "spacing",
+            "type": "select",
+            "label": "jobic-free::module.spacing",
+            "default": "normal",
+            "options": {
+              "compact": "jobic-free::module.spacing_compact",
+              "normal": "jobic-free::module.spacing_normal",
+              "roomy": "jobic-free::module.spacing_roomy"
+            }
+          },
+          {
+            "name": "tone",
+            "type": "select",
+            "label": "jobic-free::module.tone",
+            "default": "auto",
+            "options": {
+              "auto": "jobic-free::module.tone_auto",
+              "plain": "jobic-free::module.tone_plain",
+              "soft": "jobic-free::module.tone_soft",
+              "dark": "jobic-free::module.tone_dark"
+            }
+          },
+          {
+            "name": "overlay",
+            "type": "select",
+            "label": "jobic-free::module.overlay",
+            "default": "medium",
+            "options": {
+              "light": "jobic-free::module.overlay_light",
+              "medium": "jobic-free::module.overlay_medium",
+              "strong": "jobic-free::module.overlay_strong"
+            }
+          },
+          {
+            "name": "link_style",
+            "type": "select",
+            "label": "jobic-free::module.link_style",
+            "default": "solid",
+            "options": {
+              "solid": "jobic-free::module.link_style_solid",
+              "outline": "jobic-free::module.link_style_outline",
+              "text": "jobic-free::module.link_style_text"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
