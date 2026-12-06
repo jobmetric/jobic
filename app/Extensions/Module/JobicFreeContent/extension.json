@@ -3,6 +3,7 @@
   "name": "JobicFreeContent",
   "title": "jobic-free::module.free",
   "multiple": true,
+  "preview": true,
   "version": "1.0.0",
   "depends": [],
   "form": {

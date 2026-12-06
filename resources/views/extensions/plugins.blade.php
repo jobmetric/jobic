@@ -1,9 +1,6 @@
 @extends('common.admin')
 @section('title'){{ $pluginPageTitle }}@endsection
 @section('content')
-@php($hasSlideshowPreview = $extension->namespace === \App\Extensions\Module\JobicSlideshow\JobicSlideshow::class)
-@php($hasArticlesPreview = $extension->namespace === \App\Extensions\Module\JobicStarterArticles\JobicStarterArticles::class)
-@php($hasPreview = $hasSlideshowPreview || $hasArticlesPreview)
 @php($previewTitle = __('site.preview'))
 <form class="crud-page crud-language-form" data-extension-form method="POST" action="{{ $record ? route('admin.settings.extensions.plugins.update', [$extension->id, $record->id]) : route('admin.settings.extensions.plugins.store', $extension->id) }}" data-new-url="{{ route('admin.settings.extensions.plugins.create', $extension->id) }}">
     @csrf

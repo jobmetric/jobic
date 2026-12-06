@@ -41,6 +41,7 @@ class BannerTest extends TestCase
         $title = __('extensions.plugin_edit_title', ['extension' => __('site.extensions.slideshow')]);
         $editor->assertSee('<h1>'.e($title).'</h1>', false)->assertSee('<title>'.e($title), false);
         $this->assertSame(1, substr_count($editor->getContent(), 'crud-plugin-section'));
+        $editor->assertSee('<legend data-plugin-settings-title>'.e(__('admin.settings')).'</legend>', false);
         $this->assertSame(5, substr_count($editor->getContent(), 'crud-plugin-field-group'));
         $editor->assertDontSee('data-plugin-tablist', false);
         $editor->assertSeeInOrder(['plugin-banner_id', 'plugin-carousel_autoplay', 'plugin-carousel_effect', 'plugin-carousel_controls_style'], false);

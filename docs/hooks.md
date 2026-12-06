@@ -2,6 +2,18 @@
 
 Theme extensions with a custom homepage can provide sibling `header.blade.php` and `footer.blade.php` views in `resources/views` to share their public chrome with published posts and pages. The header receives `headerNavigation` and `themeOptions`. An absent partial uses the corresponding shared website view.
 
+## Module previews
+
+The plugin form owns the shared Settings heading. A module's manifest may label its own sections and groups. A single section can omit its label.
+
+Set `form.layout` to `"tabs"` to show multiple named sections as tabs inside the shared Settings card. Localized groups retain their language headings within each tab.
+
+Plugin forms can use the shared media selector and File Manager dialog. An image-only selector can persist one existing public file ID, while existing media collection selectors submit a list of IDs. The extension remains responsible for validating the selected file against its field contract. A custom field that uses the dialog sets its `file_manager` parameter to load the CMS's File Manager translations.
+
+An installed module can set `"preview": true` in `extension.json` to add Preview beside the plugin form's save controls. The preview endpoint uses the same extension permissions and field validation as the plugin form and renders unsaved values in a sandboxed desktop or mobile frame. It calls the module's normal `handle()` method. Modules that already select different public content by viewport can implement `App\Contracts\DeviceModulePreview` to select that variant.
+
+The optional object form accepts `"enabled": true`, `"viewport": "edge-to-edge"`, and an `"empty_label"` translation key. A plugin with a single-value select named `layout` gets the same layout choices in its preview dialog. Render styles and scripts through the usual view stacks or Domi so the preview frame can include them. A module's renderer should keep preview rendering free of writes and other side effects.
+
 ## Website menu destinations
 
 `jobic.menus.site.pages` filters the named public pages offered by the “Site pages” driver. It runs before rendering, validation and public URL resolution with only `locale` in context. The value is a map of stable keys to `label` translation keys and named `route` values. Defaults are `home`, `blog`, `privacy` and `cookies`. Only named GET routes without parameters are accepted. Extension providers are responsible for registering pages intended for public visitors. Filter exceptions follow the normal filter semantics and abort the current operation. Menu metadata stores only the selected key. Removing a page from the registry makes existing menu items non-clickable until the page returns or the item is edited.

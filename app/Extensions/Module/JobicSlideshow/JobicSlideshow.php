@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Extensions\Module\JobicSlideshow;
 
+use App\Contracts\DeviceModulePreview;
 use App\Support\GalleryItemForms;
 use App\Support\LocaleCatalog;
 use App\Support\Extensions\JsonModule;
@@ -13,7 +14,7 @@ use JobMetric\Post\Models\Post;
 use JobMetric\Post\Services\PostLifecycle;
 
 /** Register a bundled slideshow extension. */
-final class JobicSlideshow extends JsonModule
+final class JobicSlideshow extends JsonModule implements DeviceModulePreview
 {
     /**
      * Configure the bundled extension.

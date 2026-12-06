@@ -16,7 +16,7 @@
                 {{ __('site.preview_mobile') }}
             </button>
         </div>
-        @if($hasArticlesPreview)
+        @if($hasPreviewLayout)
             <x-form.field variant="crud" :label="__('site.content_module.layout')" for="article-preview-layout">
                 <x-form.select id="article-preview-layout" :name="null" data-preview-layout />
             </x-form.field>

@@ -340,6 +340,10 @@ class ExtensionController extends Controller
     {
         $page = $this->extensions->pluginPage($extension, $plugin);
         $this->prepare($extension, (bool) ($page['extension']->info['multiple'] ?? false));
+        if (collect($page['form']->getAllCustomFields(true))->contains(fn ($field) => $field->params['file_manager'] ?? false)) {
+            Page::addLocalize('fileManager', trans('file-manager'));
+            Page::addLocalize('taxonomies', trans('taxonomies'));
+        }
         $extensionRecord = $page['extension'];
         $metadata = $this->extensions->metadata($extensionRecord->namespace, $extensionRecord);
         $name = trans($metadata['title'] ?? $extensionRecord->name);

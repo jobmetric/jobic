@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Extensions;
 
-use App\Extensions\Module\JobicSlideshow\JobicSlideshow;
-use App\Extensions\Module\JobicStarterArticles\JobicStarterArticles;
+use App\Contracts\DeviceModulePreview;
 use App\Facades\Hooks;
 use App\Http\Requests\Extensions\BulkRequest;
 use App\Http\Requests\Extensions\ExtensionBulkRequest;
@@ -16,8 +15,6 @@ use App\Http\Requests\Extensions\PluginRequest;
 use App\Http\Requests\Extensions\TableRequest;
 use App\Services\History\RecordHistory;
 use App\Support\Extensions\Archive;
-use App\Support\Extensions\JsonModule;
-use App\Support\Extensions\ModuleForms;
 use App\Support\Extensions\Runtime;
 use App\Support\LocalizedDate;
 use App\Support\Layouts\SiteThemes;
@@ -1255,6 +1252,9 @@ class Extensions extends AbstractCrudService
         $driver = app($extension->namespace);
 
         $form = $driver->form()->build();
+        $preview = $this->modulePreviewOptions($extension);
+        $formDefinition = $this->metadata($extension->namespace, $extension)['form'] ?? [];
+        $layout = ($formDefinition['schema'] ?? null) === 1 ? ($formDefinition['layout'] ?? null) : null;
         $values = IOForm::toArray($form, (array) $record?->fields?->getArrayCopy());
         foreach ($form->getAllCustomFields(true) as $field) {
             if ($field->type === 'password') {
@@ -1270,9 +1270,38 @@ class Extensions extends AbstractCrudService
             'back_url' => route($extension->extension === 'Theme' ? 'admin.settings.themes.index' : 'admin.settings.extensions.index',
                 $backNamespace ? ['expanded' => hash('sha256', $backNamespace)] : []),
             'form' => $form, 'values' => $values,
-            'formLayout' => $driver instanceof JsonModule ? app(ModuleForms::class)->definition($driver::class)['layout'] : null,
+            'hasPreview' => $preview !== null,
+            'hasPreviewLayout' => $preview !== null && collect($form->getAllCustomFields(true))
+                ->contains(fn ($field): bool => $field->type === 'select'
+                    && ($field->params['name'] ?? null) === 'layout' && ! ($field->params['multiple'] ?? false)),
+            'formLayout' => in_array($layout, ['tabs', 'sections'], true) ? $layout : null,
             'canCreate' => (bool) ($extension->info['multiple'] ?? false) || ! $extension->plugins()->exists(),
             'version' => $record ? $this->pluginVersion($record) : null];
+    }
+
+    /**
+     * Resolve preview settings from the registered module's manifest.
+     *
+     * @param Extension $extension
+     *
+     * @return array{edgeToEdge: bool, emptyLabel: string}|null
+     */
+    private function modulePreviewOptions(Extension $extension): ?array
+    {
+        if ($extension->extension !== 'Module' || ! ExtensionRegistry::has($extension->namespace)) {
+            return null;
+        }
+
+        $preview = $this->metadata($extension->namespace, $extension)['preview'] ?? false;
+        if ($preview !== true && (! is_array($preview) || ($preview['enabled'] ?? false) !== true)) {
+            return null;
+        }
+
+        return [
+            'edgeToEdge' => is_array($preview) && ($preview['viewport'] ?? null) === 'edge-to-edge',
+            'emptyLabel' => is_array($preview) && is_string($preview['empty_label'] ?? null)
+                ? $preview['empty_label'] : 'site.preview_empty',
+        ];
     }
 
     /**
@@ -1300,22 +1329,24 @@ class Extensions extends AbstractCrudService
     public function pluginPreview(int $extensionId, array $input): Response
     {
         $extension = Extension::findOrFail($extensionId);
-        abort_unless(in_array($extension->namespace, [JobicSlideshow::class, JobicStarterArticles::class], true)
-            && ExtensionRegistry::has($extension->namespace), 404);
+        $preview = $this->modulePreviewOptions($extension);
+        abort_if($preview === null, 404);
 
         $rules = array_filter(StorePluginRequest::rulesFor($input, ['extension_id' => $extensionId]),
             fn ($key) => $key === 'fields' || str_starts_with($key, 'fields.'), ARRAY_FILTER_USE_KEY);
         $request = (new StorePluginRequest)->setExtensionId($extensionId);
         $fields = Validator::make($input, $rules, $request->messages(), $request->attributes())->validate()['fields'] ?? [];
         $device = $input['device'];
-        $articles = $extension->namespace === JobicStarterArticles::class;
-        $markup = $articles ? app(JobicStarterArticles::class)->handle($fields) : app(JobicSlideshow::class)->preview($fields, $device);
+        $module = app($extension->namespace);
+        $renderModule = fn (): ?string => $module instanceof DeviceModulePreview
+            ? $module->preview($fields, $device) : $module->handle($fields);
         $title = trans('site.preview');
-        $empty = trans($articles ? 'site.content_module.preview_empty' : 'site.carousel_preview_empty');
+        $empty = trans($preview['emptyLabel']);
+        $edgeToEdge = $preview['edgeToEdge'];
         $rozaneh = app(SiteThemes::class)->active()?->namespace === \App\Extensions\Theme\Rozaneh\Rozaneh::class;
 
         return Response::make(true, $title, [
-            'html' => view('extensions.slideshow-preview', compact('markup', 'rozaneh', 'device', 'title', 'empty', 'articles'))->render(),
+            'html' => view('extensions.slideshow-preview', compact('renderModule', 'rozaneh', 'device', 'title', 'empty', 'edgeToEdge'))->render(),
         ]);
     }
 

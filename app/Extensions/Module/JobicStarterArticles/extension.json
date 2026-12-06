@@ -4,6 +4,10 @@
   "title": "site.extensions.articles",
   "version": "1.0.0",
   "multiple": true,
+  "preview": {
+    "enabled": true,
+    "empty_label": "site.content_module.preview_empty"
+  },
   "depends": [],
   "form": {
     "schema": 1,
@@ -11,7 +15,6 @@
     "sections": [
       {
         "id": "settings",
-        "label": "site.content_module.settings",
         "groups": [
           {
             "label": "site.content_module.content",

@@ -4,6 +4,11 @@
   "title": "site.extensions.slideshow",
   "version": "1.1.0",
   "multiple": true,
+  "preview": {
+    "enabled": true,
+    "viewport": "edge-to-edge",
+    "empty_label": "site.carousel_preview_empty"
+  },
   "depends": [],
   "form": {
     "schema": 1,
@@ -11,7 +16,6 @@
     "sections": [
       {
         "id": "slideshow",
-        "label": "admin.settings",
         "groups": [
           {
             "label": "site.carousel_tab_content",

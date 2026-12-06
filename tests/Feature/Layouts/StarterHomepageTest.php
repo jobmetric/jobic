@@ -202,6 +202,52 @@ class StarterHomepageTest extends TestCase
                 }
 
                 $this->actingAs($owner);
+                if ($webInstaller) {
+                    $owner->forceFill(['ui_preferences' => ['locale' => 'en']])->save();
+                    foreach ([
+                        \App\Extensions\Module\JobicFreeContent\JobicFreeContent::class => [
+                            ['heading_en' => 'Unsaved module text', 'layout' => 'studio'], 'data-free-layout="studio"', '.free-content__media',
+                        ],
+                        \App\Extensions\Module\JobicTaxonomyList\JobicTaxonomyList::class => [
+                            ['layout' => 'chips'], 'data-taxonomy-layout="chips"', '.term-list__items',
+                        ],
+                    ] as $namespace => [$fields, $markup, $style]) {
+                        $this->assertTrue(\JobMetric\Extension\Facades\Extension::install($namespace)->ok);
+                        $module = Extension::whereNamespace($namespace)->sole();
+                        if ($namespace === \App\Extensions\Module\JobicTaxonomyList\JobicTaxonomyList::class
+                            && ! \Illuminate\Support\Facades\Route::has('jobic.taxonomy-list.archive')) {
+                            require app_path('Extensions/Module/JobicTaxonomyList/routes/route.php');
+                            \Illuminate\Support\Facades\Route::getRoutes()->refreshNameLookups();
+                        }
+                        $editor = $this->get(route('admin.settings.extensions.plugins.create', $module->id))->assertOk()
+                            ->assertSee('data-slideshow-preview-open', false)->assertSee('data-preview-layout', false)
+                            ->assertSee('<legend data-plugin-settings-title>Settings</legend>', false);
+                        $editor->assertSee('name="heading_en"', false)->assertSee('name="heading_fa"', false);
+                        if ($namespace === \App\Extensions\Module\JobicFreeContent\JobicFreeContent::class) {
+                            $editor->assertSee('data-file-picker-modal', false)->assertSee('data-fm-upload', false)
+                                ->assertSee('data-media-scalar', false)->assertSee('css/plugin-settings-tabs.css')
+                                ->assertSeeInOrder(['data-plugin-settings-title', 'data-plugin-tablist',
+                                    'aria-controls="plugin-section-tab-content"', 'aria-controls="plugin-section-tab-image"',
+                                    'aria-controls="plugin-section-tab-appearance"'], false);
+                            $this->assertSame(2, substr_count($editor->getContent(), 'class="crud-plugin-field-group"'));
+                        } else {
+                            $editor->assertSee('name="term_ids[]"', false)->assertDontSee('data-plugin-tablist', false);
+                            $this->assertSame(4, substr_count($editor->getContent(), 'class="crud-plugin-field-group"'));
+                        }
+                        $response = $this->postJson(route('admin.settings.extensions.plugins.preview', $module->id), [
+                            'device' => 'mobile', 'fields' => $fields,
+                        ])->assertOk();
+                        $this->assertStringContainsString($markup, $response->json('data.html'));
+                        $this->assertStringContainsString($style, $response->json('data.html'));
+                        $this->assertSame(0, $module->plugins()->count());
+                    }
+                    $menuModule = Extension::whereNamespace(JobicMenu::class)->sole();
+                    $this->get(route('admin.settings.extensions.plugins.create', $menuModule->id))->assertOk()
+                        ->assertDontSee('data-slideshow-preview-open', false)
+                        ->assertSee('<legend data-plugin-settings-title>Settings</legend>', false);
+                    $this->postJson(route('admin.settings.extensions.plugins.preview', $menuModule->id), ['device' => 'mobile'])
+                        ->assertNotFound();
+                }
                 if ($board) {
                     $this->get(route('admin.posts.kanban.board', ['type' => 'post', 'board' => $board->id]))->assertOk();
                 }

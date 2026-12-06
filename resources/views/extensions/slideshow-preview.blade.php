@@ -21,15 +21,15 @@
             font-family: var(--font-sans);
         }
         @endif
-        html, body { margin: 0; @unless($articles) overflow: hidden; @endunless }
+        html, body { margin: 0; @if($edgeToEdge) overflow: hidden; @endif }
         .site-home .slideshow-preview-content {
             inline-size: 100%;
             margin: 0;
             padding: 0;
         }
-        @if($articles)
+        @unless($edgeToEdge)
         .site-home .slideshow-preview-content { padding: clamp(.75rem, 3vw, 1.5rem); }
-        @endif
+        @endunless
     </style>
 @endpush
 
@@ -38,6 +38,9 @@
 @endpush
 
 @section('body')
+    @php
+        $markup = $renderModule();
+    @endphp
     <main class="site-home__main slideshow-preview-content" data-slideshow-preview-content="{{ $device }}">
         @if($markup === null)
             <p>{{ $empty }}</p>

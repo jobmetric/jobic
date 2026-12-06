@@ -45,6 +45,7 @@ return [
     'carousel_dark_caption' => 'Dark text',
     'carousel_visit_slide' => 'Open slide link',
     'preview' => 'Preview',
+    'preview_empty' => 'There is no content to preview for these settings.',
     'preview_desktop' => 'Desktop',
     'preview_mobile' => 'Mobile',
     'carousel_preview_empty' => 'No published slides are available for this preview.',

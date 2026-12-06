@@ -45,6 +45,7 @@ return [
     'carousel_dark_caption' => 'نوشتهٔ تیره',
     'carousel_visit_slide' => 'باز کردن لینک اسلاید',
     'preview' => 'پیش نمایش',
+    'preview_empty' => 'با این تنظیمات محتوایی برای پیش‌نمایش وجود ندارد.',
     'preview_desktop' => 'دسکتاپ',
     'preview_mobile' => 'موبایل',
     'carousel_preview_empty' => 'اسلاید منتشرشده‌ای برای این پیش‌نمایش وجود ندارد.',
