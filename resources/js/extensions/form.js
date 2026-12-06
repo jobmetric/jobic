@@ -38,6 +38,9 @@ if (form) {
     toolbar('form');
     const pluginTabs = bindPluginTabs(form);
     bindSlideshowPreview(form, () => pluginFormData(form));
+    if (form.querySelector('[data-media-picker]')) {
+        import('../taxonomies/media-manager').then(({ bindMediaManager }) => bindMediaManager(form));
+    }
     const archive = form.hasAttribute('data-upload-form') ? bindArchive(form) : null;
     if (archive) bindExamples(form);
     const historyPanel = document.querySelector('[data-record-history]') ? bindHistory(form) : null;
@@ -100,7 +103,8 @@ if (form) {
                 const errorNode = form.querySelector(`[data-error-for="${CSS.escape(name)}"]`) || form.querySelector(`[data-error-for="${CSS.escape(name.split('.').slice(0, 2).join('.'))}"]`);
                 const raw = name.replace(/^fields\./, '');
                 const input = form.elements.namedItem(raw) || form.elements.namedItem(name);
-                const field = input?.closest?.('[data-icon-picker]')?.querySelector('[data-icon-picker-open]') || input;
+                const field = input?.closest?.('[data-icon-picker]')?.querySelector('[data-icon-picker-open]')
+                    || input?.closest?.('[data-media-picker]')?.querySelector('[data-media-open]') || input;
                 if (errorNode) errorNode.textContent = [].concat(messages).join(' ');
                 if (field?.setAttribute) {
                     field.setAttribute('aria-invalid', 'true');

@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'picker_error' => 'Could not load the images.',
-    'picker_search' => 'Search this folder',
     'free_body' => 'Text',
     'free' => 'Free content',
     'heading' => 'Heading',

@@ -106,7 +106,8 @@ export function bindMediaManager(form) {
     });
     function update(picker) {
         const input = picker.querySelector('input[type=hidden]');
-        input.value = JSON.stringify([...picker.querySelectorAll('[data-media-id]')].map(node => Number(node.dataset.mediaId)));
+        const ids = [...picker.querySelectorAll('[data-media-id]')].map(node => Number(node.dataset.mediaId));
+        input.value = picker.hasAttribute('data-media-scalar') ? (ids[0] ?? '') : JSON.stringify(ids);
         const addButton = picker.querySelector('.taxonomy-media-picker__open');
         if (addButton) addButton.hidden = picker.dataset.multiple !== 'true' && picker.querySelector('[data-media-id]') !== null;
         input.dispatchEvent(new Event('change', {bubbles:true}));

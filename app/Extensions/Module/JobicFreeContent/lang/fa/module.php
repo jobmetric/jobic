@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'picker_error' => 'بارگذاری تصاویر ممکن نشد.',
-    'picker_search' => 'جست‌وجو در این پوشه',
     'free_body' => 'متن',
     'free' => 'محتوای آزاد',
     'heading' => 'عنوان',

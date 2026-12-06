@@ -434,8 +434,12 @@
     "css": [
       "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/form-aee50881.js",
+    "dynamicImports": [
+      "resources/js/taxonomies/media-manager.js"
+    ],
+    "file": "assets/form-4eca72f6.js",
     "imports": [
+      "_preload-helper-cf779743.js",
       "_shared-b14dd971.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
@@ -698,7 +702,7 @@
     "css": [
       "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/form-e62c062d.js",
+    "file": "assets/form-a3f8d054.js",
     "imports": [
       "resources/js/posts/editor-runtime.js",
       "resources/js/posts/editor-workbench.js",
@@ -707,7 +711,7 @@
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_shared-69b5d56b.js",
-      "_media-manager-ab23c5e6.js",
+      "resources/js/taxonomies/media-manager.js",
       "_icons-206ed4f5.js",
       "_selects-a3c74a0a.js",
       "_history-d54d2be8.js",
@@ -804,7 +808,7 @@
     "css": [
       "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/form-dd134082.js",
+    "file": "assets/form-b3cd0f23.js",
     "imports": [
       "_shared-69b5d56b.js",
       "_page-1cca34fb.js",
@@ -812,7 +816,7 @@
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js",
       "_history-d54d2be8.js",
-      "_media-manager-ab23c5e6.js",
+      "resources/js/taxonomies/media-manager.js",
       "_icons-206ed4f5.js",
       "_history-9ffb95cb.js",
       "_file-manager-24513466.js",
@@ -1867,5 +1871,17 @@
   "roles.css": {
     "file": "assets/roles-28074802.css",
     "src": "roles.css"
+  },
+  "resources/js/taxonomies/media-manager.js": {
+    "file": "assets/media-manager-b0d24cd8.js",
+    "imports": [
+      "_file-manager-24513466.js",
+      "_page-1cca34fb.js",
+      "_icons-206ed4f5.js",
+      "_toast-bc3a4876.js",
+      "_preload-helper-cf779743.js"
+    ],
+    "isDynamicEntry": true,
+    "src": "resources/js/taxonomies/media-manager.js"
   }
 }
