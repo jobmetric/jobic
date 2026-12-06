@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Site\SitemapController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,6 +16,17 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', \App\Http\Controllers\Site\HomeController::class)->name('home');
 Route::get('blog', \App\Http\Controllers\Site\BlogController::class)->name('site.blog');
+Route::controller(SitemapController::class)->name('site.sitemap.')->group(function () {
+    Route::get('sitemap.xml', 'index')->name('index');
+    Route::get('sitemap-static.xml', 'fixed')->name('fixed');
+    Route::get('sitemap-{source}-{page}.xml', 'show')
+        ->where(['source' => '[a-z][a-z0-9-]{0,63}', 'page' => '[1-9][0-9]{0,4}'])->name('page');
+    Route::get('sitemap.xsl', 'stylesheet')->name('stylesheet');
+    Route::get('sitemap', 'index')->name('html');
+    Route::get('sitemap/{source}/{page}', 'show')
+        ->where(['source' => '[a-z][a-z0-9-]{0,63}', 'page' => '[1-9][0-9]{0,4}'])->name('html.page');
+    Route::get('robots.txt', 'robots')->name('robots');
+});
 Route::get('blog/{slug}', [\App\Http\Controllers\Site\ContentController::class, 'article'])->name('site.blog.article');
 Route::get('preview-fonts/iransans/{weight}.woff2', \App\Http\Controllers\Site\PreviewFontController::class)
     ->whereIn('weight', ['regular', 'medium', 'bold'])->name('site.preview-font');

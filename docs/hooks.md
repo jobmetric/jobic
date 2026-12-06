@@ -14,6 +14,21 @@ An installed module can set `"preview": true` in `extension.json` to add Preview
 
 The optional object form accepts `"enabled": true`, `"viewport": "edge-to-edge"`, and an `"empty_label"` translation key. A plugin with a single-value select named `layout` gets the same layout choices in its preview dialog. Render styles and scripts through the usual view stacks or Domi so the preview frame can include them. A module's renderer should keep preview rendering free of writes and other side effects.
 
+## Public sitemap
+
+Register sitemap hooks through the shared `App\Facades\Hooks` from a provider.
+
+| Hook | Type | Value and context |
+| --- | --- | --- |
+| `jobic.sitemap.static.pages` | value filter | Keyed array of `['route' => 'acme.help', 'label' => 'acme::help.title']`. Context has `locale`. Runs before resolving the fixed pages. Core routes retain their keys and order. Extension routes must be public, named GET routes with no parameters. |
+| `jobic.sitemap.index.sources` | value filter | Keyed array of `label`, `count` and `page` definitions. Context has `locale`. Runs before source counting and when resolving individual files and the stylesheet. Keys use lowercase letters, digits and hyphens, start with a letter and have at most 64 characters. Core keys are reserved. |
+| `jobic.sitemap.entries.metadata` | value filter | Public metadata after source selection and pagination. Context has source key `source`, 1-based `page`, nullable integer `id` and `locale`. The result can provide `lastmod` as a DateTimeInterface, `images` as a list of public URLs, and `alternates` as a map of language tags to independently crawlable URLs. The canonical address and file membership are fixed. Reciprocal alternate links must be supplied on the alternate pages. |
+| `jobic.sitemap.view.header.after`, `jobic.sitemap.view.list.after` | rendered slots | After the header and the list controls in the HTML view. Context contains nullable `source` and `page`. Standard view error behavior applies only to the HTML response. |
+
+A source's `count(): int` returns the number of eligible URLs. Its `page(int $offset, int $limit): array` returns the corresponding ordered slice of records with `loc` and optional `id` and metadata. Use the same predicate and stable ordering for both callbacks. Return unique absolute canonical URLs on the configured website origin. Only include addresses available to anonymous visitors, and avoid URLs already listed by core or another source. No markup is accepted in XML filters.
+
+Filters share the normal priority ordering. If a filter throws or returns a non-array value, the original value for that stage is used. Invalid entries, definitions, and optional metadata are discarded. A source with a failed count is omitted from the index. A requested file with a failed count or page callback, or without valid entries, returns 503. Logs include safe hook/source identifiers and exception classes where applicable. Callbacks should be read-only.
+
 ## Website menu destinations
 
 `jobic.menus.site.pages` filters the named public pages offered by the “Site pages” driver. It runs before rendering, validation and public URL resolution with only `locale` in context. The value is a map of stable keys to `label` translation keys and named `route` values. Defaults are `home`, `blog`, `privacy` and `cookies`. Only named GET routes without parameters are accepted. Extension providers are responsible for registering pages intended for public visitors. Filter exceptions follow the normal filter semantics and abort the current operation. Menu metadata stores only the selected key. Removing a page from the registry makes existing menu items non-clickable until the page returns or the item is edited.

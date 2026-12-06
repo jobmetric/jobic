@@ -16,19 +16,20 @@ final class PublicContentUrl
      * Generate the canonical URL for a linkable post.
      *
      * @param Post $post
+     * @param bool $absolute
      *
      * @return string
      */
-    public static function for(Post $post): string
+    public static function for(Post $post, bool $absolute = true): string
     {
         $path = $post->getFullUrl();
 
         if ($post->type === 'post') {
-            return route('site.blog.article', ['slug' => $post->slug]);
+            return route('site.blog.article', ['slug' => $post->slug], $absolute);
         }
 
         return $post->type === 'page' && in_array($path, self::PAGE_SLUGS, true)
-            ? route('site.page', ['slug' => $path])
-            : route('site.content', ['type' => $post->type, 'post' => $post->id, 'path' => $path]);
+            ? route('site.page', ['slug' => $path], $absolute)
+            : route('site.content', ['type' => $post->type, 'post' => $post->id, 'path' => $path], $absolute);
     }
 }
