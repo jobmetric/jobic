@@ -6,6 +6,7 @@ namespace Tests\Feature\Posts;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Models\User;
+use App\Support\PublicContentUrl;
 use JobMetric\Post\Models\Post;
 use JobMetric\Post\Services\PostLifecycle;
 use JobMetric\Post\Facades\PostTypeRegistry;
@@ -73,6 +74,45 @@ class PublishedContentTest extends TestCase
         $post->save();
         $this->assertNull($driver->resolve(['menu_link_post_id' => $post->id], 'en'));
         $this->get($destination)->assertNotFound();
+    }
+
+    public function test_previous_public_urls_redirect_directly_to_the_current_published_url(): void
+    {
+        $this->actingAs(User::factory()->create())->withSession(['site_locale' => 'en']);
+
+        foreach (['post', 'page'] as $type) {
+            $firstSlug = $type === 'page' ? 'about-us' : 'first-post';
+            $created = $this->postJson(route('admin.posts.store', ['type' => $type]).'?locale=en', [
+                'status' => 'publish', 'slug' => $firstSlug,
+                'translation' => ['en' => ['title' => 'Public '.$type]],
+            ])->assertOk();
+            $id = (int) $created->json('data.id');
+            $oldUrl = PublicContentUrl::for(Post::findOrFail($id));
+            $this->get($oldUrl)->assertOk();
+
+            $edit = $created;
+            foreach (['second-', 'current-'] as $prefix) {
+                $edit = $this->putJson(route('admin.posts.update', ['type' => $type, 'post' => $id]).'?locale=en', [
+                    'status' => 'publish', 'slug' => $prefix.$type, '_version' => $edit->json('data.version'),
+                    '_edit_lock' => $edit->json('data.edit_lock'),
+                    'translation' => ['en' => ['title' => 'Public '.$type]],
+                ])->assertOk();
+            }
+
+            $post = Post::findOrFail($id);
+            $currentUrl = PublicContentUrl::for($post);
+            $this->assertCount(3, $post->urlHistory());
+            $this->get($oldUrl.'?ref=archive')->assertMovedPermanently()->assertRedirect($currentUrl.'?ref=archive');
+            $this->get('/content/'.$type.'/'.$id.'/'.($type === 'post' ? 'blog/' : '').'second-'.$type)
+                ->assertMovedPermanently()->assertRedirect($currentUrl);
+            $this->get('/content/'.$type.'/'.$id.'/unknown')->assertNotFound();
+            $this->get($currentUrl)->assertOk()->assertSee('Public '.$type);
+            $this->withSession(['site_locale' => 'fa'])->get($oldUrl)->assertNotFound();
+            $this->withSession(['site_locale' => 'en']);
+            $post->password = 'secret';
+            $post->save();
+            $this->get($oldUrl)->assertNotFound();
+        }
     }
 
     public function test_public_api_returns_only_the_live_revision_for_the_requested_language(): void
