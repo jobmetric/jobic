@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Extensions\Module\JobicFreeContent;
 
 use App\Support\Extensions\ModuleForms;
+use App\Support\LocaleCatalog;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -41,14 +42,22 @@ final class JobicFreeContent extends AbstractExtension
         $form = app(ModuleForms::class)->build(self::class);
         foreach ($form->getAllCustomFields() as $field) {
             $name = $field->params['name'];
+            if (Str::startsWith($name, ['heading_', 'body_', 'alt_']) || $name === 'image_id') {
+                $field->params['full_width'] = true;
+            }
+            if (Str::startsWith($name, ['heading_', 'body_', 'button_', 'alt_'])) {
+                $field->params['input_direction'] = LocaleCatalog::direction(Str::after($name, '_'));
+            }
             if ($name === 'image_id' || str_starts_with($name, 'body_')) {
                 $field->type = FreeContentField::type();
             }
             if ($name === 'image_id') {
+                $field->params['file_manager'] = true;
                 $field->validation = ['nullable', 'integer', Rule::exists(Media::class, 'id')
                     ->where('type', 'f')->where('collection', 'public')->whereNull('deleted_at')
                     ->where(fn ($query) => $query->where('mime_type', 'like', 'image/%'))];
             } elseif (str_starts_with($name, 'link_')) {
+                $field->params['input_direction'] = 'ltr';
                 $field->validation = ['nullable', 'string', 'max:2048', 'regex:'.self::LINK_PATTERN];
             }
         }

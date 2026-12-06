@@ -1,10 +1,13 @@
 @foreach($fields as $field)
+    @php
+        $fieldClass = ($field->params['full_width'] ?? false) ? 'crud-plugin-field--wide' : '';
+    @endphp
     @if($field->type === 'password')
-        <x-form.field variant="crud" :label="trans($field->label ?? $field->params['name'])" :for="'plugin-'.$field->params['name']" :error="'fields.'.$field->params['name']"><div class="cms-settings-control"><x-form.password :id="'plugin-'.$field->params['name']" :name="$field->params['name']" autocomplete="new-password" :meter="true" /></div></x-form.field>
+        <x-form.field variant="crud" :class="$fieldClass" :label="trans($field->label ?? $field->params['name'])" :for="'plugin-'.$field->params['name']" :error="'fields.'.$field->params['name']"><div class="cms-settings-control"><x-form.password :id="'plugin-'.$field->params['name']" :name="$field->params['name']" autocomplete="new-password" :meter="true" /></div></x-form.field>
         @continue
     @endif
     @if($field->type === 'text')
-        <x-form.field variant="crud" :label="trans($field->label ?? $field->params['name'])" :for="'plugin-'.$field->params['name']" :error="'fields.'.$field->params['name']"><x-form.input :id="'plugin-'.$field->params['name']" :name="$field->params['name']" :value="$values[$field->params['name']] ?? ($field->params['value'] ?? $field->attributes['value'] ?? null)" :type="$field->attributes['type'] ?? 'text'" /></x-form.field>
+        <x-form.field variant="crud" :class="$fieldClass" :label="trans($field->label ?? $field->params['name'])" :for="'plugin-'.$field->params['name']" :error="'fields.'.$field->params['name']"><x-form.input :id="'plugin-'.$field->params['name']" :name="$field->params['name']" :value="$values[$field->params['name']] ?? ($field->params['value'] ?? $field->attributes['value'] ?? null)" :type="$field->attributes['type'] ?? 'text'" :dir="$field->params['input_direction'] ?? null" /></x-form.field>
         @continue
     @endif
     @if($field->type === 'select')
@@ -17,7 +20,7 @@
                 : [];
             $hasEmptyOption = collect($field->options)->contains(fn ($option) => (string) $option->value === '');
         @endphp
-        <x-form.field variant="crud" :label="trans($field->label ?? $name)" :for="'plugin-'.$name" :error="'fields.'.$name">
+        <x-form.field variant="crud" :class="$fieldClass" :label="trans($field->label ?? $name)" :for="'plugin-'.$name" :error="'fields.'.$name">
             @if($multiple && !in_array('disabled', $field->properties, true))
                 <input type="hidden" name="{{ $name }}" value="">
             @endif
@@ -33,6 +36,8 @@
         $name = $field->params['name'];
         $rendered = $field->toHtml($values[$name] ?? null, class: 'input', classParent: 'crud-field', hasErrorTagForm: false, hasErrorTagJs: false);
     @endphp
-    {!! is_array($rendered) ? ($rendered['body'] ?? '') : $rendered !!}
-    <small data-error-for="fields.{{ $name }}" id="error-fields.{{ $name }}"></small>
+    <div class="crud-plugin-custom-field {{ $fieldClass }}">
+        {!! is_array($rendered) ? ($rendered['body'] ?? '') : $rendered !!}
+        <small data-error-for="fields.{{ $name }}" id="error-fields.{{ $name }}"></small>
+    </div>
 @endforeach

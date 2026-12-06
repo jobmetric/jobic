@@ -40,8 +40,8 @@ class EditorialModulesTest extends TestCase
         $this->actingAs(User::factory()->create());
         $picker = collect($module->form()->getAllCustomFields())->first(fn ($field) => $field->params['name'] === 'image_id');
         $pickerHtml = $picker->toHtml((string) $image->id)['body'];
-        $this->assertStringContainsString(route('admin.media-manager.browse'), $pickerHtml);
-        $this->assertStringContainsString('data-free-open', $pickerHtml);
+        $this->assertStringContainsString('data-media-open', $pickerHtml);
+        $this->assertStringContainsString('name="image_id"', $pickerHtml);
 
         foreach ($this->layouts(JobicFreeContent::class) as $layout) {
             $html = $module->handle(['layout' => $layout, 'heading_en' => 'Heading', 'image_id' => $image->id, 'placement' => 'overlay']);
@@ -88,7 +88,10 @@ class EditorialModulesTest extends TestCase
     private function layouts(string $module): array
     {
         $sections = app(ModuleForms::class)->definition($module)['sections'];
-        $field = collect($sections)->flatMap(fn ($section) => $section['fields'] ?? [])->firstWhere('name', 'layout');
+        $field = collect($sections)->flatMap(fn ($section) => [
+            ...($section['fields'] ?? []),
+            ...collect($section['groups'] ?? [])->flatMap(fn ($group) => $group['fields'])->all(),
+        ])->firstWhere('name', 'layout');
         $this->assertCount(30, $field['options']);
 
         return array_keys($field['options']);

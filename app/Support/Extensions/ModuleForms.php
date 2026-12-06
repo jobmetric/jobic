@@ -97,15 +97,18 @@ final class ModuleForms
     {
         $form = new FormBuilder;
         $ids = [];
-        foreach ($this->definition($module)['sections'] as $index => $section) {
+        $sections = $this->definition($module)['sections'];
+        $defaultSectionLabel = count($sections) === 1 ? 'admin.settings' : null;
+        foreach ($sections as $index => $section) {
+            $label = $section['label'] ?? $defaultSectionLabel;
             if (! is_array($section) || ! is_string($section['id'] ?? null)
                 || ! preg_match('/\A[a-z][a-z0-9_-]*\z/', $section['id']) || isset($ids[$section['id']])
-                || ! is_string($section['label'] ?? null)) {
+                || ! is_string($label) || $label === '') {
                 throw new InvalidArgumentException('Invalid or repeated module settings section: '.$module);
             }
             $ids[$section['id']] = true;
-            $form->tab(function (TabBuilder $tab) use ($section, $index): void {
-                $tab->id($section['id'])->label($section['label']);
+            $form->tab(function (TabBuilder $tab) use ($section, $label, $index): void {
+                $tab->id($section['id'])->label($label);
                 if ($index === 0) {
                     $tab->selected();
                 }

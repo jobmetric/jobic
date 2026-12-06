@@ -1,0 +1,70 @@
+[data-plugin-tabs] > .crud-plugin-tabs:not([hidden]) {
+    display: inline-flex;
+    grid-column: 1 / -1;
+    justify-self: start;
+    flex-wrap: nowrap;
+    gap: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-raised, var(--surface));
+    overflow-x: auto;
+}
+
+[data-plugin-tabs] > .crud-plugin-tabs > button {
+    flex: 1 0 5.75rem;
+    min-block-size: 42px;
+    padding: .45rem .85rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    text-align: center;
+    white-space: nowrap;
+    font-size: .8125rem;
+    font-weight: 500;
+}
+
+[data-plugin-tabs] > .crud-plugin-tabs > button:hover {
+    color: var(--text);
+}
+
+[data-plugin-tabs] > .crud-plugin-tabs > button[aria-selected="true"] {
+    background: var(--primary);
+    color: var(--primary-contrast, #fff);
+    font-weight: 650;
+}
+
+[data-plugin-tabs] > .crud-plugin-tabs > button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
+
+[data-plugin-tabs] > .crud-plugin-tabpanel {
+    padding-block-start: .125rem;
+}
+
+[data-plugin-tabs] .crud-plugin-field--wide {
+    grid-column: 1 / -1;
+}
+
+[data-plugin-tabs] .crud-plugin-custom-field {
+    min-inline-size: 0;
+}
+
+[data-plugin-tabs] .crud-plugin-custom-field > small:empty {
+    display: none;
+}
+
+@media (max-width: 48rem) {
+    [data-plugin-tabs] > .crud-plugin-tabs > button {
+        flex-basis: 4.5rem;
+        padding-inline: .55rem;
+    }
+
+    [data-plugin-tabs] .crud-plugin-field-group {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
