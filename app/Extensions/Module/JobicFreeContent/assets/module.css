@@ -129,3 +129,51 @@
     .free-placement--overlay:not(.free-content--text-only, .free-content--image-only) img,
     .free-placement--auto:is(.free-content--cover, .free-content--poster, .free-content--billboard, .free-content--spot, .free-content--cinema):not(.free-content--text-only, .free-content--image-only) img { min-block-size: 16rem; }
 }
+
+.free-content--editorial-banner {
+    --free-radius: 1.6rem;
+    --free-background: #126d56;
+    --free-title: clamp(1.55rem, 3.5vw, 2.9rem);
+    --free-columns: minmax(0, 7fr) minmax(0, 5fr);
+    color: #fff;
+    background-image: linear-gradient(110deg, #0c483c, #178163);
+}
+.free-content--editorial-banner.free-content--text-only { --free-columns: minmax(0, 1fr); }
+.free-content--editorial-banner.free-content--text-only .free-content__copy { max-inline-size: 51rem; }
+.free-content--editorial-banner .free-content__copy { padding: clamp(1.5rem, 5vw, 3.8rem); }
+.free-content--editorial-banner .free-content__media { padding: clamp(.65rem, 2vw, 1.35rem); }
+.free-content--editorial-banner .free-content__media img { aspect-ratio: 5 / 4; border-radius: 1rem; }
+.free-content--editorial-banner .free-content__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    color: #173a34;
+    background: #f0f7e4;
+    padding: .85rem 1.45rem;
+    font-size: clamp(1rem, 1.3vw, 1.1rem);
+}
+.free-content--editorial-banner .free-content__button:hover { text-decoration: underline; }
+
+@media (min-width: 48rem) {
+    .free-content--editorial-banner.free-content--text-only .free-content__copy:has(> .free-content__button):has(> :is(h2, p)) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+        column-gap: clamp(1rem, 4vw, 3rem);
+        max-inline-size: none;
+        padding-inline: clamp(1rem, 1.5vw, 1.5rem);
+    }
+
+    .free-content--editorial-banner.free-content--text-only .free-content__copy > :is(h2, p) {
+        grid-column: 1;
+    }
+
+    .free-content--editorial-banner.free-content--text-only .free-content__copy:has(> :is(h2, p)) > .free-content__button {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+        justify-self: end;
+        margin-block-start: 0;
+        max-inline-size: 17rem;
+    }
+}

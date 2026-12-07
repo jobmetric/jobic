@@ -229,3 +229,27 @@
     :is(.starter-articles--feature, .starter-articles--rozaneh-pair) article:nth-child(even) .article-tile__body { grid-column: 1; grid-row: 1; }
     .article-tile--rozaneh-ribbon { --media-ratio: 2.25; }
 }
+
+.starter-articles--weekly .starter-articles__header { margin-block-end: 1.4rem; }
+.starter-articles--weekly .starter-articles__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: clamp(.85rem, 2.2vw, 1.65rem);
+}
+.starter-articles--weekly .article-tile {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    block-size: 100%;
+    border: 1px solid var(--border, #e4e3db);
+    border-radius: 1.3rem;
+    overflow: hidden;
+    background: var(--surface, #fff);
+    box-shadow: 0 12px 25px -22px #283e3266;
+}
+.starter-articles--weekly .article-tile__art { min-block-size: 0; aspect-ratio: 16 / 10; }
+.starter-articles--weekly .article-tile__art img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.starter-articles--weekly .article-tile__body { display: grid; align-content: start; gap: .5rem; padding: 1.1rem 1.25rem 1.35rem; }
+.starter-articles--weekly .article-tile__body h3 { line-height: 1.5; }
+.starter-articles--weekly .article-tile__body a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.starter-articles--weekly .article-tile__direction { display: none; }

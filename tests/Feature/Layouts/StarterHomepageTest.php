@@ -45,7 +45,7 @@ class StarterHomepageTest extends TestCase
         $manifest = json_decode(file_get_contents(app_path('Extensions/Module/JobicStarterArticles/extension.json')), true, flags: JSON_THROW_ON_ERROR);
         $fields = collect($manifest['form']['sections'][0]['groups'])->flatMap(fn (array $group): array => $group['fields'])->keyBy('name');
         $layouts = array_keys($fields['layout']['options']);
-        $this->assertCount(30, $layouts);
+        $this->assertCount(31, $layouts);
         $this->assertCount(10, array_filter($layouts, static fn (string $layout): bool => str_starts_with($layout, 'rozaneh-')));
         $module = app(JobicStarterArticles::class);
 
@@ -154,13 +154,15 @@ class StarterHomepageTest extends TestCase
                     $this->assertSame('rozaneh-courtyard', \JobMetric\Media\Models\Media::findOrFail($cover)->name);
                     $this->assertCount(2, app(\App\Services\Settings\SocialNetworks::class)->configured());
                     $archive = $this->withSession(['site_locale' => 'fa'])->get('/blog')->assertOk();
-                    $this->assertSame(8, substr_count($archive->getContent(), 'class="blog-index__card"'));
+                    $secondArchive = $this->get('/blog?page=2')->assertOk();
+                    $this->assertSame(6, substr_count($archive->getContent(), 'class="blog-index__card"'));
+                    $this->assertSame(2, substr_count($secondArchive->getContent(), 'class="blog-index__card"'));
                     $articles = Post::query()->whereKey($contentSettings['content_ids'])->get();
                     $pages = Post::query()->where('type', 'page')->get();
                     foreach ($articles->concat($pages) as $entry) {
                         $entryUrl = \App\Support\PublicContentUrl::for($entry);
                         if ($entry->type === 'post') {
-                            $archive->assertSee($entryUrl);
+                            $this->assertStringContainsString($entryUrl, $archive->getContent().$secondArchive->getContent());
                             $this->assertSame('Digital life and work', $entry->taxonomies()
                                 ->wherePivot('collection', 'categories')->sole()->getTranslation('name', 'en'));
                             $tag = $entry->taxonomies()->wherePivot('collection', 'tags')->sole();
@@ -194,8 +196,20 @@ class StarterHomepageTest extends TestCase
                     ->whereHas('slugRecord', fn ($slug) => $slug->where('slug', 'practical-ai-workflows'))->sole();
                 $this->assertTrue(LayoutPage::query()->where('application', app(SiteThemes::class)->key($demoTheme))
                     ->where('page', 'blog')->exists());
-                $this->get('/blog')->assertOk()->assertSee('A practical AI workflow')->assertSee('/blog/practical-ai-workflows')
-                    ->assertDontSee('Website news draft');
+                if ($webInstaller && ! \Illuminate\Support\Facades\Route::has('jobic.taxonomy-list.archive')) {
+                    require app_path('Extensions/Module/JobicTaxonomyList/routes/route.php');
+                    \Illuminate\Support\Facades\Route::getRoutes()->refreshNameLookups();
+                }
+                $blog = $this->get('/blog')->assertOk()->assertSee('Latest articles')->assertDontSee('Website news draft');
+                $secondBlog = $this->get('/blog?page=2')->assertOk();
+                $this->assertStringContainsString('/blog/practical-ai-workflows', $blog->getContent().$secondBlog->getContent());
+                if ($webInstaller) {
+                    $blog->assertSeeInOrder(['data-articles-layout="weekly"', 'data-taxonomy-layout="postcards"',
+                        'id="latest-articles"', 'data-free-layout="editorial-banner"'], false);
+                    $this->get('/blog?category=digital-life-and-work')->assertOk()
+                        ->assertSee('category=digital-life-and-work&amp;page=2#latest-articles', false);
+                    $this->get('/blog?category=missing-category')->assertNotFound();
+                }
                 foreach (['/about-us', '/contact-us', \App\Support\PublicContentUrl::for($article)] as $path) {
                     $this->get($path)->assertOk()->assertSee('class="rozaneh-header"', false)
                         ->assertSee('class="rozaneh-footer"', false)->assertSee('data-rozaneh-navigation', false);
@@ -212,8 +226,11 @@ class StarterHomepageTest extends TestCase
                             ['layout' => 'chips'], 'data-taxonomy-layout="chips"', '.term-list__items',
                         ],
                     ] as $namespace => [$fields, $markup, $style]) {
-                        $this->assertTrue(\JobMetric\Extension\Facades\Extension::install($namespace)->ok);
+                        if (! Extension::whereNamespace($namespace)->exists()) {
+                            $this->assertTrue(\JobMetric\Extension\Facades\Extension::install($namespace)->ok);
+                        }
                         $module = Extension::whereNamespace($namespace)->sole();
+                        $instanceCount = $module->plugins()->count();
                         if ($namespace === \App\Extensions\Module\JobicTaxonomyList\JobicTaxonomyList::class
                             && ! \Illuminate\Support\Facades\Route::has('jobic.taxonomy-list.archive')) {
                             require app_path('Extensions/Module/JobicTaxonomyList/routes/route.php');
@@ -239,7 +256,7 @@ class StarterHomepageTest extends TestCase
                         ])->assertOk();
                         $this->assertStringContainsString($markup, $response->json('data.html'));
                         $this->assertStringContainsString($style, $response->json('data.html'));
-                        $this->assertSame(0, $module->plugins()->count());
+                        $this->assertSame($instanceCount, $module->plugins()->count());
                     }
                     $menuModule = Extension::whereNamespace(JobicMenu::class)->sole();
                     $this->get(route('admin.settings.extensions.plugins.create', $menuModule->id))->assertOk()

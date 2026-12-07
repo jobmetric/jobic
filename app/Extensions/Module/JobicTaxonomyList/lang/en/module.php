@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'taxonomy_postcards' => 'Topic postcards',
     'article_count' => '{1} :number article|[0,*] :number articles',
     'limit_all' => 'No limit',
     'heading' => 'Heading',

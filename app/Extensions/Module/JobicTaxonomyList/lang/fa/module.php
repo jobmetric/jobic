@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'taxonomy_postcards' => 'کارت‌پستال موضوعات',
     'article_count' => ':number نوشته',
     'limit_all' => 'بدون محدودیت',
     'heading' => 'عنوان',

@@ -3,42 +3,65 @@
 @section('title', __('site.blog.title'))
 
 @section('site-main')
-    <main class="site-home__main blog-index">
-        <h1>{{ __('site.blog.title') }}</h1>
+    <main class="blog-index">
+        <header class="blog-index__hero">
+            <div class="blog-index__wrap">
+                <div class="blog-index__hero-copy">
+                    <h1>{{ __('site.blog.hero_heading') }}</h1>
+                    <p>{{ __('site.blog.intro') }}</p>
+                    <dl class="blog-index__stats">
+                        <div><dt>{{ __('site.blog.articles') }}</dt><dd>{{ $articleCount }}</dd></div>
+                        <div><dt>{{ __('site.blog.categories') }}</dt><dd>{{ $categories->count() }}</dd></div>
+                    </dl>
+                </div>
+            </div>
+        </header>
 
-        @foreach ($positions as $position)
-            <x-layout.position :name="$position" page-type="blog" />
-        @endforeach
-
-        <div class="blog-index__grid">
-            @forelse ($articles as $article)
-                <article class="blog-index__card">
-                    @if ($uuid = $covers->get($article['coverId']))
-                        <img src="{{ route('media.image.responsive', ['uuid' => $uuid, 'w' => 720, 'h' => 480]) }}"
-                             width="720" height="480" loading="lazy" decoding="async" alt="">
-                    @endif
-                    <div class="blog-index__copy">
-                        @if ($article['displayDate'])
-                            <time datetime="{{ $article['date'] }}">{{ $article['displayDate'] }}</time>
-                        @endif
-                        <h2><a href="{{ $article['url'] }}">{{ $article['title'] }}</a></h2>
-                        @if (filled($article['excerpt']))<p>{{ $article['excerpt'] }}</p>@endif
-                    </div>
-                </article>
-            @empty
-                <p>{{ __('site.blog.empty') }}</p>
-            @endforelse
+        <div class="blog-index__wrap blog-index__featured">
+            @foreach (array_diff($positions, ['blog_topics', 'blog_end', 'bottom']) as $position)
+                <x-layout.position :name="$position" page-type="blog" />
+            @endforeach
         </div>
-
-        @if ($posts->hasPages())
-            <nav class="blog-index__pagination" aria-label="{{ __('site.blog.pagination') }}">
-                @if ($posts->previousPageUrl())
-                    <a href="{{ $posts->previousPageUrl() }}" rel="prev">{{ __('site.blog.previous') }}</a>
-                @endif
-                @if ($posts->nextPageUrl())
-                    <a href="{{ $posts->nextPageUrl() }}" rel="next">{{ __('site.blog.next') }}</a>
-                @endif
-            </nav>
+        @if (in_array('blog_topics', $positions, true))
+            <div class="blog-index__topics">
+                <div class="blog-index__wrap">
+                    <x-layout.position name="blog_topics" page-type="blog" />
+                </div>
+            </div>
         @endif
+
+        <section class="blog-index__wrap blog-index__latest" id="latest-articles" aria-labelledby="blog-latest-heading">
+            <header class="blog-index__section-heading">
+                <div>
+                    <h2 id="blog-latest-heading">{{ __('site.blog.latest') }}</h2>
+                    <p>{{ __('site.blog.latest_intro') }}</p>
+                </div>
+                @if ($categories->isNotEmpty())
+                    <nav class="blog-index__filters" aria-label="{{ __('site.blog.categories') }}">
+                        <a href="{{ route('site.blog') }}#latest-articles" @if($filter === null) aria-current="true" @endif>{{ __('site.blog.all_categories') }}</a>
+                        @foreach ($categories as $slug => $label)
+                            <a href="{{ route('site.blog', ['category' => $slug]) }}#latest-articles" @if($filter === $slug) aria-current="true" @endif>{{ $label }}</a>
+                        @endforeach
+                    </nav>
+                @endif
+            </header>
+
+            <div class="blog-index__grid">
+                @forelse ($articles as $article)
+                    @include('site.blog.card')
+                @empty
+                    <p class="blog-index__empty">{{ __($filter === null ? 'site.blog.empty' : 'site.blog.empty_category') }}</p>
+                @endforelse
+            </div>
+
+            @include('site.blog.pagination')
+        </section>
+        <div class="blog-index__closing">
+            <div class="blog-index__wrap">
+                @foreach (array_intersect($positions, ['blog_end', 'bottom']) as $position)
+                    <x-layout.position :name="$position" page-type="blog" />
+                @endforeach
+            </div>
+        </div>
     </main>
 @endsection

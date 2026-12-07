@@ -2,7 +2,7 @@
     $image = $article['image'] ?? null;
     $hasArtwork = $details && ($layout === 'list' && $image
         || str_starts_with($layout, 'rozaneh-') && ($layout !== 'rozaneh-ledger' || $image)
-        || in_array($layout, ['grid', 'magazine', 'spotlight', 'split', 'mosaic', 'carousel', 'journal', 'feature', 'digest'], true));
+        || in_array($layout, ['grid', 'weekly', 'magazine', 'spotlight', 'split', 'mosaic', 'carousel', 'journal', 'feature', 'digest'], true));
 @endphp
 <div @class([
     'article-tile', 'article-tile--'.$layout,

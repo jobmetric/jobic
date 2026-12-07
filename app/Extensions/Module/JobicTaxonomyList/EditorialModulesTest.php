@@ -9,6 +9,7 @@ use App\Extensions\Module\JobicTaxonomyList\JobicTaxonomyList;
 use App\Models\User;
 use App\Services\Posts\Posts;
 use App\Support\Extensions\ModuleForms;
+use App\Support\Extensions\Runtime;
 use Database\Seeders\Demo\DemoTaxonomiesSeeder;
 use Database\Seeders\SamplePagesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -69,6 +70,8 @@ class EditorialModulesTest extends TestCase
 
         $settings = ['source' => 'manual', 'types' => 'all', 'term_ids' => [$tag->id, $category->id], 'show_count' => '1'];
         $module = app(JobicTaxonomyList::class);
+        $this->partialMock(Runtime::class, fn ($runtime) => $runtime
+            ->shouldReceive('active')->with(JobicTaxonomyList::class)->andReturnTrue());
         if (! \Illuminate\Support\Facades\Route::has('jobic.taxonomy-list.archive')) {
             require __DIR__.'/routes/route.php';
             \Illuminate\Support\Facades\Route::getRoutes()->refreshNameLookups();
@@ -92,7 +95,7 @@ class EditorialModulesTest extends TestCase
             ...($section['fields'] ?? []),
             ...collect($section['groups'] ?? [])->flatMap(fn ($group) => $group['fields'])->all(),
         ])->firstWhere('name', 'layout');
-        $this->assertCount(30, $field['options']);
+        $this->assertCount(31, $field['options']);
 
         return array_keys($field['options']);
     }

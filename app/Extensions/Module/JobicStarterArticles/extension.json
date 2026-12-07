@@ -114,6 +114,7 @@
                 "default": "grid",
                 "options": {
                   "grid": "site.content_module.grid",
+                  "weekly": "site.content_module.weekly",
                   "list": "site.content_module.list",
                   "headlines": "site.content_module.headlines",
                   "magazine": "site.content_module.magazine",

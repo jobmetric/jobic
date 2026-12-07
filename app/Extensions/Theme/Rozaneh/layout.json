@@ -1,6 +1,12 @@
 {
     "schema": 1,
-    "positions": {"top": "site.extensions.slideshow", "content": "site.extensions.articles"},
+    "positions": {
+        "top": "site.extensions.slideshow",
+        "content": "site.extensions.articles",
+        "blog_featured": "site.blog.positions.featured",
+        "blog_topics": "site.blog.positions.topics",
+        "blog_end": "site.blog.positions.end"
+    },
     "menu_views": {
         "mega": "site.menu_display.mega",
         "cards": "site.menu_display.cards",

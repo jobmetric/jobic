@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'free_editorial-banner' => 'بنر تحریریه',
     'free_body' => 'متن',
     'free' => 'محتوای آزاد',
     'heading' => 'عنوان',

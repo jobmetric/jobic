@@ -111,6 +111,7 @@
                 "default": "grid",
                 "options": {
                   "grid": "jobic-terms::module.taxonomy_grid",
+                  "postcards": "jobic-terms::module.taxonomy_postcards",
                   "list": "jobic-terms::module.taxonomy_list",
                   "tiles": "jobic-terms::module.taxonomy_tiles",
                   "chips": "jobic-terms::module.taxonomy_chips",

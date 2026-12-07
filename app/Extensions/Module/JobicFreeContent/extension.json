@@ -122,6 +122,7 @@
             "default": "editorial",
             "options": {
               "editorial": "jobic-free::module.free_editorial",
+              "editorial-banner": "jobic-free::module.free_editorial-banner",
               "reverse": "jobic-free::module.free_reverse",
               "quiet": "jobic-free::module.free_quiet",
               "gallery": "jobic-free::module.free_gallery",

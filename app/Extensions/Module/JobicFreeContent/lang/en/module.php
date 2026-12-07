@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'free_editorial-banner' => 'Editorial banner',
     'free_body' => 'Text',
     'free' => 'Free content',
     'heading' => 'Heading',
