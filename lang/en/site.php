@@ -30,6 +30,12 @@ return [
         'next' => 'Next page',
     ],
     'article' => [
+        'breadcrumb' => 'Article breadcrumb',
+        'tags' => 'Article tags',
+        'topics' => 'In these topics',
+        'related' => 'Related articles',
+        'browse_blog' => 'Browse the blog',
+        'reading_time' => '1 min read|:count min read',
         'byline' => 'By :name',
         'editorial_team' => 'Editorial team',
     ],

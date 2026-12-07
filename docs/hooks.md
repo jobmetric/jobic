@@ -37,6 +37,8 @@ The public blog index renders the active theme's declared positions for the `blo
 
 Rozaneh exposes `blog_featured` and `blog_topics` before the archive and `blog_end` after it. The digital demo places the articles module's Weekly picks layout, the taxonomy list's Topic postcards layout, and the free content module's Editorial banner in these positions. The archive's category links use `/blog?category={slug}`, and pagination preserves this filter.
 
+`jobic.site.article.body.after` is a rendered view slot immediately following the public article body. Its context contains only `post_id`. It runs after the article passes public publication and password checks. Standard view exception behavior applies.
+
 ```php
 Hooks::addFilter('jobic.menus.site.pages', function (array $pages): array {
     $pages['acme.help'] = ['label' => 'acme::pages.help', 'route' => 'acme.help'];

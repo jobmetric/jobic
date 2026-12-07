@@ -66,6 +66,8 @@ class PublishedContentTest extends TestCase
         $this->get('/content/post/'.$post->id.'/blog/public-story')->assertMovedPermanently()->assertRedirect($destination);
         $this->withSession(['site_locale' => 'en'])->get($destination)
             ->assertOk()->assertSee('Public story')->assertSee('Public body')
+            ->assertSee('class="story-breadcrumb"', false)
+            ->assertSee('1 min read')
             ->assertSee('By '.auth()->user()->name)
             ->assertSee('<time datetime="', false)
             ->assertSee(\App\Support\LocalizedDate::format($post->published_at, withTime: false, locale: 'en'));
@@ -74,6 +76,35 @@ class PublishedContentTest extends TestCase
         $post->save();
         $this->assertNull($driver->resolve(['menu_link_post_id' => $post->id], 'en'));
         $this->get($destination)->assertNotFound();
+    }
+
+    public function test_article_topics_and_related_cards_only_show_public_matching_content(): void
+    {
+        $terms = app(\Database\Seeders\Demo\DemoTaxonomiesSeeder::class);
+        $topic = $terms->ensure('category', 'article-topic', 'Topic', 'Topic', 'article-topic');
+        $actor = User::factory()->create();
+        foreach ([
+            ['main-story', 'Main story', 'publish', [$topic->id]],
+            ['matching-story', 'Matching story', 'publish', [$topic->id]],
+            ['hidden-story', 'Hidden draft', 'draft', [$topic->id]],
+            ['private-story', 'Private story', 'publish', [$topic->id]],
+            ['unrelated-story', 'Unrelated story', 'publish', []],
+        ] as [$slug, $title, $status, $topics]) {
+            $this->assertTrue(app(\App\Services\Posts\Posts::class)->save('post', [
+                'status' => $status,
+                'slug' => $slug,
+                'translation' => ['en' => ['title' => $title]],
+                'taxonomies' => ['categories' => $topics],
+            ], null, $actor)->ok);
+        }
+        $private = Post::query()->whereHas('slugRecord', fn ($slug) => $slug->where('slug', 'private-story'))->sole();
+        $private->password = 'secret';
+        $private->save();
+
+        $this->withSession(['site_locale' => 'en'])->get('/blog/main-story')->assertOk()
+            ->assertSee('class="story-sidebar"', false)->assertSee('/blog?category=article-topic#latest-articles')
+            ->assertSee('Related articles')->assertSee('/blog/matching-story')
+            ->assertDontSee('Hidden draft')->assertDontSee('Private story')->assertDontSee('Unrelated story');
     }
 
     public function test_previous_public_urls_redirect_directly_to_the_current_published_url(): void

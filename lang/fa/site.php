@@ -30,6 +30,12 @@ return [
         'next' => 'صفحهٔ بعد',
     ],
     'article' => [
+        'breadcrumb' => 'مسیر مقاله',
+        'tags' => 'برچسب‌های مقاله',
+        'topics' => 'در این دسته‌بندی‌ها',
+        'related' => 'مقالات مرتبط',
+        'browse_blog' => 'مرور وبلاگ',
+        'reading_time' => ':count دقیقه مطالعه',
         'byline' => 'نویسنده: :name',
         'editorial_team' => 'تحریریه',
     ],

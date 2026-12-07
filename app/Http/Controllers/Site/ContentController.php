@@ -6,19 +6,24 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Extensions\Module\JobicTaxonomyList\JobicTaxonomyList;
 use App\Support\EditorRenderer;
+use App\Support\Extensions\Runtime;
 use App\Support\Layouts\SiteThemes;
 use App\Support\LocalizedDate;
 use App\Support\Page;
 use App\Support\PublicContentUrl;
+use App\Support\TaxonomyPresentation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Route;
 use JobMetric\Media\Models\Media;
 use JobMetric\Post\Facades\PostTypeRegistry;
 use JobMetric\Post\Models\Post;
 use JobMetric\Post\Models\PostContentRevision;
 use JobMetric\Post\Services\PostLifecycle;
+use JobMetric\Taxonomy\Models\Taxonomy;
 use JobMetric\Url\Models\Url;
 
 /** Render live content reached from a public menu. */
@@ -141,18 +146,28 @@ final class ContentController extends Controller
             return redirect()->to($destination.($query === null ? '' : '?'.$query), 301);
         }
         Page::addStyle('css/site-home.css');
-        Page::addStyle('css/sample-page.css');
+        $isArticle = $record->type === 'post';
+        Page::addStyle($isArticle ? 'css/site-article.css' : 'css/sample-page.css');
         $content = $snapshot['content'];
         $coverId = collect($snapshot['shared']['media'] ?? [])->firstWhere('collection', 'base')['id'] ?? null;
         $cover = $coverId ? Media::query()->where('type', 'f')->where('collection', 'public')
             ->where('mime_type', 'like', 'image/%')->find($coverId) : null;
 
-        return view('site.content', [
+        $data = [
             'title' => (string) ($content['title'] ?? ''),
             'html' => app(EditorRenderer::class)->render($content['content'] ?? null),
-            'article' => $record->type === 'post' ? $this->articleDetails($record, $snapshot) : null,
-            'coverUrl' => $cover ? route('media.image.responsive', ['uuid' => $cover->uuid, 'w' => 1440, 'h' => 720]) : null,
-        ] + app(SiteThemes::class)->pageChrome());
+            'coverUrl' => $cover ? route('media.image.responsive', ['uuid' => $cover->uuid, 'w' => 1440, 'h' => $isArticle ? 900 : 720]) : null,
+        ] + app(SiteThemes::class)->pageChrome();
+
+        if ($isArticle) {
+            $data['article'] = $this->articleDetails($record, $snapshot);
+            $text = html_entity_decode(preg_replace('/<[^>]+>/', ' ', $data['html']), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $wordCount = count(preg_split('/\s+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+            $data['article']['minutes'] = (int) ceil($wordCount / 220);
+            $data += $this->articleNavigation($record, $lifecycle);
+        }
+
+        return view($isArticle ? 'site.article' : 'site.content', $data);
     }
 
     /**
@@ -180,5 +195,78 @@ final class ContentController extends Controller
             'dateTime' => $date?->toIso8601String(),
             'excerpt' => trim((string) ($snapshot['content']['excerpt'] ?? '')),
         ];
+    }
+
+    /**
+     * Build anonymous article navigation from active terms and live articles.
+     *
+     * @param Post $record
+     * @param PostLifecycle $lifecycle
+     *
+     * @return array<string, mixed>
+     */
+    private function articleNavigation(Post $record, PostLifecycle $lifecycle): array
+    {
+        $terms = $record->taxonomies()->whereIn('type', ['category', 'tag'])->where('status', true)
+            ->whereHas('slugRecord', fn ($slug) => $slug->where('slug', '!=', ''))
+            ->with(['translations', 'slugRecord'])->orderBy('ordering')->orderBy((new Taxonomy)->qualifyColumn('id'))->get();
+        $topics = $terms->where('type', 'category')->map(fn (Taxonomy $term): array => [
+            'name' => TaxonomyPresentation::name($term),
+            'url' => route('site.blog', ['category' => $term->slug]).'#latest-articles',
+        ])->values();
+        $tagsHaveArchive = Route::has('jobic.taxonomy-list.archive') && app(Runtime::class)->active(JobicTaxonomyList::class);
+        $tags = $terms->where('type', 'tag')->map(fn (Taxonomy $term): array => [
+            'name' => TaxonomyPresentation::name($term),
+            'url' => $tagsHaveArchive ? route('jobic.taxonomy-list.archive', ['type' => 'tag', 'slug' => $term->slug]) : null,
+        ])->values();
+
+        return [
+            'postId' => (int) $record->id,
+            'topics' => $topics,
+            'tags' => $tags,
+            'related' => $terms->isEmpty() ? [] : $this->relatedArticles($record, $terms->modelKeys(), $lifecycle),
+        ];
+    }
+
+    /**
+     * Project up to three published articles that share an active term.
+     *
+     * @param Post $record
+     * @param list<int> $termIds
+     * @param PostLifecycle $lifecycle
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function relatedArticles(Post $record, array $termIds, PostLifecycle $lifecycle): array
+    {
+        $locale = app()->getLocale();
+        $related = Post::query()->where('type', 'post')->whereKeyNot($record->id)
+            ->published()->liveInLocale($locale)->whereNull('password')
+            ->whereHas('slugRecord', fn ($slug) => $slug->where('slug', '!=', ''))
+            ->whereHas('taxonomies', fn ($terms) => $terms->whereKey($termIds))
+            ->with('slugRecord')->latest('published_at')->latest('id')->limit(3)->get()
+            ->map(function (Post $post) use ($lifecycle, $locale): array {
+                $snapshot = $lifecycle->published($post, $locale);
+                $date = $post->published_at?->toIso8601String() ?? $snapshot['published_at'] ?? null;
+
+                return [
+                    'title' => $snapshot['content']['title'] ?? '',
+                    'excerpt' => $snapshot['content']['excerpt'] ?? '',
+                    'url' => PublicContentUrl::for($post),
+                    'dateTime' => $date,
+                    'date' => LocalizedDate::format($date, withTime: false),
+                    'coverId' => collect($snapshot['shared']['media'] ?? [])->firstWhere('collection', 'base')['id'] ?? null,
+                ];
+            })->filter(fn (array $item): bool => filled($item['title']));
+
+        $covers = Media::query()->whereKey($related->pluck('coverId')->filter()->unique()->values()->all())
+            ->where('type', 'f')->where('collection', 'public')->where('mime_type', 'like', 'image/%')->pluck('uuid', 'id');
+
+        return $related->map(function (array $item) use ($covers): array {
+            $uuid = $covers->get($item['coverId']);
+            $item['image'] = $uuid ? route('media.image.responsive', ['uuid' => $uuid, 'w' => 720, 'h' => 450]) : null;
+
+            return $item;
+        })->values()->all();
     }
 }
