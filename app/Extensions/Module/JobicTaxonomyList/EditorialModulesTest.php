@@ -84,8 +84,36 @@ class EditorialModulesTest extends TestCase
             $this->assertStringNotContainsString('News', $html);
         }
 
+        $taxonomies->ensure('category', 'design-tools', 'Design tools', 'Design tools', 'design-tools', $category->id);
+        $category->setTranslation('en', 'meta_description', 'Guides to editorial design.');
         $this->withSession(['site_locale' => 'en'])->get(route('jobic.taxonomy-list.archive', ['type' => 'category', 'slug' => 'editorial-design']))
-            ->assertOk()->assertSee('Design story')->assertDontSee('Other story');
+            ->assertOk()->assertSee('topic-category__hero')->assertSee('Guides to editorial design.')
+            ->assertSee('Design tools')->assertSee('Popular tags')->assertSee('/topics/tag/editorial-digital')
+            ->assertSee('Design story')->assertDontSee('Other story');
+        $this->get('/blog?category=editorial-design')->assertOk()
+            ->assertSee('Design story')->assertDontSee('Other story');
+        $this->get('/blog?category=editorial-news')->assertOk()
+            ->assertSee('Other story')->assertDontSee('Design story');
+        $this->get(route('jobic.taxonomy-list.archive', ['type' => 'tag', 'slug' => 'editorial-digital']))
+            ->assertOk()->assertSee('class="topic-tag__hero"', false)
+            ->assertSee('Articles tagged with Digital')->assertSee('Design story')->assertDontSee('Other story')
+            ->assertSee('Explore categories')->assertSee('editorial-design')->assertDontSee('editorial-news');
+        $this->get(route('jobic.taxonomy-list.archive', ['type' => 'tag', 'slug' => 'editorial-digital', 'page' => 2]))
+            ->assertNotFound();
+        for ($number = 1; $number <= 6; $number++) {
+            $this->assertTrue(app(Posts::class)->save('post', [
+                'status' => 'publish', 'slug' => 'tagged-story-'.$number,
+                'translation' => ['en' => ['title' => 'Tagged story '.$number]],
+                'taxonomies' => ['categories' => [$category->id], 'tags' => [$tag->id]],
+            ], null, $actor)->ok);
+        }
+        $this->get('/topics/tag/editorial-digital')->assertOk()->assertSee('page=2#tag-articles', false);
+        $secondPage = $this->get('/topics/tag/editorial-digital?page=2')->assertOk()
+            ->assertSee('7 articles')->assertSee('Design story')->assertDontSee('Other story');
+        $this->assertSame(1, substr_count($secondPage->getContent(), 'class="blog-index__card"'));
+        $this->get('/topics/category/editorial-design')->assertOk()->assertSee('page=2#category-articles', false);
+        $this->get('/topics/category/editorial-design?page=2')->assertOk()->assertSee('7 articles')->assertSee('Design story')
+            ->assertDontSee('Other story');
     }
 
     private function layouts(string $module): array

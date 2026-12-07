@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'category_label' => 'دسته‌بندی',
+    'category_empty' => 'هنوز مقاله‌ای در این دسته منتشر نشده است.',
+    'category_tags' => 'برچسب‌های محبوب',
+    'subcategories' => 'زیردسته‌ها',
+    'tag_label' => 'برچسب',
+    'tag_intro' => 'مقاله‌های مرتبط با «:name»',
+    'tag_empty' => 'هنوز مقاله‌ای با این برچسب منتشر نشده است.',
+    'tag_categories' => 'کاوش در دسته‌ها',
     'taxonomy_postcards' => 'کارت‌پستال موضوعات',
     'article_count' => ':number نوشته',
     'limit_all' => 'بدون محدودیت',

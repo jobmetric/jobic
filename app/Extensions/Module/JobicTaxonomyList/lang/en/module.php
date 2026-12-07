@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'category_label' => 'Category',
+    'category_empty' => 'No articles have been published in this category yet.',
+    'category_tags' => 'Popular tags',
+    'subcategories' => 'Subcategories',
+    'tag_label' => 'Tag',
+    'tag_intro' => 'Articles tagged with :name',
+    'tag_empty' => 'No published articles use this tag yet.',
+    'tag_categories' => 'Explore categories',
     'taxonomy_postcards' => 'Topic postcards',
     'article_count' => '{1} :number article|[0,*] :number articles',
     'limit_all' => 'No limit',

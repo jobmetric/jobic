@@ -39,6 +39,10 @@ Rozaneh exposes `blog_featured` and `blog_topics` before the archive and `blog_e
 
 `jobic.site.article.body.after` is a rendered view slot immediately following the public article body. Its context contains only `post_id`. It runs after the article passes public publication and password checks. Standard view exception behavior applies.
 
+`jobic.site.taxonomy.tag.feed.after` is a rendered view slot after pagination on the public tag archive. Its context contains only `term_id`. It runs after the active tag and the anonymous published feed are resolved. Standard view exception behavior applies.
+
+`jobic.site.taxonomy.category.feed.after` is the corresponding slot after pagination on the public category archive. Its context contains only `term_id`. It runs after the active category and its anonymous published feed are resolved, with standard view exception behavior.
+
 ```php
 Hooks::addFilter('jobic.menus.site.pages', function (array $pages): array {
     $pages['acme.help'] = ['label' => 'acme::pages.help', 'route' => 'acme.help'];
