@@ -27,6 +27,7 @@ final class DigitalWebsiteSeeder extends Seeder
         $this->callWith(DemoMenusSeeder::class, ['digitalProfile' => true]);
         $this->callWith(DemoWebsiteSeeder::class, ['digitalProfile' => true]);
         $this->call(BlogEditorialSeeder::class);
+        $this->callWith(DemoCommentsSeeder::class, ['actor' => $actor]);
 
         $cover = Media::query()->where('type', 'f')->where('name', 'rozaneh-courtyard')->where('extension', 'webp')
             ->whereIn('parent_id', Media::query()->select('id')->where('type', 'c')->whereNull('parent_id')->where('name', 'Jobic'))
