@@ -1,17 +1,4 @@
 const navigation = document.querySelector('[data-rozaneh-navigation]');
-const language = document.querySelector('[data-rozaneh-language]');
-
-if (language) {
-    document.addEventListener('click', event => {
-        if (!language.contains(event.target)) language.open = false;
-    });
-    language.addEventListener('keydown', event => {
-        if (event.key !== 'Escape' || !language.open) return;
-
-        language.open = false;
-        language.querySelector('summary').focus();
-    });
-}
 
 if (navigation) {
     const toggle = navigation.querySelector('[data-rozaneh-menu-toggle]');

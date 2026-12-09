@@ -33,6 +33,7 @@
     <header class="site-home__header flat-site__header">
         <a href="{{ route('home') }}" aria-current="page"><x-brand /></a>
         <span class="site-home__page-label">{{ __('site.home') }}</span>
+        @include('site.login-link')
     </header>
     <main class="site-home__main" data-site-home data-flat-theme>
         <div class="flat-site__intro">

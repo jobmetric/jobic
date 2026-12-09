@@ -9,11 +9,46 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_website_header_login_returns_to_the_same_public_page_and_query(): void
+    {
+        $user = User::factory()->create(['password' => 'example-password']);
+        $path = '/blog?page=2&view=compact';
+        $html = $this->get($path)->assertOk()->assertSee('class="site-login-link"', false)->getContent();
+        $document = new \DOMDocument;
+        $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+        $link = (new \DOMXPath($document))->query('//a[@class="site-login-link"]')->item(0);
+
+        $this->get($link->getAttribute('href'))->assertOk()->assertSessionHas('url.intended', url($path));
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password'])
+            ->assertSessionHasErrors('email')->assertSessionHas('url.intended', url($path));
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'example-password'])
+            ->assertRedirect(url($path))->assertSessionMissing('url.intended');
+        $this->get($path)->assertOk()->assertSee('data-site-account', false)->assertSee($user->name)
+            ->assertSee(route('admin.account.profile.edit'))->assertSee(route('logout'))
+            ->assertSee('name="_token"', false)->assertDontSee('class="site-login-link"', false);
+        $this->get(route('admin.account.profile.edit'))->assertOk();
+        $this->from(url($path))->post(route('logout'))->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_untrusted_return_urls_do_not_replace_an_intended_page(): void
+    {
+        $this->withSession(['url.intended' => route('admin.dashboard')]);
+        foreach ([
+            URL::signedRoute('login', ['return' => '/blog']).'&extra=invalidates-signature',
+            URL::signedRoute('login', ['return' => 'https://example.org']),
+            URL::signedRoute('login', ['return' => '/%2Fexample.org']),
+        ] as $url) {
+            $this->get($url)->assertOk()->assertSessionHas('url.intended', route('admin.dashboard'));
+        }
+    }
 
     public function test_guest_language_is_validated_persisted_and_hooks_only_receive_locale(): void
     {

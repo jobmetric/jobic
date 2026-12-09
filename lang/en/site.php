@@ -221,6 +221,8 @@ return [
     'header_settings' => 'Header settings',
     'show_language_switcher' => 'Language switcher in the header',
     'switch_language' => 'Change website language',
+    'login' => 'Sign in',
+    'account' => 'My account',
     'language_saved' => 'Website language changed.',
     'menu_display' => [
         'columns' => 'Columns with dividers',

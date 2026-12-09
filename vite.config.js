@@ -26,6 +26,7 @@ export default defineConfig({
                 'resources/js/vuero/pages/admin/wizard.js',
                 'resources/js/installation/wizard.js',
                 'resources/js/admin/shell.js',
+                'resources/js/site/account.js',
                 'resources/css/crud.css',
                 'resources/css/layouts.css',
                 'resources/css/extensions-upload.css',

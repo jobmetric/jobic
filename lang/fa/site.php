@@ -221,6 +221,8 @@ return [
     'header_settings' => 'تنظیمات سربرگ',
     'show_language_switcher' => 'سوییچ زبان در سربرگ',
     'switch_language' => 'تغییر زبان وب‌سایت',
+    'login' => 'ورود',
+    'account' => 'حساب کاربری',
     'language_saved' => 'زبان وب‌سایت تغییر کرد.',
     'menu_display' => [
         'columns' => 'ستون‌بندی با جداکننده',

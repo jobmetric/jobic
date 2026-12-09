@@ -29,10 +29,14 @@ class AuthenticatedSessionController extends Controller
     /**
      * Render the authentication form.
      *
+     * @param Request $request
+     *
+     * @return View
      * @throws SetPluginNotFoundException
      */
-    public function create(): View
+    public function create(Request $request): View
     {
+        $this->rememberWebsiteReturn($request);
         app()->setLocale(LocaleCatalog::resolve(session('auth_locale', 'fa')));
         Page::prepare('auth');
         Page::addLocalize('auth', [
@@ -41,6 +45,29 @@ class AuthenticatedSessionController extends Controller
         ]);
 
         return view('auth.login');
+    }
+
+    /**
+     * Remember the local page carried by a signed website sign-in link.
+     *
+     * @param Request $request
+     *
+     * @return void
+     */
+    private function rememberWebsiteReturn(Request $request): void
+    {
+        $destination = $request->query()['return'] ?? null;
+        if (! is_string($destination) || ! $request->hasValidSignature()) {
+            return;
+        }
+
+        $path = rawurldecode(explode('?', $destination, 2)[0]);
+        if (! str_starts_with($path, '/') || str_starts_with($path, '//')
+            || str_contains($path, '\\') || preg_match('/[\x00-\x1f\x7f]/', $path.$destination)) {
+            return;
+        }
+
+        redirect()->setIntendedUrl($request->getSchemeAndHttpHost().$destination);
     }
 
     /**

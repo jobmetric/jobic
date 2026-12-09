@@ -5,4 +5,5 @@
         @else
             <span class="site-home__page-label">{{ __('site.home') }}</span>
         @endif
+        @include('site.login-link')
     </header>

@@ -8,6 +8,7 @@ use App\Facades\Hooks;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
@@ -89,6 +90,18 @@ class TwoFactorTest extends TestCase
         $user->forceFill(['password' => 'changed-password'])->save();
         $this->post(route('login.two-factor.store'), ['code' => $code])->assertSessionHasErrors('code');
         $this->assertGuest();
+    }
+
+    public function test_website_return_is_preserved_until_the_second_factor_succeeds(): void
+    {
+        $user = $this->enabledAccount();
+        $path = '/blog?page=2';
+        $this->get(URL::signedRoute('login', ['return' => $path]))->assertOk();
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'example-password'])
+            ->assertRedirect(route('login.two-factor'))->assertSessionHas('url.intended', url($path));
+        $this->assertGuest();
+        $this->post(route('login.two-factor.store'), ['code' => (new Google2FA)->getCurrentOtp($user->two_factor_secret)])
+            ->assertRedirect(url($path))->assertSessionMissing('url.intended');
     }
 
     public function test_recovery_codes_are_single_use_and_totp_replay_is_rejected(): void

@@ -556,11 +556,13 @@ class StarterHomepageTest extends TestCase
                 'main_menu_plugin_id' => null, 'show_language_switcher' => '0',
             ]])->assertOk();
             $this->get(route('home'))->assertOk()->assertDontSee('class="site-header-menu"', false)
-                ->assertDontSee('data-rozaneh-language', false);
+                ->assertDontSee('data-site-language-options', false);
 
             $settings['_version'] = $saved->json('data.version');
             $this->postJson($route, $settings + ['fields' => ['show_language_switcher' => '1']])->assertOk();
-            $this->get(route('home'))->assertOk()->assertSee('data-rozaneh-language', false);
+            $this->get(route('home'))->assertOk()
+                ->assertSeeInOrder(['data-site-account', 'data-site-language-options', 'data-site-signout'], false)
+                ->assertDontSee('data-site-guest-language', false);
 
             $events = [];
             Hooks::addAction('jobic.site.language.saving', function (array $context) use (&$events): void {

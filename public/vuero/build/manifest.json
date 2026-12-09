@@ -1883,5 +1883,13 @@
     ],
     "isDynamicEntry": true,
     "src": "resources/js/taxonomies/media-manager.js"
+  },
+  "resources/js/site/account.js": {
+    "file": "assets/account-9a06710f.js",
+    "imports": [
+      "_page-1cca34fb.js"
+    ],
+    "isEntry": true,
+    "src": "resources/js/site/account.js"
   }
 }
