@@ -67,6 +67,7 @@
                 @endif
             </div>
         </article>
+        @includeWhen(isset($publicComments), 'comments.public')
 
         @if ($related !== [])
             <section class="story-related" aria-labelledby="related-articles-title">

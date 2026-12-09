@@ -160,6 +160,7 @@ final class PostTypeDriver implements ApplicationDriver
             ->baseMedia()
             ->changeStatusInList()
             ->optimisticLocking()
+            ->comments()
             ->help()
             ->url('')
             ->menuLink()

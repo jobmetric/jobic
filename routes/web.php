@@ -16,6 +16,8 @@ use App\Http\Controllers\Site\SitemapController;
 
 Route::get('/', \App\Http\Controllers\Site\HomeController::class)->name('home');
 Route::get('blog', \App\Http\Controllers\Site\BlogController::class)->name('site.blog');
+Route::post('comments/{post}', \App\Http\Controllers\Comments\PublicCommentController::class)
+    ->whereNumber('post')->middleware(['auth', 'throttle:5,1'])->name('site.comments.store');
 Route::controller(SitemapController::class)->name('site.sitemap.')->group(function () {
     Route::get('sitemap.xml', 'index')->name('index');
     Route::get('sitemap-static.xml', 'fixed')->name('fixed');

@@ -468,3 +468,14 @@ Bulk removal preflights the complete selection, then applies the existing `unins
 Plugin instance batches reject mixed states, missing/stale versions and active-instance deletions before persistence hooks. Existing transaction and after-commit notification ordering remains unchanged.
 
 Initial multiple-instance creation during activation uses the existing `jobic.extensions.plugins.saving` and `jobic.extensions.plugins.saved` hooks, with only `extension_id`, nullable `id`, `operation=create` and `user_id`. Form defaults and credentials never enter hook contexts. Complete defaults follow normal package persistence; incomplete defaults create a disabled draft. A saving-hook veto rolls back initial records and prevents activation. Saved notifications follow the draft transaction commit with existing isolated error semantics; failed validation alone is not a veto of safe draft creation. Runtime activation is published only after initial records are prepared.
+
+## Comment moderation
+
+| Hook | Type | Context and timing |
+| --- | --- | --- |
+| `jobic.comments.sources` | value filter | Keyed source definitions before permission scoping. Supply a translated `label`, registered source `permissions`, a `targets(User)` Eloquent query factory and `title(Model)` and `url(Model)` callbacks. Apply any record-level access rules in the query, which defines exactly which stored targets the moderator may access. |
+| `jobic.comments.submission.saving`, `jobic.comments.submission.saved` | actions | `post_id`, `type`, `user_id`, and `id` on saved. After public eligibility and submission validation, around persistence. |
+| `jobic.comments.moderation.saving`, `jobic.comments.moderation.saved` | actions | `ids`, `state`, `user_id`. After source, version and command checks, before writes and after commit respectively. |
+| `jobic.admin.comments.toolbar.after`, `jobic.admin.comments.dialog.after` | rendered slots | Empty context, after the queue toolbar and shared dialog. |
+
+Pre-save exceptions veto the transaction. Saved notifications use the isolated shared dispatcher. Text and request data are excluded from all hook contexts. Source filters run with no user input and use standard filter error behavior. Only trusted providers may register sources. Existing approval timestamps remain the fallback for records with no versioned moderation row.

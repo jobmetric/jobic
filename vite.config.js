@@ -27,6 +27,7 @@ export default defineConfig({
                 'resources/js/installation/wizard.js',
                 'resources/js/admin/shell.js',
                 'resources/js/site/account.js',
+                'resources/js/comments/index.js',
                 'resources/css/crud.css',
                 'resources/css/layouts.css',
                 'resources/css/extensions-upload.css',

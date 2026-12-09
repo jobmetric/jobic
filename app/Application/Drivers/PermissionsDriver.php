@@ -53,6 +53,9 @@ class PermissionsDriver implements ApplicationDriver
             ->addPermission('admin.roles.view', 'roles.permissions.roles_view', 'admin.roles.index', order: 30)
             ->addPermission('admin.roles.manage', 'roles.permissions.roles_manage', 'admin.roles.index', order: 31)
             ->addPermission('admin.content', 'roles.permissions.content')
+            ->addPermission('admin.content.comments', 'comments.title')
+            ->addPermission('admin.content.comments.view', 'comments.permission_view', 'admin.comments.index')
+            ->addPermission('admin.content.comments.manage', 'comments.permission_manage', 'admin.comments.index')
             ->addGroupPermission('admin.content.writings', 'roles.permissions.posts', [
                 'admin.content.posts',
                 'admin.content.taxonomy_category',

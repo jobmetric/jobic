@@ -167,6 +167,12 @@ final class ContentController extends Controller
             $data += $this->articleNavigation($record, $lifecycle);
         }
 
+        $comments = app(\App\Services\Comments\PublicComments::class);
+        if ($comments->open($record, $snapshot)) {
+            $data['publicComments'] = $comments->approved($record);
+            $data['commentPostId'] = (int) $record->id;
+        }
+
         return view($isArticle ? 'site.article' : 'site.content', $data);
     }
 

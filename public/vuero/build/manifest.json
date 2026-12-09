@@ -882,13 +882,14 @@
     "css": [
       "assets/crud-fields-2e63ab03.css"
     ],
-    "file": "assets/index-5864fc78.js",
+    "file": "assets/index-a8824452.js",
     "imports": [
-      "_shared-c53d23d8.js",
+      "_shared-3eee4f9d.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_selects-a3c74a0a.js",
+      "_list-dialog-68c61b12.js",
       "_icons-206ed4f5.js"
     ],
     "isEntry": true,
@@ -1891,5 +1892,39 @@
     ],
     "isEntry": true,
     "src": "resources/js/site/account.js"
+  },
+  "resources/js/comments/index.js": {
+    "file": "assets/index-fd145b8f.js",
+    "imports": [
+      "_list-dialog-68c61b12.js",
+      "_settings-7f97dec8.js",
+      "_page-1cca34fb.js",
+      "_toast-bc3a4876.js",
+      "_selects-a3c74a0a.js",
+      "_dialogs-c8beddac.js",
+      "_icons-206ed4f5.js"
+    ],
+    "isEntry": true,
+    "src": "resources/js/comments/index.js"
+  },
+  "_dialogs-c8beddac.js": {
+    "file": "assets/dialogs-c8beddac.js"
+  },
+  "_list-dialog-68c61b12.js": {
+    "file": "assets/list-dialog-68c61b12.js",
+    "imports": [
+      "_icons-206ed4f5.js"
+    ]
+  },
+  "_shared-3eee4f9d.js": {
+    "css": [
+      "assets/crud-fields-2e63ab03.css"
+    ],
+    "file": "assets/shared-3eee4f9d.js",
+    "imports": [
+      "_list-dialog-68c61b12.js",
+      "_page-1cca34fb.js",
+      "_icons-206ed4f5.js"
+    ]
   }
 }

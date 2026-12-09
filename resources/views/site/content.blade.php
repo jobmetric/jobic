@@ -10,5 +10,6 @@
             @endif
             {!! $html !!}
         </article>
+        @includeWhen(isset($publicComments), 'comments.public')
     </main>
 @endsection

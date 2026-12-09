@@ -1,0 +1,1 @@
+let n=null;function i(t,l){const e=t.getBoundingClientRect();return l.clientX<e.left||l.clientX>e.right||l.clientY<e.top||l.clientY>e.bottom}document.addEventListener("pointerdown",t=>{n=t.target instanceof HTMLDialogElement&&i(t.target,t)?t.target:null});document.addEventListener("click",t=>{t.target===n&&(n!=null&&n.open)&&i(n,t)&&n.close(),n=null});

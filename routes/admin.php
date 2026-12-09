@@ -29,6 +29,15 @@ Route::middleware([
 ])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', DashboardController::class)->middleware(EnsurePermission::class.':admin.dashboard')->name('dashboard');
 
+    Route::prefix('comments')->name('comments.')->controller(\App\Http\Controllers\Comments\CommentController::class)->group(function (): void {
+        Route::middleware(EnsurePermission::class.':admin.content.comments.view,admin.content.comments.manage')->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::get('data', 'data')->name('data');
+            Route::get('{comment}', 'show')->whereNumber('comment')->name('show');
+        });
+        Route::post('moderate', 'moderate')->middleware([EnsurePermission::class.':admin.content.comments.manage', 'throttle:30,1'])->name('moderate');
+    });
+
     Route::prefix('posts/{type}')->name('posts.')->controller(PostController::class)->middleware(EnsurePostPermission::class)->group(function (): void {
         Route::get('kanban', [KanbanController::class, 'index'])->name('kanban.index');
         Route::get('kanban/default', [KanbanController::class, 'index'])->name('kanban.default');
