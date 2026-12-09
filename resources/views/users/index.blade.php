@@ -10,7 +10,7 @@
         <div class="crud-filter-controls"><button type="button" class="vuero-button" data-show-selected hidden></button><button type="button" class="vuero-button" data-open-filters><x-vuero.icon name="filter" size="18" />{{ __('users.filters') }}</button></div>
     </div>
     <div class="crud-table-card" data-table-card>
-        <div class="crud-loading" data-table-loading hidden role="status"><span class="crud-spinner"></span><strong>{{ __('users.loading') }}</strong></div>
+        @include('common.crud.loading', ['label' => __('users.loading')])
         <div class="crud-table-scroll"><table id="user-table"><thead><tr><th><input type="checkbox" data-select-all aria-label="{{ __('users.select_all') }}"></th>@foreach(['name','email','status','verified','created_at','actions'] as $column)<th>{{ __('users.'.$column) }}</th>@endforeach</tr></thead><tbody></tbody></table></div>
         @include('common.crud.empty', ['title' => __('users.empty'), 'hint' => __('users.empty_hint')])
         <div data-table-error hidden role="alert"><span>{{ __('users.failed') }}</span><button type="button" data-retry class="vuero-button">{{ __('users.retry') }}</button></div>
