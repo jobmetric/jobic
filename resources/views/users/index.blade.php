@@ -27,5 +27,21 @@
     </div><footer><button class="vuero-button is-primary" type="submit">{{ __('users.apply') }}</button><button class="crud-icon-button" type="reset" aria-label="{{ __('users.reset') }}" data-tooltip="{{ __('users.reset') }}"><x-vuero.icon name="rotate" /></button></footer></form>
 </dialog>
 @include('common.crud.dialog')
+@if($bulkRoleOptions !== null)
+    <dialog class="crud-dialog" data-bulk-role-dialog aria-labelledby="bulk-role-title">
+        <header><span class="crud-dialog-symbol"><x-vuero.icon name="users" size="22" /></span><h2 id="bulk-role-title">{{ __('users.bulk_roles') }}</h2><button class="crud-icon-button" type="button" data-bulk-role-close aria-label="{{ __('users.dismiss') }}"><x-vuero.icon name="x" /></button></header>
+        <form>
+            <div class="crud-dialog-body crud-filter-fields">
+                <x-form.field variant="crud" :label="__('users.roles')" for="bulk-role">
+                    <x-form.role-select :roles="$bulkRoleOptions" id="bulk-role" name="role_id" :multiple="false" :required="true" />
+                </x-form.field>
+                <x-form.field variant="crud" :label="__('users.actions')" for="bulk-role-operation">
+                    <x-form.select id="bulk-role-operation" name="operation"><option value="add">{{ __('users.bulk_roles_add') }}</option><option value="remove">{{ __('users.bulk_roles_remove') }}</option></x-form.select>
+                </x-form.field>
+            </div>
+            <footer><button type="button" class="vuero-button" data-bulk-role-close>{{ __('users.cancel') }}</button><button type="submit" class="vuero-button is-primary">{{ __('users.bulk_roles_preview') }}</button></footer>
+        </form>
+    </dialog>
+@endif
 @endsection
 @push('scripts') @vite('resources/js/users/index.js', 'vuero/build') @endpush

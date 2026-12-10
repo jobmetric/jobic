@@ -91,6 +91,58 @@ readonly class AdminAccess
     }
 
     /**
+     * Explain registered CMS access with the same matching and deny precedence as routes.
+     *
+     * @param User $user
+     *
+     * @return list<array{key: string, label: string, decision: string, sources: array}>
+     */
+    public function explain(User $user): array
+    {
+        $sources = $user->adminPermissionSources();
+        $permissions = $user->getPermissions();
+        $result = [];
+        foreach ($this->permissions->labels() as $key => $label) {
+            $decision = $this->matches($key, $permissions['deny']) ? 'denied' : ($this->allows($user, $key) ? 'allowed' : 'missing');
+            $reasons = [];
+            foreach ($sources as $source) {
+                foreach (['allow', 'deny'] as $type) {
+                    foreach ($source[$type] as $entry) {
+                        if ($this->matches($key, [$entry])) {
+                            $reasons[] = ['name' => $source['name'], 'kind' => $source['kind'], 'rule' => $entry, 'type' => $type];
+                        }
+                    }
+                }
+            }
+            $result[] = ['key' => $key, 'label' => __($label), 'decision' => $decision, 'sources' => $reasons];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Verify the administrator can delegate every registered permission covered by a grant.
+     *
+     * @param User $actor
+     * @param string $grant
+     *
+     * @return bool
+     */
+    public function canDelegate(User $actor, string $grant): bool
+    {
+        if ($grant === '*' || !$this->allows($actor, str_ends_with($grant, '.*') ? substr($grant, 0, -2) : $grant)) {
+            return false;
+        }
+        foreach (array_keys($this->permissions->labels()) as $key) {
+            if ($this->matches($key, [$grant]) && !$this->allows($actor, $key)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Resolve the permission key protecting a settings section.
      *
      * @param string $section

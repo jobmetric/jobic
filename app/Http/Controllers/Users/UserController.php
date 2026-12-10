@@ -6,17 +6,28 @@ namespace App\Http\Controllers\Users;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Users\BulkRequest;
+use App\Http\Requests\Users\BulkRoleRequest;
+use App\Http\Requests\Users\HandoffRequest;
+use App\Http\Requests\Users\HandoffListRequest;
 use App\Http\Requests\Users\HistoryRequest;
+use App\Http\Requests\Users\RecoverAccountRequest;
 use App\Http\Requests\Users\TableRequest;
 use App\Http\Requests\Users\UserRequest;
 use App\Services\Users\Users;
+use App\Services\Users\AccountRecovery;
+use App\Services\Users\BulkRoles;
+use App\Services\Users\ContentHandoff;
+use App\Models\User;
 use App\Support\AdminAccess;
 use App\Support\Page;
+use App\Support\Permissions\PermissionTreePresenter;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use JobMetric\Domi\Exceptions\SetPluginNotFoundException;
 use JobMetric\Domi\Facades\Domi;
 use JobMetric\PackageCore\Output\Response;
+use JobMetric\Rolix\Facades\Permission;
 use Throwable;
 
 /**
@@ -46,7 +57,10 @@ class UserController extends Controller
         $this->prepare();
         Domi::setPlugins(['jquery', 'datatable']);
 
-        return view('users.index');
+        $access = app(AdminAccess::class);
+        $canChangeRoles = $access->allows(auth()->user(), 'admin.users.manage') && $access->allows(auth()->user(), 'admin.users.bulk_roles');
+
+        return view('users.index', ['bulkRoleOptions' => $canChangeRoles ? $this->users->roleOptions() : null]);
     }
 
     /**
@@ -80,26 +94,19 @@ class UserController extends Controller
     }
 
     /**
-     * Render an editable existing user.
+     * Open the unified user profile in editing mode from a legacy URL.
      *
      * @param int $user
      *
-     * @return View
-     * @throws SetPluginNotFoundException
+     * @return RedirectResponse
      */
-    public function edit(int $user): View
+    public function edit(int $user): RedirectResponse
     {
-        $this->prepare($user);
-
-        return view('users.form', [
-            'record'   => $this->users->record($user),
-            'readonly' => false,
-            'roles'    => $this->users->roleOptions(),
-        ]);
+        return redirect()->route('admin.users.show', ['user' => $user, 'edit' => 1]);
     }
 
     /**
-     * Render a read-only existing user.
+     * Render the profile and authorized inline editing controls.
      *
      * @param int $user
      *
@@ -115,15 +122,82 @@ class UserController extends Controller
         $activity = $access->allows($actor, 'admin.account_activity')
             ? app(\App\Services\Users\AccountActivity::class)->listing([], $record)->data['data']
             : null;
+        $handoff = $access->allows($actor, 'admin.users.manage') && $access->allows($actor, 'admin.users.handoff')
+            ? app(ContentHandoff::class)->preview($record, $actor) : null;
+        $showPermissions = $access->allows($actor, 'admin.users.access_report');
 
         return view('users.form', [
             'record'   => $record,
             'readonly' => true,
+            'canEdit' => $access->allows($actor, 'admin.users.manage'),
             'roles'    => $this->users->roleOptions(),
             'activity' => $activity,
             'invitation' => $access->allows($actor, 'admin.invitations.view')
                 ? app(\App\Services\Users\Invitations::class)->forAccount($record) : null,
+            'effectivePermissions' => $showPermissions ? $access->explain($record) : null,
+            'permissionTree' => $showPermissions
+                ? app(PermissionTreePresenter::class)->present(Permission::getPermissionTreeForType('system')) : [],
+            'handoff' => $handoff,
+            'handoffRecipients' => $handoff && $handoff['count']
+                ? User::query()->where('status', true)->whereKeyNot($record->id)->orderBy('name')->get(['id', 'name']) : [],
+            'canRecover' => $access->allows($actor, 'admin.users.recovery')
+                && (!$access->allows($record, 'admin') || $access->allows($actor, 'admin')),
         ]);
+    }
+
+    /**
+     * Transfer editorial responsibilities to the selected account.
+     *
+     * @param HandoffRequest $request
+     * @param User $user
+     * @param ContentHandoff $handoff
+     *
+     * @return JsonResponse
+     */
+    public function handoff(HandoffRequest $request, User $user, ContentHandoff $handoff): JsonResponse
+    {
+        return $this->mutation($handoff->transfer($user, $request->user(), $request->validated()));
+    }
+
+    /**
+     * List manageable content for the account handoff picker.
+     *
+     * @param HandoffListRequest $request
+     * @param User $user
+     * @param ContentHandoff $handoff
+     *
+     * @return JsonResponse
+     */
+    public function handoffData(HandoffListRequest $request, User $user, ContentHandoff $handoff): JsonResponse
+    {
+        return $this->mutation($handoff->listing($user, $request->user(), $request->validated()));
+    }
+
+    /**
+     * Preview or apply a role change across the selected users.
+     *
+     * @param BulkRoleRequest $request
+     * @param BulkRoles $roles
+     *
+     * @return JsonResponse
+     */
+    public function bulkRoles(BulkRoleRequest $request, BulkRoles $roles): JsonResponse
+    {
+        return $this->mutation($roles->apply($request->validated(), $request->user()));
+    }
+
+    /**
+     * Apply the explicitly selected account recovery operation.
+     *
+     * @param RecoverAccountRequest $request
+     * @param User $user
+     * @param AccountRecovery $recovery
+     *
+     * @return JsonResponse
+     */
+    public function recover(RecoverAccountRequest $request, User $user, AccountRecovery $recovery): JsonResponse
+    {
+        return $this->mutation($recovery->perform($user, $request->user(), $request->validated()));
     }
 
     /**
@@ -205,13 +279,16 @@ class UserController extends Controller
         Page::prepare('users');
         Page::addLocalize('users', trans('users'));
         Page::addLocalize('crudHelp', trans('crud.help_sections'));
+        $access = app(AdminAccess::class);
+        $bulkRoles = $access->allows(auth()->user(), 'admin.users.bulk_roles') && $access->allows(auth()->user(), 'admin.users.manage');
         Page::addLocalize('userRoutes', [
             'index' => route('admin.users.index'),
             'data'  => route('admin.users.data'),
             'bulk'  => route('admin.users.bulk'),
+            'bulkRoles' => $bulkRoles ? route('admin.users.bulk-roles') : null,
         ]);
         Page::addLocalize('userToolbar', [
-            'list' => ['activate', 'deactivate', 'delete', 'help'],
+            'list' => ['activate', 'deactivate', 'delete', ...($bulkRoles ? ['bulk_roles'] : []), 'help'],
             'form' => ['new', 'close'],
         ]);
         Page::addLocalize('userAccess', [
@@ -223,6 +300,15 @@ class UserController extends Controller
                 'enableUrl' => app(AdminAccess::class)->allows(auth()->user(), 'admin.settings.session_storage')
                     ? route('admin.users.session-storage.enable') : null,
                 'labels' => __('account-activity'),
+            ]);
+        }
+        if ($user !== null && app(AdminAccess::class)->allows(auth()->user(), 'admin.users.recovery')) {
+            Page::addLocalize('userRecovery', ['url' => route('admin.users.recover', $user)]);
+        }
+        if ($user !== null && app(AdminAccess::class)->allows(auth()->user(), 'admin.users.handoff')) {
+            Page::addLocalize('userHandoff', [
+                'url' => route('admin.users.handoff', $user),
+                'data' => route('admin.users.handoff.data', $user),
             ]);
         }
     }

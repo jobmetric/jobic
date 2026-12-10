@@ -41,7 +41,7 @@ final class AccountActivityTest extends TestCase
             ->assertSee('user-panel-2', false)->assertSee('user-activity-heading', false)
             ->assertSee('user-invitation-title', false)->assertSee('Authorized operator')
             ->assertDontSee(hash('sha256', 'private-fixture-token'))->assertDontSee('Unrelated activity actor')
-            ->assertSee('#user-panel-1', false);
+            ->assertSee('data-edit-user-password', false);
         $this->actingAs($other)->get($url)->assertOk()
             ->assertDontSee('user-activity-heading', false)->assertDontSee('user-invitation-title', false);
     }

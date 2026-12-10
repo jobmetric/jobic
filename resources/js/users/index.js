@@ -3,6 +3,7 @@ import { loadingButton, pageData } from '../common/page';
 import { sendSettings } from '../admin/settings';
 import { announce } from '../common/toast';
 import { enhanceSelects } from '../common/selects';
+import '../common/dialogs';
 
 function initialize() {
     const $ = window.jQuery;
@@ -103,7 +104,7 @@ function initialize() {
             {data: 'status', render: value => `<span class="crud-status ${value ? 'is-active' : ''}">${escape(copy()[value ? 'active' : 'inactive'])}</span>`},
             {data: 'email_verified_at', render: value => `<span class="crud-status ${value ? 'is-active' : ''}">${escape(copy()[value ? 'verified_yes' : 'verified_no'])}</span>`},
             {data: 'created_at_display', orderData: 5, render: value => value || '—'},
-            {data: 'id', orderable: false, render: id => canManage ? `<div class="crud-row-actions"><a class="crud-icon-button" href="${routes.index}/${Number(id)}/edit" aria-label="${escape(copy().edit)}" data-tooltip="${escape(copy().edit)}">${icon('edit')}</a><details class="crud-dropdown"><summary class="crud-icon-button" aria-label="${escape(copy().more)}">${icon('more-horizontal')}</summary><div class="crud-dropdown__menu"><a href="${routes.index}/${Number(id)}">${icon('eye')}${escape(copy().view)}</a><button type="button" data-delete="${Number(id)}">${icon('trash')}${escape(copy().delete)}</button></div></details></div>` : `<div class="crud-row-actions"><a class="crud-icon-button" href="${routes.index}/${Number(id)}" aria-label="${escape(copy().view)}" data-tooltip="${escape(copy().view)}">${icon('eye')}</a></div>`},
+            {data: 'id', orderable: false, render: id => canManage ? `<div class="crud-row-actions"><a class="crud-icon-button" href="${routes.index}/${Number(id)}" aria-label="${escape(copy().view)}" data-tooltip="${escape(copy().view)}">${icon('eye')}</a><details class="crud-dropdown"><summary class="crud-icon-button" aria-label="${escape(copy().more)}">${icon('more-horizontal')}</summary><div class="crud-dropdown__menu"><a href="${routes.index}/${Number(id)}?edit=1">${icon('edit')}${escape(copy().edit)}</a><button type="button" data-delete="${Number(id)}">${icon('trash')}${escape(copy().delete)}</button></div></details></div>` : `<div class="crud-row-actions"><a class="crud-icon-button" href="${routes.index}/${Number(id)}" aria-label="${escape(copy().view)}" data-tooltip="${escape(copy().view)}">${icon('eye')}</a></div>`},
         ],
         drawCallback() {
             const info = this.api().page.info();
@@ -167,10 +168,74 @@ function initialize() {
         } catch (error) { announce(error.status ? error.message : copy().failed, true); }
         finally { pending = false; lock(); selection(); }
     }
+    const roleDialog = document.querySelector('[data-bulk-role-dialog]');
+    if (roleDialog) {
+        roleDialog.querySelectorAll('[data-bulk-role-close]').forEach(button => button.addEventListener('click', () => roleDialog.close()));
+        roleDialog.querySelector('form').addEventListener('submit', async event => {
+            event.preventDefault();
+            if (pending || loading) return;
+            const form = event.target;
+            const values = new FormData(form);
+            selected.forEach((value, id) => values.append('ids[]', id));
+            values.set('preview', '1');
+            pending = true;
+            const restore = loadingButton(event.submitter);
+            try {
+                const result = await sendSettings(routes.bulkRoles, values);
+                const items = result.data.items;
+                if (!items.length) {
+                    announce(copy().bulk_roles_no_change);
+                    return;
+                }
+                roleDialog.close();
+                values.delete('preview');
+                values.delete('ids[]');
+                items.forEach(item => values.append('ids[]', item.id));
+                showDialog({
+                    title: copy().bulk_roles,
+                    description: copy().batch_description.replace(':count', items.length),
+                    items,
+                    confirm: copy().confirm_operation,
+                    execute: async button => {
+                        if (pending || loading) return;
+                        pending = true;
+                        const done = loadingButton(button);
+                        try {
+                            const result = await sendSettings(routes.bulkRoles, values);
+                            result.data.items.forEach(item => selected.delete(item.id));
+                            button.closest('dialog').close();
+                            announce(result.message);
+                            table.ajax.reload();
+                        } catch (error) {
+                            announce(error.message || copy().failed, true);
+                        } finally {
+                            done();
+                            pending = false;
+                            selection();
+                        }
+                    },
+                });
+            } catch (error) {
+                announce(error.message || copy().failed, true);
+            } finally {
+                restore();
+                pending = false;
+            }
+        });
+    }
+
     document.querySelector('[data-crud-toolbar]').addEventListener('click', event => {
         const action = event.target.closest('[data-crud-action]')?.dataset.crudAction;
         if (action === 'help') showDialog({title: copy().help_title, description: copy().help_intro, items: copy().help_items, accordion: true});
         else if (['activate', 'deactivate', 'delete'].includes(action)) mutate([...selected.keys()], action);
+        else if (action === 'bulk_roles' && roleDialog && !pending && !loading) {
+            if (!selected.size) {
+                announce(copy().selection_required, true);
+                return;
+            }
+            roleDialog.showModal();
+            enhanceSelects(roleDialog);
+        }
     });
     document.querySelector('#user-table').addEventListener('click', event => {
         const button = event.target.closest('[data-delete]');

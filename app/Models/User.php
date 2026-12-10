@@ -58,6 +58,31 @@ class User extends Authenticatable implements JWTSubject
     ];
 
     /**
+     * Describe the membership and role grants that participate in CMS access decisions.
+     *
+     * @return list<array{name: string|null, kind: string, allow: array, deny: array}>
+     */
+    public function adminPermissionSources(): array
+    {
+        if ($this->hasSuperMembership()) {
+            return $this->memberships()->where(fn ($query) => $query->whereNull('expired_at')->orWhere('expired_at', '>', now()))
+                ->whereHas('role', fn ($query) => $query->where('is_super', true))->with('role')->get()
+                ->map(fn ($membership) => ['name' => $membership->role->name, 'kind' => 'super', 'allow' => ['*'], 'deny' => []])->all();
+        }
+
+        $memberships = $this->validMemberships();
+        $roles = $this->extractRolesFromMemberships($memberships)->unique('id');
+        $memberships->loadMissing('role');
+
+        return $memberships->map(fn ($membership) => [
+            'name' => $membership->role?->name, 'kind' => 'membership',
+            'allow' => $membership->allow ?? [], 'deny' => $membership->deny ?? [],
+        ])->concat($roles->map(fn ($role) => [
+            'name' => $role->name, 'kind' => 'role', 'allow' => $role->allow ?? [], 'deny' => $role->deny ?? [],
+        ]))->values()->all();
+    }
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var list<string>

@@ -1,5 +1,9 @@
 # CMS extension contract
 
+- `jobic.users.recovery.saving` runs after authorization and validation and before queueing a reset message or clearing second-factor state. It can veto the action. `jobic.users.recovery.saved` runs after queue acceptance or a committed reset. It does not report delivery. Both receive target `id`, acting `user_id`, and `operation`, with no credentials, email address, or reset token.
+- `jobic.users.bulk_roles.saving` runs before each changed membership within the batch transaction and can veto the entire batch. `jobic.users.bulk_roles.saved` runs after commit for each change. Both receive target `id`, acting `user_id`, `role_id`, and `operation`. Preview requests fire neither hook.
+- `jobic.users.handoff.saving` runs after validating the explicit selection, recipient, and content access, before changing assignments. It can veto the whole transfer. `jobic.users.handoff.saved` runs after commit. Both receive source `id`, acting `user_id`, `recipient_id`, and the transferred `post_ids`. Saved observers cannot undo committed changes.
+
 The `jobic.admin.account-activity.toolbar.after` Blade slot renders after the account activity heading and before the filters in the authorized admin shell. It passes no explicit event or credential context and follows standard Blade rendering error behavior.
 
 - `jobic.users.sessions.saving` is a vetoable action before revocation. Its context contains actor `user_id`, `target_id`, and `operation` (`revoke_one` or `revoke_all`).

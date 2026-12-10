@@ -49,18 +49,22 @@ export function toolbar(kind) {
         root.append(dropdown('actions', pageData().userAccess?.manage ? pageData().userToolbar.list : ['help']));
         return;
     }
-    const cancel = document.createElement('a');
-    cancel.href = routes.index;
+    const form = document.querySelector('[data-user-form]');
+    const viewing = form.hasAttribute('data-readonly');
+    const discard = !viewing && form.hasAttribute('data-inline-user-edit');
+    const cancel = document.createElement(discard ? 'button' : 'a');
+    if (discard) cancel.type = 'button';
+    else cancel.href = routes.index;
     cancel.className = 'vuero-button crud-cancel';
-    cancel.dataset.crudAction = 'cancel';
-    cancel.textContent = copy().cancel;
+    cancel.dataset.crudAction = discard ? 'discard-inline' : 'cancel';
+    cancel.textContent = viewing ? copy().back_to_users : copy().cancel;
     root.append(cancel);
-    if (document.querySelector('[data-readonly]')) {
-        if (!pageData().userAccess?.manage) return;
-        const edit = document.createElement('a');
-        edit.href = document.querySelector('[data-user-form]').action + '/edit';
+    if (viewing) {
+        if (!form.hasAttribute('data-inline-user-edit') || !pageData().userAccess?.manage) return;
+        const edit = document.createElement('button');
+        edit.type = 'button';
         edit.className = 'vuero-button is-primary';
-        edit.dataset.crudAction = 'edit';
+        edit.dataset.crudAction = 'edit-inline';
         edit.innerHTML = `${icon('edit')}${escape(copy().edit)}`;
         root.append(edit);
         return;

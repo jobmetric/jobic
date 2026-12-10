@@ -239,8 +239,12 @@ class Users extends AbstractCrudService
         return Response::make(true, __('users.saved'), [
             'version'  => $version,
             'id'       => $record->id,
-            'edit_url' => route('admin.users.edit', $record->id),
+            'edit_url' => route('admin.users.show', ['user' => $record->id, 'edit' => 1]),
+            'view_url' => route('admin.users.show', $record->id),
             'save_url' => route('admin.users.update', $record->id),
+            'name'     => $record->name,
+            'email'    => $record->email,
+            'status'   => (bool) $record->status,
         ], $id ? 200 : 201);
     }
 
@@ -266,6 +270,9 @@ class Users extends AbstractCrudService
 
             if ($records->count() !== count($data['ids'])) {
                 throw ValidationException::withMessages(['ids' => __('users.missing')]);
+            }
+            if ($data['operation'] === 'delete' && app(ContentHandoff::class)->pending($records->modelKeys())->exists()) {
+                throw ValidationException::withMessages(['ids' => __('users.handoff_delete_blocked')]);
             }
 
             if ($data['operation'] !== 'activate' && in_array($actorId, $data['ids'], true)) {

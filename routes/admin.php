@@ -123,6 +123,14 @@ Route::middleware([
     });
 
     Route::prefix('users')->name('users.')->controller(UserController::class)->group(function (): void {
+        Route::post('{user}/recover', 'recover')->whereNumber('user')
+            ->middleware([EnsurePermission::class.':admin.users.view', EnsurePermission::class.':admin.users.recovery', 'throttle:5,1'])->name('recover');
+        Route::post('{user}/handoff', 'handoff')->whereNumber('user')
+            ->middleware([EnsurePermission::class.':admin.users.manage', EnsurePermission::class.':admin.users.handoff', 'throttle:10,1'])->name('handoff');
+        Route::get('{user}/handoff', 'handoffData')->whereNumber('user')
+            ->middleware([EnsurePermission::class.':admin.users.manage', EnsurePermission::class.':admin.users.handoff'])->name('handoff.data');
+        Route::post('bulk-roles', 'bulkRoles')
+            ->middleware([EnsurePermission::class.':admin.users.manage', EnsurePermission::class.':admin.users.bulk_roles', 'throttle:20,1'])->name('bulk-roles');
         Route::post('session-storage', [\App\Http\Controllers\Users\SessionController::class, 'enable'])
             ->middleware([EnsurePermission::class.':admin.users.view', EnsurePermission::class.':admin.user_sessions.view',
                 EnsurePermission::class.':admin.settings.session_storage', 'throttle:5,1'])->name('session-storage.enable');

@@ -863,18 +863,20 @@
   },
   "resources/js/users/form.js": {
     "css": [
-      "assets/form-8f32cabb.css",
+      "assets/form-f167b1dc.css",
+      "assets/roles-28074802.css",
       "assets/crud-8a03360a.css",
       "assets/crud-fields-570d5a83.css"
     ],
-    "file": "assets/form-6d8de7ec.js",
+    "file": "assets/form-f2af5633.js",
     "imports": [
-      "_shared-83a72d26.js",
+      "_shared-333a1710.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js",
       "_history-9ffb95cb.js",
+      "_selects-a3c74a0a.js",
       "_list-dialog-68c61b12.js",
       "_icons-206ed4f5.js"
     ],
@@ -883,15 +885,17 @@
   },
   "resources/js/users/index.js": {
     "css": [
-      "assets/crud-fields-2e63ab03.css"
+      "assets/crud-8a03360a.css",
+      "assets/crud-fields-570d5a83.css"
     ],
-    "file": "assets/index-a8824452.js",
+    "file": "assets/index-303841d9.js",
     "imports": [
-      "_shared-3eee4f9d.js",
+      "_shared-333a1710.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_selects-a3c74a0a.js",
+      "_dialogs-c8beddac.js",
       "_list-dialog-68c61b12.js",
       "_icons-206ed4f5.js"
     ],
@@ -1988,6 +1992,18 @@
       "_icons-206ed4f5.js",
       "_list-dialog-68c61b12.js",
       "_dialogs-c8beddac.js"
+    ]
+  },
+  "_shared-333a1710.js": {
+    "css": [
+      "assets/crud-8a03360a.css",
+      "assets/crud-fields-570d5a83.css"
+    ],
+    "file": "assets/shared-333a1710.js",
+    "imports": [
+      "_list-dialog-68c61b12.js",
+      "_page-1cca34fb.js",
+      "_icons-206ed4f5.js"
     ]
   }
 }
