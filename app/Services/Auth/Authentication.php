@@ -283,7 +283,15 @@ class Authentication
 
         RateLimiter::hit($throttleKey);
 
-        $outcomeResetStatus = Password::sendResetLink(['email' => $validated['email']]);
+        try {
+            $outcomeResetStatus = Password::sendResetLink(['email' => $validated['email']]);
+        } catch (Throwable $exception) {
+            \Illuminate\Support\Facades\Log::warning('Could not enqueue password reset notification.', [
+                'exception_type' => $exception::class,
+            ]);
+
+            return Response::make(true, trans('auth.reset_link_sent'));
+        }
         if ($outcomeResetStatus === Password::RESET_LINK_SENT) {
             $outcomeUser = User::query()
                 ->where('email', $validated['email'])
