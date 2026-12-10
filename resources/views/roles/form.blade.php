@@ -27,15 +27,10 @@
     </section>
     <section id="role-panel-1" role="tabpanel" aria-labelledby="role-tab-1" data-role-panel="1" hidden>
         <p class="crud-hint">{{ __('roles.permissions_hint') }}</p>
-        <div class="role-permission-columns">
-            @foreach(['allow', 'deny'] as $side)
-                <section class="role-permission-column is-{{ $side }}"><header><h2>{{ __('roles.'.$side) }}</h2><p>{{ __('roles.'.$side.'_hint') }}</p></header><ul class="role-permission-tree" data-permission-tree="{{ $side }}">
-                    @foreach($permissionTree as $node)
-                        @include('roles.permission-node', ['node' => $node, 'side' => $side, 'values' => old($side, $record?->{$side} ?? []), 'readonly' => $readonly])
-                    @endforeach
-                </ul></section>
-            @endforeach
-        </div>
+        @include('roles.permission-columns', [
+            'selectedPermissions' => ['allow' => old('allow', $record?->allow ?? []), 'deny' => old('deny', $record?->deny ?? [])],
+            'hints' => ['allow' => __('roles.allow_hint'), 'deny' => __('roles.deny_hint')],
+        ])
         <small id="role-permission-error" data-error-for="allow"></small><small data-error-for="deny"></small>
     </section>
     <section id="role-panel-2" role="tabpanel" aria-labelledby="role-tab-2" data-role-panel="2" hidden>
