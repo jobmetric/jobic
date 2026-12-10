@@ -1,5 +1,13 @@
 @extends('common.account.page')
 @section('account-content')
+    @if($roleTwoFactorPending ?? false)
+        <section class="cms-settings-form cms-security-form" role="status">
+            <header class="cms-settings-section__header">
+                <span><x-vuero.icon name="shield" size="20" /></span>
+                <div><h3>{{ __('two-factor.policy_title') }}</h3><p>{{ __('two-factor.policy_'.$roleTwoFactorPending) }}</p></div>
+            </header>
+        </section>
+    @endif
     <form method="POST" action="{{ route('admin.account.security.update') }}" class="cms-settings-form cms-security-form">@csrf @method('PUT')
         <section class="cms-settings-section">
             <header class="cms-settings-section__header"><span><x-vuero.icon name="lock" size="20" /></span><div><h3>{{ __('admin.password_title') }}</h3><p>{{ __('admin.password_intro') }}</p></div></header>

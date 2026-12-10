@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'factor' => 'Two-factor authentication',
+    'factor_enabled' => 'Authenticator enabled',
+    'factor_disabled' => 'Authenticator disabled',
     'access_tab' => 'Effective permissions',
     'access_intro' => 'This read-only tree shows the account’s effective access. An unchecked permission in both columns has no matching grant or explicit denial.',
     'access_allow_hint' => 'Permissions this account can use, including inherited access.',

@@ -94,6 +94,9 @@ class TwoFactor
                         'recovery_codes' => $codes,
                     ];
                 } else {
+                    if (app(RoleTwoFactor::class)->required($user)) {
+                        throw ValidationException::withMessages(['code' => __('two-factor.policy_disable')]);
+                    }
                     if (! $user->two_factor_enabled_at || ! $this->consume($user, $values['code'])) {
                         throw ValidationException::withMessages(['code' => __('two-factor.invalid')]);
                     }

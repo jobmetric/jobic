@@ -82,6 +82,7 @@ class RoleRequest extends FormRequest
                 'sometimes',
                 'array',
             ],
+            'requires_two_factor' => ['sometimes', 'boolean'],
             'allow.*'         => [
                 'string',
                 'max:255',
@@ -120,6 +121,6 @@ class RoleRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return trans('rolix::base.fields');
+        return trans('rolix::base.fields') + ['requires_two_factor' => __('two-factor.role_required')];
     }
 }

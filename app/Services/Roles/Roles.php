@@ -12,6 +12,7 @@ use App\Http\Requests\Roles\BulkRequest;
 use App\Http\Requests\Roles\HistoryRequest;
 use App\Http\Requests\Roles\RoleRequest;
 use App\Http\Requests\Roles\TableRequest;
+use App\Services\Auth\RoleTwoFactor;
 use App\Services\History\RecordHistory;
 use App\Support\RecordVersion;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -187,7 +188,10 @@ class Roles extends AbstractCrudService
                 return Response::make(false, __('roles.conflict'), null, 409);
             }
 
-            unset($data['_version']);
+            $policy = app(RoleTwoFactor::class);
+            $oldPolicy = $existing ? $policy->forRole((int) $existing->id) : false;
+            $required = (bool) ($data['requires_two_factor'] ?? $oldPolicy);
+            unset($data['_version'], $data['requires_two_factor']);
             $data['type'] = 'system';
             $data['rules'] ??= [];
             $eventBefore = $existing ? $this->eventState($existing) : null;
@@ -203,8 +207,10 @@ class Roles extends AbstractCrudService
             /** @var Role $saved */
             $saved = $result->data->resource;
             $saved = $saved->fresh(['rules']);
-            app(RecordHistory::class)->record('roles', (int) $saved->id, $actorId, $context['operation'], $before, $saved->toArray());
-            if (! $id || $eventBefore !== $this->eventState($saved)) {
+            $policy->set((int) $saved->id, $required);
+            app(RecordHistory::class)->record('roles', (int) $saved->id, $actorId, $context['operation'],
+                $before + ['requires_two_factor' => $oldPolicy], $saved->toArray() + ['requires_two_factor' => $required]);
+            if (! $id || $eventBefore !== $this->eventState($saved) || $oldPolicy !== $required) {
                 $event = $id ? new RoleUpdateEvent((int) $saved->id, $actorId) : new RoleStoreEvent((int) $saved->id, $actorId);
                 app(CommittedEventDispatcher::class)->dispatch($event, $saved->getConnectionName());
             }
@@ -275,6 +281,9 @@ class Roles extends AbstractCrudService
                     throw ValidationException::withMessages(['ids' => $result->message]);
                 }
 
+                $policy = app(RoleTwoFactor::class);
+                $before['requires_two_factor'] = $policy->forRole((int) $record->id);
+                $policy->set((int) $record->id, false);
                 app(RecordHistory::class)->record('roles', (int) $record->id, $actorId, 'delete', $before, []);
 
                 if (! Role::query()

@@ -21,7 +21,7 @@
 <dialog class="crud-filter-dialog" data-filter-dialog aria-labelledby="user-filters-title">
     <header><div><span>{{ __('users.title') }}</span><h2 id="user-filters-title">{{ __('users.filters') }}</h2></div><button class="crud-icon-button" type="button" data-close-filters aria-label="{{ __('users.dismiss') }}"><x-vuero.icon name="x" /></button></header>
     <form data-filter-form class="crud-filter-form"><div class="crud-filter-fields">
-        @foreach(['status' => ['1'=>'active','0'=>'inactive'], 'verified'=>['1'=>'verified_yes','0'=>'verified_no']] as $name=>$options)
+        @foreach(['status' => ['1'=>'active','0'=>'inactive'], 'verified'=>['1'=>'verified_yes','0'=>'verified_no'], 'factor'=>['enabled'=>'factor_enabled','disabled'=>'factor_disabled']] as $name=>$options)
         <label>{{ __('users.'.$name) }}<select name="{{ $name }}"><option value="">{{ __('users.all') }}</option>@foreach($options as $value=>$label)<option value="{{ $value }}">{{ __('users.'.$label) }}</option>@endforeach</select></label>
         @endforeach
     </div><footer><button class="vuero-button is-primary" type="submit">{{ __('users.apply') }}</button><button class="crud-icon-button" type="reset" aria-label="{{ __('users.reset') }}" data-tooltip="{{ __('users.reset') }}"><x-vuero.icon name="rotate" /></button></footer></form>

@@ -84,6 +84,12 @@ class Users extends AbstractCrudService
             $query->where('status', $data['status']);
         }
 
+        if (($data['factor'] ?? null) === 'enabled') {
+            $query->whereNotNull('two_factor_enabled_at')->whereNotNull('two_factor_secret');
+        }
+        if (($data['factor'] ?? null) === 'disabled') {
+            $query->where(fn ($factor) => $factor->whereNull('two_factor_enabled_at')->orWhereNull('two_factor_secret'));
+        }
         if (isset($data['verified']) && $data['verified'] !== '') {
             $data['verified'] ? $query->whereNotNull('email_verified_at') : $query->whereNull('email_verified_at');
         }

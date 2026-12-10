@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware\Admin;
 
 use App\Facades\Hooks;
+use App\Services\Auth\RoleTwoFactor;
 use App\Services\Settings\DynamicSettings;
 use App\Support\AdminAccess;
 use App\Support\LocaleCatalog;
@@ -40,6 +41,16 @@ class Preferences
         $preferences = array_replace(config('admin.appearance'), $request->user()?->ui_preferences ?? []);
         app()->setLocale(LocaleCatalog::resolve($preferences['locale']));
         view()->share('adminPreferences', $preferences);
+        $twoFactorPending = app(RoleTwoFactor::class)->pending($request->user(), $request->session());
+        if ($twoFactorPending && !$request->routeIs('admin.account.security.edit', 'admin.account.security.two-factor')) {
+            $url = route('admin.account.security.edit');
+            if ($request->expectsJson()) {
+                return response()->json(['message' => __('two-factor.policy_'.$twoFactorPending), 'security_url' => $url], 403);
+            }
+
+            return redirect()->to($url);
+        }
+        view()->share('roleTwoFactorPending', $twoFactorPending);
 
         $sections = [];
         $access = app(AdminAccess::class);

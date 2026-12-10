@@ -64,6 +64,7 @@ class RecordHistory
             'deny',
             'is_default',
             'is_super',
+            'requires_two_factor',
             'ordering',
             'rules',
         ],

@@ -22,6 +22,11 @@
                 @foreach(['is_default', 'is_super'] as $field)
                     <div class="role-switch-field"><span>{{ __('rolix::base.fields.'.$field) }}</span><div class="role-switch-control"><input type="hidden" name="{{ $field }}" value="0"><label class="remember-control" for="role-{{ str_replace('_','-',$field) }}"><input id="role-{{ str_replace('_','-',$field) }}" type="checkbox" name="{{ $field }}" value="1" @checked((bool)old($field, $record?->{$field} ?? false))><span class="remember-control__track"><span><x-vuero.icon name="check" size="14" /></span></span></label></div><small data-error-for="{{ $field }}" id="error-{{ $field }}"></small></div>
                 @endforeach
+                <div class="crud-switch-field">
+                    <span>{{ __('two-factor.role_required') }}</span>
+                    <x-form.switch id="role-two-factor-required" name="requires_two_factor" :label="__('two-factor.role_required')"
+                        :checked="(bool) old('requires_two_factor', $record && app(\App\Services\Auth\RoleTwoFactor::class)->forRole((int) $record->id))" />
+                </div>
             </div>
         </fieldset>
     </section>

@@ -220,6 +220,10 @@ class SettingsController extends Controller
         $result = app(TwoFactor::class)->update($request->validated(), (int) $request->user()->id);
 
         $state = $result->data;
+        if ($request->validated('action') === 'enable' && ($state['enabled'] ?? false)) {
+            $request->session()->regenerate();
+            app(\App\Services\Auth\RoleTwoFactor::class)->verified($request->user()->fresh(), $request->session());
+        }
 
         if ($request->expectsJson()) {
             $response = Response::make(true, $result->message, [

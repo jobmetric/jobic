@@ -64,9 +64,10 @@ class RolesTest extends TestCase
             $events[] = ['saved', $context];
         });
 
-        $response = $this->postJson(route('admin.roles.store'), $this->values())->assertCreated();
+        $response = $this->postJson(route('admin.roles.store'), $this->values(['requires_two_factor' => 1]))->assertCreated();
         $role = Role::with('rules')->findOrFail((int) $response->json('data.id'));
         $this->assertSame('system', $role->type);
+        $this->assertDatabaseHas('role_security_policies', ['role_id' => $role->id]);
         $this->assertSame(['admin', 'admin.users'], $role->allow);
         $this->assertSame('time', $role->rules->first()->driver);
         $this->assertSame(['saving', 'saved'], array_column($events, 0));
@@ -79,6 +80,7 @@ class RolesTest extends TestCase
             'name' => 'Senior content manager',
         ]))->assertOk();
         $this->assertDatabaseHas('roles', ['id' => $role->id, 'name' => 'Senior content manager', 'type' => 'system']);
+        $this->assertDatabaseHas('role_security_policies', ['role_id' => $role->id]);
     }
 
     /**

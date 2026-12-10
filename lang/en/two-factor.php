@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'role_required' => 'Require two-factor authentication for this role',
+    'policy_title' => 'Your role requires two-factor authentication',
+    'policy_enroll' => 'Set up an authenticator below to continue to the admin panel.',
+    'policy_sign_in_again' => 'Sign out and sign in again using your authenticator to continue to the admin panel.',
+    'policy_disable' => 'An active role requires your authenticator to stay enabled.',
     'title' => 'Google Authenticator',
     'intro' => 'Protect your account with a second verification step at sign-in.',
     'enabled' => 'Two-factor authentication is enabled.',

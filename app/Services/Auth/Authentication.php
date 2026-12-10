@@ -202,6 +202,7 @@ class Authentication
         $this->synchronizeAuthenticatedLocale($user);
 
         $this->recordLoginEvent($user->email, $user->id, (string) ($context['ip'] ?? ''), (string) ($context['user_agent'] ?? ''), true);
+        app(RoleTwoFactor::class)->verified($user, request()->session());
 
         if (true) {
             app(CommittedEventDispatcher::class)->dispatch(new \App\Events\Auth\AuthLoginEvent((int) $user->id), $user->getConnectionName());

@@ -64,6 +64,7 @@ class TableRequest extends FormRequest
                 'nullable',
                 'in:0,1',
             ],
+            'factor'         => ['nullable', 'in:enabled,disabled'],
             'verified'       => [
                 'nullable',
                 'in:0,1',
