@@ -27,9 +27,9 @@ export function initializeAccountList(onReady) {
 
     const columns = config.columns.map(key => ({
         data: key,
-        defaultContent: '?',
+        defaultContent: '—',
         render: (value, type, row) => $.fn.dataTable.render.text().display(
-            key === 'event' && row.operation ? value + ' ? ' + row.operation : value ?? '?'
+            key === 'event' && row.operation ? value + ' · ' + row.operation : value ?? '—'
         ),
     }));
     if (config.manage) {

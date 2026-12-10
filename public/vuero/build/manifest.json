@@ -1938,9 +1938,9 @@
     "css": [
       "assets/crud-8a03360a.css"
     ],
-    "file": "assets/activity-5204ef3d.js",
+    "file": "assets/activity-1959cbbe.js",
     "imports": [
-      "_account-list-39998b84.js",
+      "_account-list-23cb58cb.js",
       "_page-1cca34fb.js",
       "_selects-a3c74a0a.js",
       "_icons-206ed4f5.js",
@@ -1955,9 +1955,9 @@
       "assets/crud-fields-570d5a83.css",
       "assets/crud-8a03360a.css"
     ],
-    "file": "assets/invitations-12429092.js",
+    "file": "assets/invitations-72b95541.js",
     "imports": [
-      "_account-list-39998b84.js",
+      "_account-list-23cb58cb.js",
       "_settings-7f97dec8.js",
       "_page-1cca34fb.js",
       "_selects-a3c74a0a.js",
@@ -2004,6 +2004,19 @@
       "_list-dialog-68c61b12.js",
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js"
+    ]
+  },
+  "_account-list-23cb58cb.js": {
+    "css": [
+      "assets/crud-8a03360a.css"
+    ],
+    "file": "assets/account-list-23cb58cb.js",
+    "imports": [
+      "_page-1cca34fb.js",
+      "_selects-a3c74a0a.js",
+      "_icons-206ed4f5.js",
+      "_list-dialog-68c61b12.js",
+      "_dialogs-c8beddac.js"
     ]
   }
 }
