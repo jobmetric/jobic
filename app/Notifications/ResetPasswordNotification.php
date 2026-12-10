@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Services\Users\EmailHistory;
 use App\Support\LocaleCatalog;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Bus\Queueable;
@@ -20,6 +21,8 @@ use Illuminate\Support\Facades\Password;
 class ResetPasswordNotification extends ResetPassword implements ShouldQueue, ShouldBeEncrypted
 {
     use Queueable;
+
+    public ?int $deliveryId = null;
 
     /** @var list<int> */
     public array $backoff = [30, 120, 300];
@@ -54,7 +57,24 @@ class ResetPasswordNotification extends ResetPassword implements ShouldQueue, Sh
      */
     public function shouldSend(CanResetPassword $notifiable, string $channel): bool
     {
-        return $channel === 'mail' && Password::broker()->tokenExists($notifiable, $this->token);
+        $valid = $channel === 'mail' && Password::broker()->tokenExists($notifiable, $this->token);
+        if (!$valid) {
+            app(EmailHistory::class)->finish($this->deliveryId, 'skipped');
+        }
+
+        return $valid;
+    }
+
+    /**
+     * Record terminal queue failure after retries have been exhausted.
+     *
+     * @param \Throwable $exception
+     *
+     * @return void
+     */
+    public function failed(\Throwable $exception): void
+    {
+        app(EmailHistory::class)->finish($this->deliveryId, 'failed');
     }
 
     /**
@@ -78,6 +98,7 @@ class ResetPasswordNotification extends ResetPassword implements ShouldQueue, Sh
             'mail.reset-password-text',
         ], [
             'url' => $url,
+            'jobicAccountDelivery' => $this->deliveryId,
             'siteName' => config('app.name', 'Jobic'),
             'locale' => $locale,
             'direction' => LocaleCatalog::direction($locale),

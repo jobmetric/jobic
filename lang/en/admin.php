@@ -108,6 +108,7 @@ return [
         'security' => 'Security',
         'appearance' => 'Appearance',
         'mail' => 'Email',
+        'email_history' => 'Email history',
     ],
     'descriptions' => [
         'health' => 'Measured server capabilities and technical guidance.',
@@ -119,6 +120,7 @@ return [
         'security' => 'Password and sign-in history',
         'appearance' => 'Theme, menus and animations',
         'mail' => 'Mail delivery and sender',
+        'email_history' => 'Review email activity and delivery status',
     ],
     'fields' => [
         'name' => 'Full name',

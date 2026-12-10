@@ -147,7 +147,16 @@ class User extends Authenticatable implements JWTSubject
     public function sendPasswordResetNotification($token): void
     {
         $locale = \App\Support\LocaleCatalog::resolve($this->ui_preferences['locale'] ?? app()->getLocale());
-        $this->notify((new ResetPasswordNotification($token))->locale($locale));
+        $history = app(\App\Services\Users\EmailHistory::class);
+        $notification = new ResetPasswordNotification($token);
+        $notification->deliveryId = $history->start($this->email, 'reset', $this->id);
+        try {
+            $this->notify($notification->locale($locale));
+        } catch (\Throwable $exception) {
+            $history->finish($notification->deliveryId, 'failed');
+
+            throw $exception;
+        }
     }
 
     /**

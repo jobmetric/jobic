@@ -122,6 +122,13 @@ Route::middleware([
         Route::delete('/', 'command')->defaults('operation', 'destroy')->middleware('throttle:30,1')->name('destroy');
     });
 
+    Route::prefix('users/{user}/email-history')->name('users.email-history.')
+        ->whereNumber('user')->middleware([EnsurePermission::class.':admin.users.view', EnsurePermission::class.':admin.users.email_history'])
+        ->controller(\App\Http\Controllers\Users\EmailHistoryController::class)->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::get('data', 'data')->name('data');
+        });
+
     Route::prefix('users')->name('users.')->controller(UserController::class)->group(function (): void {
         Route::post('{user}/recover', 'recover')->whereNumber('user')
             ->middleware([EnsurePermission::class.':admin.users.view', EnsurePermission::class.':admin.users.recovery', 'throttle:5,1'])->name('recover');
@@ -192,6 +199,11 @@ Route::middleware([
     });
 
     Route::prefix('settings')->name('settings.')->group(function (): void {
+        Route::prefix('email-history')->name('email-history.')->middleware(EnsurePermission::class.':admin.settings.email_history')
+            ->controller(\App\Http\Controllers\Users\EmailHistoryController::class)->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('data', 'data')->name('data');
+            });
         Route::get('install-extension', [ExtensionController::class, 'create'])
             ->middleware(EnsurePermission::class.':admin.settings.extensions.upload')->name('extensions.installation');
         Route::prefix('themes')->name('themes.')->controller(ExtensionController::class)->group(function (): void {

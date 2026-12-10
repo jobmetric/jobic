@@ -52,6 +52,7 @@ class PermissionsDriver implements ApplicationDriver
             ->addPermission('admin.users', 'roles.permissions.users')
             ->addPermission('admin.users.view', 'roles.permissions.users_view', 'admin.users.index', order: 20)
             ->addPermission('admin.users.manage', 'roles.permissions.users_manage', 'admin.users.index', order: 21)
+            ->addPermission('admin.users.email_history', 'email-history.title')
             ->addPermission('admin.users.access_report', 'users.access_tab')
             ->addPermission('admin.users.recovery', 'users.recovery_title')
             ->addPermission('admin.users.handoff', 'users.handoff_title')
@@ -103,7 +104,8 @@ class PermissionsDriver implements ApplicationDriver
             ->addPermission('admin.settings.cache', 'roles.permissions.settings_cache', 'admin.settings.cache.edit', order: 44)
             ->addPermission('admin.settings.session_storage', 'account-activity.storage.title', order: 45)
             ->addPermission('admin.settings.languages', 'roles.permissions.settings_languages', 'admin.settings.languages.index', order: 45)
-            ->addPermission('admin.settings.mail', 'roles.permissions.settings_mail', 'admin.settings.mail.edit', order: 46);
+            ->addPermission('admin.settings.mail', 'roles.permissions.settings_mail', 'admin.settings.mail.edit', order: 46)
+            ->addPermission('admin.settings.email_history', 'email-history.title', 'admin.settings.email-history.index', order: 47);
 
         $permissions->addPermission('admin.settings.layouts', 'layouts.title');
         foreach (['view', 'manage', 'delete', 'restore', 'force_delete'] as $operation) {

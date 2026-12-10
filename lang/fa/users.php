@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'email_tab' => 'ایمیل‌ها',
     'factor' => 'ورود دومرحله‌ای',
     'factor_enabled' => 'ورود دومرحله‌ای فعال',
     'factor_disabled' => 'ورود دومرحله‌ای غیرفعال',

@@ -863,12 +863,12 @@
   },
   "resources/js/users/form.js": {
     "css": [
-      "assets/form-f167b1dc.css",
+      "assets/form-71db3a8c.css",
       "assets/roles-28074802.css",
       "assets/crud-8a03360a.css",
       "assets/crud-fields-570d5a83.css"
     ],
-    "file": "assets/form-f2af5633.js",
+    "file": "assets/form-28f141f6.js",
     "imports": [
       "_shared-333a1710.js",
       "_page-1cca34fb.js",

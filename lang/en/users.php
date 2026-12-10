@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'email_tab' => 'Emails',
     'factor' => 'Two-factor authentication',
     'factor_enabled' => 'Authenticator enabled',
     'factor_disabled' => 'Authenticator disabled',

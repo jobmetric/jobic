@@ -13,6 +13,7 @@
         @if($readonly && $effectivePermissions !== null) @php($tabs[3] = 'access_tab') @endif
         @if($readonly && $handoff !== null) @php($tabs['handoff'] = 'handoff_title') @endif
         @if($readonly) @php($tabs[2] = 'activity_tab') @endif
+        @if($readonly && isset($emailHistory)) @php($tabs['email'] = 'email_tab') @endif
         @foreach($tabs as $index => $tab)
             <button type="button" role="tab" aria-selected="{{ $index === 0 ? 'true' : 'false' }}" aria-controls="user-panel-{{ $index }}" id="user-tab-{{ $index }}" data-user-tab="{{ $index }}">{{ __('users.'.$tab) }}</button>
         @endforeach
@@ -101,6 +102,11 @@
             <div data-user-profile-activity>@include('users.profile-activity')</div>
             @include('users.history')
         </section>
+        @if(isset($emailHistory))
+            <section id="user-panel-email" role="tabpanel" aria-labelledby="user-tab-email" data-user-panel="email" hidden>
+                @include('users.profile-email-history')
+            </section>
+        @endif
     @endif
     @cmsHook('jobic.admin.users.form.after', ['id' => $record?->id])
 </form>

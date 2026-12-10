@@ -132,6 +132,9 @@ class UserController extends Controller
             'canEdit' => $access->allows($actor, 'admin.users.manage'),
             'roles'    => $this->users->roleOptions(),
             'activity' => $activity,
+            'emailHistory' => $access->allows($actor, 'admin.users.email_history')
+                ? app(\App\Services\Users\EmailHistory::class)->listing(['length' => 5], $record)->data['data']
+                : null,
             'invitation' => $access->allows($actor, 'admin.invitations.view')
                 ? app(\App\Services\Users\Invitations::class)->forAccount($record) : null,
             'effectivePermissions' => $showPermissions ? $access->explain($record) : null,

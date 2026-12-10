@@ -38,6 +38,7 @@ class EventServiceProvider extends ServiceProvider
     {
         /** @var EventRegistry $registry */
         $registry = $this->app->make('EventRegistry');
+        $this->app['events']->listen(\Illuminate\Mail\Events\MessageSent::class, \App\Services\Users\EmailHistory::class.'@sent');
         foreach (
             [
                 \App\Events\User\UserStoreEvent::class,

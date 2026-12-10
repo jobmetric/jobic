@@ -200,3 +200,64 @@
     .user-handoff-picker .user-handoff-picker__pagination, .user-handoff-picker__action { inline-size: 100%; justify-content: space-between; }
     .user-handoff-review footer > button { flex: 1 1 9rem; }
 }
+
+.user-profile-feed__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--border);
+}
+.user-profile-feed__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(9rem, auto);
+    align-items: center;
+    gap: .75rem 1rem;
+    padding: .9rem clamp(.85rem, 3vw, 1.25rem);
+}
+.user-profile-feed__row + .user-profile-feed__row { border-block-start: 1px solid var(--border); }
+.user-profile-feed__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 2.4rem;
+    block-size: 2.4rem;
+    border-radius: .7rem;
+    background: var(--surface-soft);
+    color: var(--primary);
+}
+.user-profile-feed__details { display: grid; gap: .2rem; justify-items: start; overflow-wrap: anywhere; }
+.user-profile-feed__details strong, .user-profile-feed__empty strong { color: var(--text); font-size: .9rem; }
+.user-profile-feed__details > bdi, .user-profile-feed__date,
+.user-profile-feed__category, .user-profile-feed__empty p { color: var(--muted); font-size: .8rem; }
+.user-profile-feed__row--activity {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+}
+.user-profile-feed__row--activity .user-profile-feed__date {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+.user-profile-feed__people {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem 1rem;
+    margin: .2rem 0 0;
+    font-size: .8rem;
+}
+.user-profile-feed__people div { display: flex; flex-wrap: wrap; gap: .2rem .4rem; }
+.user-profile-feed__people dt { color: var(--muted); }
+.user-profile-feed__people dd { margin: 0; color: var(--text); }
+.user-profile-feed__status { display: inline-flex; gap: .35rem; align-items: center; justify-self: end; font-size: .75rem; }
+.user-profile-feed__empty {
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    padding: 2rem 1.25rem;
+    border-block-start: 1px solid var(--border);
+    text-align: center;
+}
+@media (max-width: 650px) {
+    .user-profile-feed__row { grid-template-columns: auto minmax(0, 1fr); gap: .5rem .75rem; }
+    .user-profile-feed__date { grid-column: 2; }
+    .user-profile-feed__status { grid-column: 2; justify-self: start; }
+}

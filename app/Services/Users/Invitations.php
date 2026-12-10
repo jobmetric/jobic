@@ -150,10 +150,20 @@ final class Invitations
             throw ValidationException::withMessages(['email' => __('invitations.duplicate')]);
         }
 
+        $history = app(EmailHistory::class);
+        $delivery = $history->start($email, 'invitation', User::query()->whereRaw('LOWER(email) = ?', [mb_strtolower($email)])->value('id'));
         try {
             $link = route('invitation.accept', $token);
-            Mail::raw(__('invitations.mail_body', ['link' => $link]), fn ($message) => $message->to($email)->subject(__('invitations.mail_subject')));
+            $result = Mail::send(
+                ['raw' => __('invitations.mail_body', ['link' => $link])],
+                ['jobicAccountDelivery' => $delivery],
+                fn ($message) => $message->to($email)->subject(__('invitations.mail_subject'))
+            );
+            if (!$result) {
+                $history->finish($delivery, 'skipped');
+            }
         } catch (Throwable) {
+            $history->finish($delivery, 'failed');
             app(RecordHistory::class)->recordAccountAction($recordId, (int) $actor->id, 'invite_delivery_failed', true);
             return Response::make(false, __('invitations.delivery_failed'), ['id' => $recordId], 503);
         }

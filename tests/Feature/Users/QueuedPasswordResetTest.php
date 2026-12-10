@@ -29,6 +29,7 @@ final class QueuedPasswordResetTest extends TestCase
 
         $this->actingAs($admin)->postJson(route('admin.users.recover', $recipient), ['operation' => 'password_link'])->assertOk();
         $this->assertSame([], $messages);
+        $this->assertDatabaseHas('user_email_deliveries', ['user_id' => $recipient->id, 'kind' => 'reset', 'status' => 'queued']);
         $payload = json_decode(DB::table('jobs')->value('payload'), true, flags: JSON_THROW_ON_ERROR);
         $this->assertStringNotContainsString($recipient->email, $payload['data']['command']);
         $this->assertStringNotContainsString('ResetPasswordNotification', $payload['data']['command']);
@@ -37,6 +38,8 @@ final class QueuedPasswordResetTest extends TestCase
         $this->assertNotNull($job);
         $job->fire();
         $this->assertCount(1, $messages);
+        $this->assertDatabaseHas('user_email_deliveries', ['user_id' => $recipient->id, 'kind' => 'reset', 'status' => 'logged']);
+        $this->assertDatabaseCount('user_email_deliveries', 1);
         $message = $messages[0];
         $this->assertStringContainsString('Jobic Test', $message->getHtmlBody());
         $this->assertStringContainsString('cid:', $message->getHtmlBody());
@@ -57,6 +60,7 @@ final class QueuedPasswordResetTest extends TestCase
         $this->assertNotNull($job);
         $job->fire();
         Event::assertNotDispatched(MessageSent::class);
+        $this->assertDatabaseHas('user_email_deliveries', ['user_id' => $recipient->id, 'kind' => 'reset', 'status' => 'skipped']);
         $this->assertDatabaseCount('jobs', 0);
     }
 }

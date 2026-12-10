@@ -66,6 +66,7 @@ class Preferences
                         'health' => route('admin.settings.health'),
                         'cache' => route('admin.settings.cache.edit'),
                         'mail' => route('admin.settings.mail.edit'),
+                        'email_history' => route('admin.settings.email-history.index'),
                         'languages' => route('admin.settings.languages.index'),
                         default => route('admin.settings.edit', $key)
                     },

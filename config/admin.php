@@ -25,6 +25,7 @@ return [
             'icon' => 'mail',
             'order' => 50,
         ],
+        'email_history' => ['icon' => 'mail', 'order' => 55],
         'languages' => [
             'icon' => 'globe',
             'order' => 60,
