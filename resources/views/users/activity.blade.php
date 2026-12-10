@@ -20,7 +20,7 @@
 <dialog class="crud-filter-dialog" data-filter-dialog aria-labelledby="user-filters-title">
     <header><div><span>{{ __('account-activity.title') }}</span><h2 id="user-filters-title">{{ __('users.filters') }}</h2></div><button class="crud-icon-button" type="button" data-close-filters aria-label="{{ __('users.dismiss') }}"><x-vuero.icon name="x" /></button></header>
     <form data-filter-form class="crud-filter-form"><div class="crud-filter-fields">
-        <label>{{ __('account-activity.event') }}<x-form.select name="event"><option value="">{{ __('account-activity.all') }}</option>@foreach ($types as $type)<option value="{{ $type }}">{{ __('account-activity.events.'.$type) }}</option>@endforeach</x-form.select></label>
+        <label>{{ __('account-activity.event') }}<x-form.select name="event"><option value="">{{ __('account-activity.all') }}</option>@foreach ($filterTypes as $type)<option value="{{ $type }}">{{ __('account-activity.events.'.$type) }}</option>@endforeach</x-form.select></label>
         <label>{{ __('account-activity.period') }}<x-form.select name="days">@foreach ([7, 30, 90] as $days)<option value="{{ $days }}" @selected($days === 30)>{{ __('account-activity.periods.'.$days) }}</option>@endforeach</x-form.select></label>
     </div><footer><button class="vuero-button is-primary" type="submit">{{ __('users.apply') }}</button><button class="crud-icon-button" type="reset" aria-label="{{ __('users.reset') }}" data-tooltip="{{ __('users.reset') }}"><x-vuero.icon name="rotate" /></button></footer></form>
 </dialog>

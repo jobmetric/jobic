@@ -31,7 +31,7 @@ final class ActivityController extends Controller
             'columns' => ['event', 'actor', 'subject', 'date'],
         ]);
 
-        return view('users.activity', ['types' => ActivityRequest::TYPES]);
+        return view('users.activity', ['types' => ActivityRequest::TYPES, 'filterTypes' => ActivityRequest::FILTER_TYPES]);
     }
 
     /**

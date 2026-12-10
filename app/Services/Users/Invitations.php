@@ -10,6 +10,7 @@ use App\Http\Requests\Users\CancelInvitationsRequest;
 use App\Http\Requests\Users\InvitationRequest;
 use App\Http\Requests\Users\InvitationTableRequest;
 use App\Models\User;
+use App\Services\History\RecordHistory;
 use App\Support\AdminAccess;
 use App\Support\LocalizedDate;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -153,8 +154,11 @@ final class Invitations
             $link = route('invitation.accept', $token);
             Mail::raw(__('invitations.mail_body', ['link' => $link]), fn ($message) => $message->to($email)->subject(__('invitations.mail_subject')));
         } catch (Throwable) {
+            app(RecordHistory::class)->recordAccountAction($recordId, (int) $actor->id, 'invite_delivery_failed', true);
             return Response::make(false, __('invitations.delivery_failed'), ['id' => $recordId], 503);
         }
+
+        app(RecordHistory::class)->recordAccountAction($recordId, (int) $actor->id, $id ? 'invite_resent' : 'invite_sent', true);
 
         return Response::make(true, __('invitations.sent'), ['id' => $recordId]);
     }
@@ -175,6 +179,7 @@ final class Invitations
             abort_unless($query->lockForUpdate()->first(), 404);
             Hooks::action('jobic.users.invitations.saving', $context);
             $query->update(['revoked_at' => now(), 'updated_at' => now()]);
+            app(RecordHistory::class)->recordAccountAction($id, $context['user_id'], 'invite_cancelled', true);
             DB::afterCommit(fn () => Hooks::notify('jobic.users.invitations.saved', $context));
         });
 
@@ -242,8 +247,10 @@ final class Invitations
             if (!$result->ok) {
                 return $result;
             }
-            User::query()->where('email', $row->email)->update(['email_verified_at' => now()]);
+            $account = User::query()->where('email', $row->email)->firstOrFail();
+            $account->forceFill(['email_verified_at' => now()])->save();
             DB::table('user_invitations')->where('id', $row->id)->update(['accepted_at' => now(), 'updated_at' => now()]);
+            app(RecordHistory::class)->recordAccountAction((int) $row->id, (int) $account->id, 'invite_accepted', true);
             DB::afterCommit(fn () => Hooks::notify('jobic.users.invitations.saved', $context));
 
             return Response::make(true, __('invitations.accepted'));

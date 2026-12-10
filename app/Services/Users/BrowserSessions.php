@@ -7,6 +7,7 @@ namespace App\Services\Users;
 use App\Facades\Hooks;
 use App\Http\Requests\Users\RevokeSessionRequest;
 use App\Models\User;
+use App\Services\History\RecordHistory;
 use App\Support\LocalizedDate;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
@@ -69,6 +70,7 @@ final class BrowserSessions
             $user->setRememberToken(Str::random(60));
             $user->save();
             $query->delete();
+            app(RecordHistory::class)->recordAccountAction($context['target_id'], $context['user_id'], $context['operation']);
             $connection->afterCommit(fn () => Hooks::notify('jobic.users.sessions.saved', $context));
         });
 

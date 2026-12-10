@@ -15,6 +15,28 @@ use Throwable;
  */
 class RecordHistory
 {
+    /**
+     * Record a security action without storing request values or credentials.
+     *
+     * @param int $targetId
+     * @param int $actorId
+     * @param string $operation
+     * @param bool $invitation
+     *
+     * @return void
+     */
+    public function recordAccountAction(int $targetId, int $actorId, string $operation, bool $invitation = false): void
+    {
+        DB::table('record_changes')->insert([
+            'resource' => $invitation ? 'invitation_security' : 'user_security',
+            'record_id' => $targetId,
+            'user_id' => $actorId,
+            'operation' => $operation,
+            'changes' => '{}',
+            'created_at' => now(),
+        ]);
+    }
+
     private const array FIELDS = [
         'extension_plugins' => ['name', 'status'],
         'content_boards' => ['name','roles','users','states','filters'],

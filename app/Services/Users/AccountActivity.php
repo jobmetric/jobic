@@ -35,19 +35,23 @@ final class AccountActivity
 
         $changes = DB::table('record_changes as event')
             ->leftJoin('users as account', 'event.user_id', '=', 'account.id')
-            ->leftJoin('users as target_user', fn ($join) => $join->on('event.record_id', '=', 'target_user.id')->where('event.resource', 'users'))
+            ->leftJoin('user_invitations as invite', fn ($join) => $join->on('event.record_id', '=', 'invite.id')->where('event.resource', 'invitation_security'))
+            ->leftJoin('users as invited_user', 'invite.email', '=', 'invited_user.email')
+            ->leftJoin('users as target_user', fn ($join) => $join->on('event.record_id', '=', 'target_user.id')->whereIn('event.resource', ['users', 'user_security']))
             ->leftJoin((new Role)->getTable().' as target_role', fn ($join) => $join->on('event.record_id', '=', 'target_role.id')->where('event.resource', 'roles'))
-            ->whereIn('event.resource', ['users', 'roles'])
+            ->whereIn('event.resource', ['users', 'roles', 'user_security', 'invitation_security'])
             ->where('event.created_at', '>=', $since)
-            ->select('event.id', 'event.created_at', 'account.name as actor', 'account.email as actor_email', 'event.record_id as subject_id')
-            ->selectRaw('COALESCE(target_user.name, target_role.name) as subject, target_user.email as subject_email')
+            ->select('event.id', 'event.created_at', 'account.name as actor', 'account.email as actor_email')
+            ->selectRaw("CASE WHEN event.resource = 'invitation_security' THEN invited_user.id ELSE event.record_id END as subject_id")
+            ->selectRaw('COALESCE(target_user.name, target_role.name, invited_user.name) as subject, COALESCE(target_user.email, invite.email) as subject_email')
             ->addSelect('event.resource as event_type', 'event.operation');
 
         if ($account) {
             $logins->where(fn ($query) => $query->where('event.user_id', $account->id)
                 ->orWhere(fn ($anonymous) => $anonymous->whereNull('event.user_id')->where('event.email', $account->email)));
             $changes->where(fn ($query) => $query->where('event.user_id', $account->id)
-                ->orWhere(fn ($target) => $target->where('event.resource', 'users')->where('event.record_id', $account->id)));
+                ->orWhere(fn ($target) => $target->whereIn('event.resource', ['users', 'user_security'])->where('event.record_id', $account->id))
+                ->orWhere('invited_user.id', $account->id));
         }
 
         $events = DB::query()->fromSub($logins->unionAll($changes), 'activity');
