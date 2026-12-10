@@ -4,15 +4,22 @@ import { sendSettings } from '../admin/settings';
 import { announce } from '../common/toast';
 import { guardUnsaved } from '../common/unsaved';
 import { bindHistory } from './history';
+import { bindSessions } from './sessions';
+import '../../css/user-profile.css';
 toolbar('form');
 const form = document.querySelector('[data-user-form]');
 form.noValidate = true;
 const historyPanel = bindHistory(form);
+const loadSessions = bindSessions(form);
 const guard = guardUnsaved(form, () => showDialog({title: copy().unsaved_title, description: copy().unsaved_body, confirm: copy().leave}));
 document.querySelectorAll('[data-user-tab]').forEach(tab => tab.addEventListener('click', () => {
     document.querySelectorAll('[data-user-tab]').forEach(item => item.setAttribute('aria-selected', String(item === tab)));
     document.querySelectorAll('[data-user-panel]').forEach(panel => { panel.hidden = panel.dataset.userPanel !== tab.dataset.userTab; });
+    if (tab.dataset.userTab === '1') loadSessions?.();
 }));
+if (window.location.hash === '#user-panel-1') {
+    form.querySelector('[data-user-tab="1"]')?.click();
+}
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (form.dataset.saving || form.hasAttribute('data-readonly')) return;

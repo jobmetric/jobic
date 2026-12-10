@@ -47,6 +47,8 @@ export default defineConfig({
                 'resources/js/taxonomies/form.js',
                 'resources/js/taxonomies/index.js',
                 'resources/js/users/index.js',
+                'resources/js/users/activity.js',
+                'resources/js/users/invitations.js',
                 'resources/js/users/form.js',
                 'resources/js/roles/index.js',
                 'resources/js/roles/form.js',

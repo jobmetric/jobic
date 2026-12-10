@@ -28,6 +28,24 @@ Route::middleware([
     Preferences::class,
 ])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', DashboardController::class)->middleware(EnsurePermission::class.':admin.dashboard')->name('dashboard');
+    Route::prefix('account-activity')->name('account-activity.')->middleware(EnsurePermission::class.':admin.account_activity')
+        ->controller(\App\Http\Controllers\Users\ActivityController::class)->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::get('data', 'data')->name('data');
+        });
+    Route::prefix('invitations')->name('invitations.')->middleware(EnsurePermission::class.':admin.invitations.view')
+        ->controller(\App\Http\Controllers\Users\InvitationController::class)->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::get('data', 'data')->name('data');
+            Route::middleware([EnsurePermission::class.':admin.invitations.manage', EnsurePermission::class.':admin.users.manage', 'throttle:10,1'])
+                ->group(function (): void {
+                    Route::get('create', 'create')->name('create');
+                    Route::post('/', 'store')->name('store');
+                    Route::post('bulk-cancel', 'bulkCancel')->name('bulk-cancel');
+                    Route::post('{invitation}/resend', 'resend')->whereNumber('invitation')->name('resend');
+                    Route::delete('{invitation}', 'cancel')->whereNumber('invitation')->name('cancel');
+                });
+        });
 
     Route::prefix('comments')->name('comments.')->controller(\App\Http\Controllers\Comments\CommentController::class)->group(function (): void {
         Route::middleware(EnsurePermission::class.':admin.content.comments.view,admin.content.comments.manage')->group(function (): void {
@@ -105,6 +123,13 @@ Route::middleware([
     });
 
     Route::prefix('users')->name('users.')->controller(UserController::class)->group(function (): void {
+        Route::post('session-storage', [\App\Http\Controllers\Users\SessionController::class, 'enable'])
+            ->middleware([EnsurePermission::class.':admin.users.view', EnsurePermission::class.':admin.user_sessions.view',
+                EnsurePermission::class.':admin.settings.session_storage', 'throttle:5,1'])->name('session-storage.enable');
+        Route::get('{user}/sessions', [\App\Http\Controllers\Users\SessionController::class, 'index'])->whereNumber('user')
+            ->middleware([EnsurePermission::class.':admin.users.view', EnsurePermission::class.':admin.user_sessions.view'])->name('sessions.index');
+        Route::delete('{user}/sessions', [\App\Http\Controllers\Users\SessionController::class, 'destroy'])->whereNumber('user')
+            ->middleware([EnsurePermission::class.':admin.users.manage', EnsurePermission::class.':admin.user_sessions.manage', 'throttle:20,1'])->name('sessions.destroy');
         Route::get('/', 'index')->middleware(EnsurePermission::class.':admin.users.view')->name('index');
         Route::get('data', 'data')->middleware(EnsurePermission::class.':admin.users.view')->name('data');
         Route::get('create', 'create')->middleware(EnsurePermission::class.':admin.users.manage')->name('create');

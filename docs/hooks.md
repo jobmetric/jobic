@@ -1,5 +1,16 @@
 # CMS extension contract
 
+The `jobic.admin.account-activity.toolbar.after` Blade slot renders after the account activity heading and before the filters in the authorized admin shell. It passes no explicit event or credential context and follows standard Blade rendering error behavior.
+
+- `jobic.users.sessions.saving` is a vetoable action before revocation. Its context contains actor `user_id`, `target_id`, and `operation` (`revoke_one` or `revoke_all`).
+- `jobic.users.sessions.saved` receives the same context after commit. Observer failures do not undo revocation. Neither hook receives session identifiers, cookies, or payloads.
+- `jobic.settings.session_storage.saving` runs after confirmation and the session database check, before writing the environment file. A callback can veto the change.
+- `jobic.settings.session_storage.saved` runs after the environment file is replaced. Observer errors do not undo the change. Both hooks receive only the acting `user_id` and the target `driver`; they receive no environment values beyond the driver name, session payloads, or credentials.
+- `jobic.users.invitations.saving` runs after validation and before invitation creation, replacement, cancellation, or acceptance. It can veto the change.
+- `jobic.users.invitations.saved` runs after persistence commits. It receives the actor `user_id`, invitation `id`, and `operation`, like the saving hook. For a new invitation the saving hook's ID is null. A failed observer does not undo persistence. Both hooks exclude email, tokens, and passwords. The delivery attempt follows the issue transaction, so an unavailable transport can be retried from the list.
+- `jobic.admin.invitations.toolbar.after` is a Blade slot after the invitation toolbar. It passes no explicit context and follows standard Blade rendering error behavior.
+- `jobic.admin.invitations.form.before` is a Blade slot before the invitation form fields. It passes no explicit context and follows standard Blade rendering error behavior.
+
 Theme extensions with a custom homepage can provide sibling `header.blade.php` and `footer.blade.php` views in `resources/views` to share their public chrome with published posts and pages. The header receives `headerNavigation` and `themeOptions`. An absent partial uses the corresponding shared website view.
 
 ## Module previews

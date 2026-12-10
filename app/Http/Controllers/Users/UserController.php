@@ -89,7 +89,7 @@ class UserController extends Controller
      */
     public function edit(int $user): View
     {
-        $this->prepare();
+        $this->prepare($user);
 
         return view('users.form', [
             'record'   => $this->users->record($user),
@@ -108,12 +108,21 @@ class UserController extends Controller
      */
     public function show(int $user): View
     {
-        $this->prepare();
+        $this->prepare($user);
+        $record = $this->users->record($user);
+        $access = app(AdminAccess::class);
+        $actor = auth()->user();
+        $activity = $access->allows($actor, 'admin.account_activity')
+            ? app(\App\Services\Users\AccountActivity::class)->listing([], $record)->data['data']
+            : null;
 
         return view('users.form', [
-            'record'   => $this->users->record($user),
+            'record'   => $record,
             'readonly' => true,
             'roles'    => $this->users->roleOptions(),
+            'activity' => $activity,
+            'invitation' => $access->allows($actor, 'admin.invitations.view')
+                ? app(\App\Services\Users\Invitations::class)->forAccount($record) : null,
         ]);
     }
 
@@ -186,10 +195,12 @@ class UserController extends Controller
     /**
      * Publish translated labels, routes and toolbar keys through Domi.
      *
+     * @param int|null $user
+     *
      * @return void
      * @throws SetPluginNotFoundException
      */
-    private function prepare(): void
+    private function prepare(?int $user = null): void
     {
         Page::prepare('users');
         Page::addLocalize('users', trans('users'));
@@ -206,6 +217,14 @@ class UserController extends Controller
         Page::addLocalize('userAccess', [
             'manage' => app(AdminAccess::class)->allows(auth()->user(), 'admin.users.manage'),
         ]);
+        if ($user !== null && app(AdminAccess::class)->allows(auth()->user(), 'admin.user_sessions.view')) {
+            Page::addLocalize('userSessions', [
+                'url' => route('admin.users.sessions.index', $user),
+                'enableUrl' => app(AdminAccess::class)->allows(auth()->user(), 'admin.settings.session_storage')
+                    ? route('admin.users.session-storage.enable') : null,
+                'labels' => __('account-activity'),
+            ]);
+        }
     }
 
 }

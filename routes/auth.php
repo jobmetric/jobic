@@ -7,6 +7,10 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
+    Route::get('invitation/{token}', [\App\Http\Controllers\Users\InvitationController::class, 'claim'])
+        ->where('token', '[a-zA-Z0-9]{64}')->middleware('throttle:30,1')->name('invitation.accept');
+    Route::post('invitation/{token}', [\App\Http\Controllers\Users\InvitationController::class, 'accept'])
+        ->where('token', '[a-zA-Z0-9]{64}')->middleware('throttle:10,1')->name('invitation.store');
     Route::controller(AuthenticatedSessionController::class)->group(function () {
         Route::prefix('login')->group(function () {
             Route::get('two-factor', 'twoFactor')->name('login.two-factor');

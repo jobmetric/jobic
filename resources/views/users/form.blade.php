@@ -8,7 +8,7 @@
     @unless($readonly)<p class="crud-hint">{{ __('users.save_hint') }}</p>@endunless
     @cmsHook('jobic.admin.users.form.before', ['id' => $record?->id])
     <nav class="user-form-tabs" role="tablist" aria-label="{{ __('users.form_sections') }}">
-        @foreach(['details_tab', 'security_tab'] as $index => $tab)
+        @foreach($readonly ? ['details_tab', 'security_tab', 'activity_tab'] : ['details_tab', 'security_tab'] as $index => $tab)
             <button type="button" role="tab" aria-selected="{{ $index === 0 ? 'true' : 'false' }}" aria-controls="user-panel-{{ $index }}" id="user-tab-{{ $index }}" data-user-tab="{{ $index }}">{{ __('users.'.$tab) }}</button>
         @endforeach
     </nav>
@@ -22,29 +22,41 @@
         </fieldset>
     </section>
     <section id="user-panel-1" role="tabpanel" aria-labelledby="user-tab-1" data-user-panel="1" hidden>
-        <div class="crud-user-security-intro"><span><x-vuero.icon name="shield" size="22" /></span><div><h2>{{ __('users.password_title') }}</h2><p>{{ __('users.security_hint') }}</p></div></div>
-        @unless($readonly)
-            <fieldset class="crud-form-fields">
+        <section class="user-profile-card" aria-labelledby="user-password-heading">
+            <header class="crud-user-security-intro">
+                <span><x-vuero.icon name="lock" size="21" /></span>
+                <div>
+                    <h2 id="user-password-heading">{{ __('users.password_title') }}</h2>
+                    <p>{{ __('users.'.($readonly ? 'security_readonly' : ($record ? 'password_change_hint' : 'security_hint'))) }}</p>
+                </div>
+                @if($readonly && app(\App\Support\AdminAccess::class)->allows(auth()->user(), 'admin.users.manage'))
+                    <a class="vuero-button user-profile-card__action" href="{{ route('admin.users.edit', $record->id) }}#user-panel-1">{{ __('users.password_change') }}</a>
+                @endif
+            </header>
+            @unless($readonly)
+            <fieldset class="crud-form-fields user-profile-card__fields">
                 @foreach(['password' => 'user-password', 'password_confirmation' => 'user-password-confirmation'] as $field => $id)
                     <x-form.field variant="crud" :label="__('users.'.$field)" for="{{ $id }}" error="{{ $field }}"><div class="cms-settings-control"><x-form.password id="{{ $id }}" :name="$field" minlength="12" autocomplete="new-password" :required="!$record" aria-describedby="user-password-guidance @if($field === 'password') user-password-strength @endif" :meter="$field === 'password'" /></div></x-form.field>
                 @endforeach
                 <p id="user-password-guidance" class="cms-password-guidance"><x-vuero.icon name="info" size="15" />{{ __('admin.password_guidance') }}</p>
             </fieldset>
-        @else
-            <p class="crud-hint">{{ __('users.security_readonly') }}</p>
-        @endunless
+            @endunless
+        </section>
+        @if($record && app(\App\Support\AdminAccess::class)->allows(auth()->user(), 'admin.user_sessions.view'))
+            @include('users.sessions', ['canRevokeSessions' => !auth()->user()->is($record)
+                && app(\App\Support\AdminAccess::class)->allows(auth()->user(), 'admin.users.manage')
+                && app(\App\Support\AdminAccess::class)->allows(auth()->user(), 'admin.user_sessions.manage')])
+        @endif
     </section>
+    @if($readonly)
+        <section id="user-panel-2" role="tabpanel" aria-labelledby="user-tab-2" data-user-panel="2" hidden>
+            @include('users.profile-activity')
+            @include('users.history')
+        </section>
+    @endif
     @cmsHook('jobic.admin.users.form.after', ['id' => $record?->id])
 </form>
 @include('common.crud.dialog')
-@cmsHook('jobic.admin.users.history.before', ['id' => $record?->id])
-<x-history.disclosure>
-<section class="crud-history crud-page" data-record-history @if(!$record) hidden @endif>
-    <header><h2>{{ __('users.history') }}</h2><button type="button" class="vuero-button" data-history-refresh>{{ __('users.history_refresh') }}</button></header>
-    <p class="crud-hint">{{ __('users.history_hint') }}</p><div data-history-entries aria-live="polite"></div>
-    <footer><button type="button" class="vuero-button" data-history-previous>{{ __('users.previous') }}</button><span data-history-page></span><button type="button" class="vuero-button" data-history-next>{{ __('users.next') }}</button></footer>
-</section>
-</x-history.disclosure>
-@cmsHook('jobic.admin.users.history.after', ['id' => $record?->id])
+@unless($readonly)@include('users.history')@endunless
 @endsection
 @push('scripts') @vite('resources/js/users/form.js', 'vuero/build') @endpush

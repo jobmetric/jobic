@@ -863,16 +863,19 @@
   },
   "resources/js/users/form.js": {
     "css": [
-      "assets/crud-fields-2e63ab03.css"
+      "assets/form-8f32cabb.css",
+      "assets/crud-8a03360a.css",
+      "assets/crud-fields-570d5a83.css"
     ],
-    "file": "assets/form-07cbef15.js",
+    "file": "assets/form-6d8de7ec.js",
     "imports": [
-      "_shared-c53d23d8.js",
+      "_shared-83a72d26.js",
       "_page-1cca34fb.js",
       "_settings-7f97dec8.js",
       "_toast-bc3a4876.js",
       "_unsaved-9162de3a.js",
       "_history-9ffb95cb.js",
+      "_list-dialog-68c61b12.js",
       "_icons-206ed4f5.js"
     ],
     "isEntry": true,
@@ -1925,6 +1928,66 @@
       "_list-dialog-68c61b12.js",
       "_page-1cca34fb.js",
       "_icons-206ed4f5.js"
+    ]
+  },
+  "resources/js/users/activity.js": {
+    "css": [
+      "assets/crud-8a03360a.css"
+    ],
+    "file": "assets/activity-5204ef3d.js",
+    "imports": [
+      "_account-list-39998b84.js",
+      "_page-1cca34fb.js",
+      "_selects-a3c74a0a.js",
+      "_icons-206ed4f5.js",
+      "_list-dialog-68c61b12.js",
+      "_dialogs-c8beddac.js"
+    ],
+    "isEntry": true,
+    "src": "resources/js/users/activity.js"
+  },
+  "resources/js/users/invitations.js": {
+    "css": [
+      "assets/crud-fields-570d5a83.css",
+      "assets/crud-8a03360a.css"
+    ],
+    "file": "assets/invitations-12429092.js",
+    "imports": [
+      "_account-list-39998b84.js",
+      "_settings-7f97dec8.js",
+      "_page-1cca34fb.js",
+      "_selects-a3c74a0a.js",
+      "_list-dialog-68c61b12.js",
+      "_toast-bc3a4876.js",
+      "_icons-206ed4f5.js",
+      "_dialogs-c8beddac.js"
+    ],
+    "isEntry": true,
+    "src": "resources/js/users/invitations.js"
+  },
+  "_shared-83a72d26.js": {
+    "css": [
+      "assets/crud-8a03360a.css",
+      "assets/crud-fields-570d5a83.css"
+    ],
+    "file": "assets/shared-83a72d26.js",
+    "imports": [
+      "_list-dialog-68c61b12.js",
+      "_page-1cca34fb.js",
+      "_icons-206ed4f5.js"
+    ]
+  },
+  "_account-list-39998b84.js": {
+    "css": [
+      "assets/crud-8a03360a.css"
+    ],
+    "file": "assets/account-list-39998b84.js",
+    "imports": [
+      "_page-1cca34fb.js",
+      "_selects-a3c74a0a.js",
+      "_icons-206ed4f5.js",
+      "_list-dialog-68c61b12.js",
+      "_dialogs-c8beddac.js"
     ]
   }
 }

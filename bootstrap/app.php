@@ -74,6 +74,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
         });
     })->create();
 
-$app->beforeBootstrapping(LoadEnvironmentVariables::class, fn ($app) => Bootstrap::prepare($app));
+$app->beforeBootstrapping(LoadEnvironmentVariables::class, function (Application $app): void {
+    // Capture the server override before Dotenv populates the same environment keys.
+    $app->instance('jobic.session_driver_override', \Illuminate\Support\Env::get('SESSION_DRIVER', false));
+    Bootstrap::prepare($app);
+});
 
 return $app;

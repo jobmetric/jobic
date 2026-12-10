@@ -45,10 +45,18 @@ class PermissionsDriver implements ApplicationDriver
             ->addGroupPermission('admin.people', 'roles.permissions.users', [
                 'admin.users',
                 'admin.roles',
+                'admin.account_activity',
+                'admin.user_sessions',
+                'admin.invitations',
             ])
             ->addPermission('admin.users', 'roles.permissions.users')
             ->addPermission('admin.users.view', 'roles.permissions.users_view', 'admin.users.index', order: 20)
             ->addPermission('admin.users.manage', 'roles.permissions.users_manage', 'admin.users.index', order: 21)
+            ->addPermission('admin.account_activity', 'account-activity.title', 'admin.account-activity.index', order: 32)
+            ->addPermission('admin.user_sessions.view', 'account-activity.sessions', order: 33)
+            ->addPermission('admin.user_sessions.manage', 'account-activity.sessions_revoke', order: 34)
+            ->addPermission('admin.invitations.view', 'invitations.title', 'admin.invitations.index', order: 35)
+            ->addPermission('admin.invitations.manage', 'invitations.create', order: 36)
             ->addPermission('admin.roles', 'roles.permissions.roles')
             ->addPermission('admin.roles.view', 'roles.permissions.roles_view', 'admin.roles.index', order: 30)
             ->addPermission('admin.roles.manage', 'roles.permissions.roles_manage', 'admin.roles.index', order: 31)
@@ -89,6 +97,7 @@ class PermissionsDriver implements ApplicationDriver
             ->addPermission('admin.settings.seo', 'roles.permissions.settings_seo', 'admin.settings.edit', ['section' => 'seo'], 42)
             ->addPermission('admin.settings.health', 'roles.permissions.settings_health', 'admin.settings.health', order: 43)
             ->addPermission('admin.settings.cache', 'roles.permissions.settings_cache', 'admin.settings.cache.edit', order: 44)
+            ->addPermission('admin.settings.session_storage', 'account-activity.storage.title', order: 45)
             ->addPermission('admin.settings.languages', 'roles.permissions.settings_languages', 'admin.settings.languages.index', order: 45)
             ->addPermission('admin.settings.mail', 'roles.permissions.settings_mail', 'admin.settings.mail.edit', order: 46);
 

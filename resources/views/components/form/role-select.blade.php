@@ -3,11 +3,16 @@
     'selected' => [],
     'name' => 'role_ids[]',
     'id' => 'role-ids',
+    'multiple' => true,
+    'required' => false,
 ])
 
 @php($selectedIds = array_map('strval', (array) $selected))
 
-<x-form.select :id="$id" :name="$name" :multiple="true">
+<x-form.select :id="$id" :name="$name" :multiple="$multiple" :required="$required">
+    @unless($multiple)
+        <option value="">{{ __('admin.options.select') }}</option>
+    @endunless
     @foreach($roles as $role)
         <option
             value="{{ $role['id'] }}"
